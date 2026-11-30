@@ -5,6 +5,7 @@ import AlertDialogBridge from '@/components/AlertDialogBridge';
 import NotificationResponseBridge from '@/components/NotificationResponseBridge';
 import { AppLanguageProvider } from '@/context/language-context';
 import { AppThemeProvider, useTheme } from '@/context/theme-context';
+import { ReadListFilterProvider } from '@/context/read-list-filter-context';
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
@@ -69,10 +70,12 @@ export default function RootLayout() {
                 <KeyboardProvider>
                     <AppThemeProvider>
                         <AppLanguageProvider>
-                            <ActionSheetBridge />
-                            <AlertDialogBridge />
-                            <ThemedStack />
-                            <NotificationResponseBridge />
+                            <ReadListFilterProvider>
+                                <ActionSheetBridge />
+                                <AlertDialogBridge />
+                                <ThemedStack />
+                                <NotificationResponseBridge />
+                            </ReadListFilterProvider>
                         </AppLanguageProvider>
                     </AppThemeProvider>
                 </KeyboardProvider>

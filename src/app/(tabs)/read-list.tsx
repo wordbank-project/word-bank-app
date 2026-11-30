@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState } from "react";
 
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 
@@ -9,9 +9,8 @@ import { useFlatListScroll } from "@/hooks/use-scroll-registration";
 import type { ReadListBook, ReadListFilter, ReadStatus } from "@/models/read-list-book";
 import { READ_LIST_FILTERS, READ_STATUS_FILTER_LABELS, READ_STATUS_LABELS, READ_STATUS_ORDER } from "@/models/read-list-book";
 
-import { getReadList, getReadListFilter, removeReadListBook, setReadBookStatus, setReadListFilter } from "@/storage/read-list-storage";
+import { getReadList, removeReadListBook, setReadBookStatus } from "@/storage/read-list-storage";
 import { getWordCounts } from "@/storage/words-storage";
-import { consumePendingReadFilter } from "@/utils/pending-read-filter";
 import { showActionSheet } from "@/utils/show-action-sheet";
 
 import { ACCENT } from "@/styles/global";
@@ -22,6 +21,8 @@ import { openAddBookMenu } from "@/utils/open-add-book-menu";
 import FitText from "@/components/FitText";
 import ReadListItem from "@/components/ReadListItem";
 
+import { useReadListFilter } from "@/context/read-list-filter-context";
+
 // The filter buttons shown at the top: "All" plus one per reading status.
 const FILTERS: { value: ReadListFilter; label: string }[] = READ_LIST_FILTERS.map((value) => ({
     value,
@@ -31,11 +32,13 @@ const FILTERS: { value: ReadListFilter; label: string }[] = READ_LIST_FILTERS.ma
 export default function ReadListScreen() {
     const [readList, setReadList] = useState<ReadListBook[]>([]); // all saved books
     const [readListLoading, setReadListLoading] = useState<boolean>(true); // true until the first load finishes
-    const [filter, setFilter] = useState<ReadListFilter>('all'); // Initial value is: "All"
     const [wordCounts, setWordCounts] = useState<Record<string, number>>({}); // how many words each book has, by key
 
     // Connects this list to the scroll-to-top button shared across tabs.
     const { ref: flatListRef, onScroll, scrollEventThrottle } = useFlatListScroll<ReadListBook>();
+
+    // Global read-list filter state
+    const { filter, setFilter } = useReadListFilter();
 
     // The books actually shown: apply the status filter, then order by word count
     // (most words first). Copy before sorting so we don't mutate the readList state
@@ -49,42 +52,10 @@ export default function ReadListScreen() {
         .sort((a, b) => (wordCounts[b.key] ?? 0) - (wordCounts[a.key] ?? 0));
 
     const pathname = usePathname();
-
-    // Restore the previously chosen filter of the read list on launch. Sets
-    // state directly (not selectFilter) — no need to write back the value we
-    // just read.
-    useEffect(() => {
-        getReadListFilter().then((filter) => {
-            if (filter) {
-                setFilter(filter);
-            }
-        });
-    }, []);
-
-    /**
-     * Updates the shown filter and persists it so it's restored next launch.
-     *
-     * @param {ReadListFilter} next The filter to switch to.
-     * @returns {void} Returns nothing.
-     *
-     */
-    function selectFilter(next: ReadListFilter): void {
-        setFilter(next);
-        setReadListFilter(next)
-            .catch((error) => (console.error(error)));
-    }
-
     // Reload the books every time the tab comes into focus, so changes made
     // elsewhere (e.g. adding a book or words) show up here.
     useFocusEffect(
         useCallback(() => {
-            // If a status was just chosen on the book screen, switch to its filter
-            // (covers back-button returns, not only the "Update read list" button).
-            const pending = consumePendingReadFilter();
-            if (pending) {
-                selectFilter(pending);
-            }
-
             getReadList().then((books) => {
                 // Show the list immediately; word counts are secondary, so fill them in after.
                 setReadList(books);
@@ -114,7 +85,7 @@ export default function ReadListScreen() {
                     onPress: async () => {
                         const updated = await setReadBookStatus(item.key, status);
                         setReadList(updated);
-                        selectFilter(status);
+                        setFilter(status);
                     },
                 })),
                 { text: 'Cancel', style: 'cancel' as const },
@@ -165,7 +136,7 @@ export default function ReadListScreen() {
                     return (
                         <Pressable
                             key={value}
-                            onPress={() => selectFilter(value)}
+                            onPress={() => setFilter(value)}
                             className={`flex-1 items-center justify-center rounded-lg border px-1 py-1.75 ${selected ? "border-accent bg-accent" : "border-border-input bg-input"}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected }}

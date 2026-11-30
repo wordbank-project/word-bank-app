@@ -10,6 +10,7 @@ import CoverPlaceholder from '@/components/CoverPlaceholder';
 import ReadStatusSelector from '@/components/ReadStatusSelector';
 
 import { useColorScheme } from '@/context/theme-context';
+import { useReadListFilter } from '@/context/read-list-filter-context';
 
 import { useResolvedSuggestions } from '@/hooks/use-resolved-suggestions';
 import { useSavedLanguage } from '@/context/language-context';
@@ -92,6 +93,9 @@ export default function CustomBookScreen() {
     // If the user navigates to this screen with a title query param, prefill the title input with it.
     const { title: titleQueryParam } = useLocalSearchParams<{ title?: string }>();
 
+    // Global read-list filter state
+    const { setFilter } = useReadListFilter();
+
     useEffect(() => {
         if (titleQueryParam) {
             setTitle(titleQueryParam);
@@ -133,6 +137,8 @@ export default function CustomBookScreen() {
             cover_i: coverUri ?? '',
             status: readStatus,
         });
+
+        setFilter(readStatus);
 
         router.navigate('/(tabs)/read-list');
         openBook({ key, title: bookTitle, author: bookAuthor, year: bookYear, cover_i: coverUri ?? '' });

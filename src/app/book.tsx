@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 
 import { useColorScheme } from "@/context/theme-context";
+import { useReadListFilter } from "@/context/read-list-filter-context";
 
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
@@ -27,7 +28,6 @@ import { coverUri as coverImageUri } from "@/utils/cover-uri";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 import { pickCoverImage } from "@/utils/pick-cover-image";
-import { setPendingReadFilter } from "@/utils/pending-read-filter";
 import { showActionSheet } from "@/utils/show-action-sheet";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { translateWord } from "@/utils/api/translate-api";
@@ -248,6 +248,9 @@ export default function BookDetail() {
     const pendingFocusWord = useRef<string | null>(focusWord ?? null);
     const highlight = useHighlightFlash();
 
+    // Global read-list filter state
+    const { setFilter } = useReadListFilter();
+
     // On mount, restore the "translate to" language the user picked last time.
     useEffect(() => {
         getTranslationLanguageCode().then((code) => {
@@ -359,15 +362,14 @@ export default function BookDetail() {
     async function handleChangeReadStatus(status: ReadStatus): Promise<void> {
         setReadStatus(status);
         await persistToReadList(status);
-        // Remember the chosen status so the Read List shows the matching filter on
-        // return — including via the back button, which can't carry a route param.
-        setPendingReadFilter(status);
+        // Switch the Read List to this status's filter so the book shows up there.
+        setFilter(status);
         maybePromptForReviewOrRating(status);
     }
 
     async function saveToReadList(): Promise<void> {
         await persistToReadList(readStatus);
-        setPendingReadFilter(readStatus);
+        setFilter(readStatus);
         router.navigate('/(tabs)/read-list');
     }
 
