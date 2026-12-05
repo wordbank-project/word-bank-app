@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ViewStyle } from 'react-native';
-import { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withTiming, type AnimatedStyle } from 'react-native-reanimated';
+import { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming, type AnimatedStyle } from 'react-native-reanimated';
 
 import { ACCENT } from '@/styles/global';
 
@@ -51,17 +51,21 @@ export function useHighlightFlash(): HighlightFlash {
 
     function trigger(key: string = DEFAULT_KEY): void {
         setActiveKey(key);
-        // Show at full strength immediately — a plain assignment, so no
-        // accessibility setting can skip it — then fade out. ReduceMotion.Never
-        // throughout: with the default (System) a device with "Remove
-        // animations"/battery saver snaps animations to their end value, which
-        // left the outline invisible on Android. Same reason SearchButton's
-        // loading dots opt out.
-        opacity.value = 1;
-        opacity.value = withDelay(
-            1200,
-            withTiming(0, { duration: 500, reduceMotion: ReduceMotion.Never }),
+        // Show at full strength immediately, hold, then fade out — as ONE sequence.
+        // Two separate assignments (`= 1`, then `= withDelay(...)`) run in order on
+        // web, but on native the delayed animation could start on the UI thread from
+        // the previous value (0) and stay invisible. ReduceMotion.Never throughout:
+        // with the default (System) a device with "Remove animations"/battery saver
+        // snaps animations to their end value, which left the outline invisible on
+        // Android. Same reason SearchButton's loading dots opt out.
+        opacity.value = withSequence(
             ReduceMotion.Never,
+            withTiming(1, { duration: 0, reduceMotion: ReduceMotion.Never }),
+            withDelay(
+                1200,
+                withTiming(0, { duration: 500, reduceMotion: ReduceMotion.Never }),
+                ReduceMotion.Never,
+            ),
         );
         // Unmount the overlay once the fade has finished.
         if (timer.current) {
