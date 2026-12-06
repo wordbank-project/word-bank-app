@@ -1,6 +1,7 @@
 // Small date/time helpers shared by anything that needs to build or display a
-// time-of-day value, or a year relative to today — currently the Memory tab's
-// daily reminder (picking and showing its fire time) and custom-book's example books.
+// time-of-day value, a year relative to today, or wait a set time — currently the
+// Memory tab's daily reminder (picking and showing its fire time), custom-book's
+// example books, and book.tsx's reveal-after-keyboard-closes.
 
 /**
  * Builds today's date stamped at the given hour/minute, with seconds and
@@ -41,4 +42,15 @@ export function formatTime(hour: number, minute: number): string {
  */
 export function yearsAgo(years: number): string {
     return String(new Date().getFullYear() - years);
+}
+
+/**
+ * Resolves after `ms` milliseconds.
+ *
+ * @param {number} ms How long to wait in milliseconds.
+ * @returns {Promise<void>} a promise that resolves once the time has passed.
+ *
+ */
+export function waitFor(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -25,6 +25,7 @@ import { getReadList, removeReadListBook, setReadBookStatus as persistReadStatus
 import { getWords, removeWords, setWords } from "@/storage/words-storage";
 
 import { coverUri as coverImageUri } from "@/utils/cover-uri";
+import { waitFor } from "@/utils/date";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 import { pickCoverImage } from "@/utils/pick-cover-image";
@@ -467,23 +468,27 @@ export default function BookDetail() {
     }
 
     async function handleSaveReview(): Promise<void> {
-        Keyboard.dismiss();
+        const keyboardClosed = dismissKeyboard();
 
         const trimmedReview = reviewDraft.trim();
         setReview(trimmedReview);
         await upsertReadListBook(buildReadListEntry({ review: trimmedReview || undefined }));
         setInReadList(true);
         setEditingReview(false);
+        revealUpdated(bookNotesY.current + reviewY.current, REVIEW_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
     }
 
     async function handleSaveBookNotes(): Promise<void> {
-        Keyboard.dismiss();
+        const keyboardClosed = dismissKeyboard();
 
         const trimmedNotes = bookNotesDraft.trim();
         setBookNotes(trimmedNotes);
         await upsertReadListBook(buildReadListEntry({ bookNotes: trimmedNotes || undefined }));
         setInReadList(true);
         setEditingBookNotes(false);
+        revealUpdated(bookNotesY.current, BOOK_NOTES_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
+    }
+
     /**
      * Shows a one-time heads-up that the notes leave the device (natively via
      * "don't show again", on web remembered after the first OK), then asks the server to explain them.
@@ -544,6 +549,7 @@ export default function BookDetail() {
             };
         });
         await persistWords(updated);
+        revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => (console.error(error)));
     }
 
     function handleChangeInput(text: string): void {
@@ -556,6 +562,7 @@ export default function BookDetail() {
     async function addWord(word: string): Promise<void> {
         if (words.some((w) => w.word === word)) {
             setError("Word already added.");
+            revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => (console.error(error)));
             return;
         }
         setLoading(true);
@@ -688,6 +695,7 @@ export default function BookDetail() {
     }
 
     async function handleSaveEdit(word: string): Promise<void> {
+        const keyboardClosed = dismissKeyboard();
         const updated = words.map((w) =>
             w.word === word
                 ? { ...w, sentence: draft.sentence.trim() || undefined, notes: draft.notes.trim() || undefined }
@@ -695,6 +703,43 @@ export default function BookDetail() {
         );
         await persistWords(updated);
         setEditingWord(null);
+        revealUpdated(wordCardY(word), word, keyboardClosed).catch((error) => (console.error(error)));
+    }
+
+    /**
+     * Shows what was just updated (a word's sentence/notes or definition, the book
+     * notes, or the review): once the screen has settled — keyboard hidden, picker
+     * closed — scrolls the card near the top, then flashes the accent glow (same one
+     * as arriving from the Words List). Waiting matters on native: while the keyboard
+     * closes, KeyboardAwareScrollView animates its own scroll and would override ours,
+     * and the glow would play off-screen. A card's own top doesn't move as a form
+     * below it collapses, so the y passed in is still valid afterwards.
+     *
+     * @param {number | undefined} y The card's y in the scroll content, or `undefined` if unknown (glow only).
+     * @param {string} highlightKey Which card to flash (a word, or a BOOK_NOTES/REVIEW key).
+     * @param {Promise<void>} settled Resolves once whatever was closing (keyboard, picker) is done.
+     * @returns {Promise<void>} Resolves once the glow has started.
+     *
+     */
+    async function revealUpdated(y: number | undefined, highlightKey: string, settled: Promise<void>): Promise<void> {
+        await settled;
+        if (y !== undefined) {
+            scrollRef.current?.scrollTo({ y: Math.max(y - 16, 0), animated: true });
+            await waitFor(SCROLL_SETTLE_MS);
+        }
+        highlight.trigger(highlightKey);
+    }
+
+    /**
+     * The y of a word's card in the scroll content, or `undefined` before it has laid out.
+     *
+     * @param {string} word The card's word.
+     * @returns {number | undefined} The card's y.
+     *
+     */
+    function wordCardY(word: string): number | undefined {
+        const cardY = cardYs.current[word];
+        return cardY === undefined ? undefined : wordsContainerY.current + cardY;
     }
 
     async function persistWords(updated: WordEntry[]): Promise<void> {
@@ -1070,6 +1115,13 @@ export default function BookDetail() {
                     >
                         <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
                         <View className="gap-1 rounded-[10px] bg-card p-3.5">
+                            {/* Brief accent outline after saving the book notes (see revealUpdated). */}
+                            {highlight.activeKey === BOOK_NOTES_HIGHLIGHT_KEY ? (
+                                <Animated.View
+                                    pointerEvents="none"
+                                    style={[StyleSheet.absoluteFill, HIGHLIGHT_BORDER_STYLE, highlight.style]}
+                                />
+                            ) : null}
                             <View className="flex-row items-center justify-between">
                                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Book Notes</Text>
                                 {!loadingEntry && (
@@ -1131,6 +1183,13 @@ export default function BookDetail() {
                             className="gap-1 rounded-[10px] bg-card p-3.5"
                             onLayout={(e) => { reviewY.current = e.nativeEvent.layout.y; }}
                         >
+                            {/* Brief accent outline after saving the review (see revealUpdated). */}
+                            {highlight.activeKey === REVIEW_HIGHLIGHT_KEY ? (
+                                <Animated.View
+                                    pointerEvents="none"
+                                    style={[StyleSheet.absoluteFill, HIGHLIGHT_BORDER_STYLE, highlight.style]}
+                                />
+                            ) : null}
                             <View className="flex-row items-center justify-between">
                                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">My Review</Text>
                                 {!loadingEntry && (
