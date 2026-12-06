@@ -1019,7 +1019,7 @@ export default function BookDetail() {
                                                     <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Sentence</Text>
                                                     <Text className="text-[11px] text-faded">{draft.sentence.length}</Text>
                                                 </View>
-                                                <TextInput
+                                                <ClearableTextInput
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                                     style={{ textAlignVertical: 'top' }}
                                                     placeholder={item.exampleSentence ?? `e.g. 'I encountered "${item.word}" while reading...'`}
@@ -1037,7 +1037,7 @@ export default function BookDetail() {
                                                     }}
                                                 />
                                                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
-                                                <TextInput
+                                                <ClearableTextInput
                                                     ref={notesRef}
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                                     style={{ textAlignVertical: 'top' }}
@@ -1094,7 +1094,7 @@ export default function BookDetail() {
                                 <NoteCardSkeleton />
                             ) : editingBookNotes ? (
                                 <React.Fragment>
-                                    <TextInput
+                                    <ClearableTextInput
                                         ref={bookNotesInputRef}
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                         style={{ textAlignVertical: 'top' }}
@@ -1161,7 +1161,7 @@ export default function BookDetail() {
                                 <NoteCardSkeleton />
                             ) : editingReview ? (
                                 <React.Fragment>
-                                    <TextInput
+                                    <ClearableTextInput
                                         ref={reviewInputRef}
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                         style={{ textAlignVertical: 'top' }}
