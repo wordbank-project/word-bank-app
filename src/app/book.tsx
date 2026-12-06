@@ -223,9 +223,10 @@ export default function BookDetail() {
     const notesRef = useRef<TextInput>(null);
     const sentenceRef = useRef<TextInput>(null);
     const reviewInputRef = useRef<TextInput>(null);
-    // Which field to focus when a word's edit form opens — set by openWordEdit so
-    // tapping the Sentence vs Notes text focuses the matching input.
-    const focusFieldRef = useRef<'sentence' | 'notes'>('sentence');
+    // Which field gets autoFocus when a word's edit form opens — set by openWordEdit so
+    // tapping the Sentence vs Notes text focuses the matching input. State (not a ref)
+    // because it's read while rendering the form.
+    const [focusField, setFocusField] = useState<'sentence' | 'notes'>('sentence');
     // Scroll-to-notes: the scroll view ref + the Book Notes section's y offset
     // (captured on layout), so the "Jump to notes" link can scroll straight there.
     const scrollRef = useRef<React.ComponentRef<typeof KeyboardAwareScrollView>>(null);
@@ -268,14 +269,6 @@ export default function BookDetail() {
     usePreventRemove(wordAdded, () => {
         router.navigate('/(tabs)/read-list');
     });
-
-    useEffect(() => {
-        if (editingWord) {
-            const ref = focusFieldRef.current === 'notes' ? notesRef : sentenceRef;
-            setTimeout(() => ref.current?.focus(), 50);
-            focusFieldRef.current = 'sentence'; // reset default for the next open
-        }
-    }, [editingWord]);
 
     useEffect(() => {
         // If words are added to a book, show them
@@ -590,7 +583,9 @@ export default function BookDetail() {
             // Pre-fills the dictionary's own example sentence when there is one, same fallback as openWordEdit.
             setDraft({ sentence: newEntry.exampleSentence ?? '', notes: '' });
 
-            // Set the editing word to the newly added word to open the edit form
+            // Set the editing word to the newly added word to open the edit form,
+            // with the Sentence field focused.
+            setFocusField('sentence');
             setEditingWord(newEntry.word);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to fetch definition.");
@@ -688,7 +683,7 @@ export default function BookDetail() {
     // Falls back to the dictionary's own example sentence when there's no saved
     // one yet, so accepting it is a tap away instead of retyping it from the placeholder.
     function openWordEdit(item: WordEntry, field: 'sentence' | 'notes' = 'sentence'): void {
-        focusFieldRef.current = field;
+        setFocusField(field);
         setEditingWord(item.word);
         setDraft({ sentence: item.sentence ?? item.exampleSentence ?? '', notes: item.notes ?? '' });
         scrollCardIntoView(wordsContainerY.current + (cardYs.current[item.word] ?? 0));
@@ -1065,6 +1060,10 @@ export default function BookDetail() {
                                                     <Text className="text-[11px] text-faded">{draft.sentence.length}</Text>
                                                 </View>
                                                 <ClearableTextInput
+                                                    // autoFocus (not a delayed focus() call): on Android a timed
+                                                    // focus() didn't open the keyboard when the field already had
+                                                    // text; autoFocus focuses the input as it mounts.
+                                                    autoFocus={focusField === 'sentence'}
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                                     style={{ textAlignVertical: 'top' }}
                                                     placeholder={item.exampleSentence ?? `e.g. 'I encountered "${item.word}" while reading...'`}
@@ -1084,6 +1083,7 @@ export default function BookDetail() {
                                                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
                                                 <ClearableTextInput
                                                     ref={notesRef}
+                                                    autoFocus={focusField === 'notes'}
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                                     style={{ textAlignVertical: 'top' }}
                                                     placeholder="e.g. Similar to 'optimistic', used in formal writing"
