@@ -590,6 +590,11 @@ export default function BookDetail() {
     // Switches which of a word's definitions is shown, denormalizing the chosen one
     // onto the entry's display fields so the card and Words List reflect it.
     async function handleSelectDefinition(word: string, index: number): Promise<void> {
+        const current = words.find((w) => w.word === word);
+        // Re-picking the definition that's already shown changes nothing so no save or glow needs to be added.
+        if (!current || (current.selectedDefinition ?? 0) === index) {
+            return;
+        }
         const updated = words.map((w) => {
             const def = w.definitions?.[index];
             if (w.word !== word || !def) {
@@ -1137,6 +1142,7 @@ export default function BookDetail() {
                                                     ref={sentenceRef}
                                                     returnKeyType="next"
                                                     submitBehavior="submit"
+                                                    // Close the keyboard and jump to the notes input after submitting the sentence
                                                     onSubmitEditing={() => {
                                                         Keyboard.dismiss();
                                                         setTimeout(() => notesRef.current?.focus(), 100);
@@ -1159,7 +1165,7 @@ export default function BookDetail() {
                                                 />
                                                 <Pressable
                                                     className="mt-1 items-center rounded-lg bg-accent py-2.5"
-                                                    onPress={() => { Keyboard.dismiss(); handleSaveEdit(item.word); }}
+                                                    onPress={() => { handleSaveEdit(item.word); }}
                                                 >
                                                     <Text className="text-[15px] font-semibold text-white">Save</Text>
                                                 </Pressable>
