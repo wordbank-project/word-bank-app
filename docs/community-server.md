@@ -10,14 +10,14 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
 
 - **Touch points:** [`words-feed-api.ts`](../src/utils/words-feed-api.ts) `postWordToFeed()`
   contributes a word on add; [`analyze-api.ts`](../src/utils/analyze-api.ts) `analyzeSentence()`
-  powers the Analyze screen; [`suggestions-api.ts`](../src/utils/suggestions-api.ts)
+  powers the Analyze screen and `analyzeBookNotes()` the book screen's "Analyze notes" button; [`suggestions-api.ts`](../src/utils/suggestions-api.ts)
   `fetchSuggestions()` powers the AI-generated word/book/sentence placeholder on `book.tsx`
   (words), `SearchBar.tsx`/`custom-book.tsx` (book titles, author/year), and `analyze.tsx`
   (example sentences). All resolve the host through [`feed-api-base.ts`](../src/utils/feed-api-base.ts).
 - **Privacy — the feed:** only the bare word and its **public** dictionary values (definition,
   part of speech, phonetic) are ever sent — never your sentence, notes, book, language, or any
   identity.
-- **Privacy — `POST /analyze` is the deliberate exception.** A sentence you type *is* your own
+- **Privacy — `POST /analyze/sentences` is the deliberate exception.** A sentence you type *is* your own
   text, and analyzing it means sending it to the server and on to an LLM (Groq). It only ever
   happens when you submit a sentence on the Analyze screen, which says so on screen. The server
   is deliberately simple: no cache, no TTL — every request calls the model live and the
@@ -27,6 +27,13 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   Nothing identifying is sent either way. See the privacy stance in `word-bank-server/AGENTS.md`.
   The local history of your analyses stays on the device (`sentence_analyses`) and is wiped by
   More → "Delete all data".
+- **Privacy — `POST /analyze/book-notes` is the second exception.** Tapping "Analyze notes" on a
+  book sends that book's notes (up to 2000 chars) plus its title and author, so the model can
+  explain them and point out mistakes without spoiling later chapters. It only happens on that
+  tap, after a one-time heads-up dialog saying exactly what is sent. The server caches the reply
+  in memory per `(language, title, author, notes)` and never stores it on disk. The result is
+  saved on the device with the book (`bookNotesAnalysis` on the read-list entry), included in
+  backups, and wiped by More → "Delete all data".
 - **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL` (platform-aware local
   fallback in dev). Every call is fire-and-forget / `[]`-or-`null`-on-failure, so a missing or
   unreachable server never affects the UI — the Analyze screen shows a "couldn't analyze" state.

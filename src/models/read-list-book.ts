@@ -23,6 +23,15 @@ export const READ_STATUS_ORDER: ReadStatus[] = ['want', 'currently_reading', 're
 // validate a saved filter read back from storage (see read-list-storage.ts).
 export const READ_LIST_FILTERS: ReadListFilter[] = ['all', ...READ_STATUS_ORDER];
 
+// An AI explanation of a book's notes (see analyzeBookNotes in analyze-api.ts),
+// saved on the book so reopening it doesn't trigger a new AI call.
+export type BookNotesAnalysis = {
+    meaning: string;     // the AI's explanation
+    notes: string;       // the notes it explained — differs from bookNotes once they're edited
+    lang: string;        // the language code the explanation is in
+    createdAt: number;   // when it was generated (ms since epoch)
+};
+
 export type ReadListBook = {
     key: string;
     title: string;
@@ -34,4 +43,5 @@ export type ReadListBook = {
     review?: string;     // user's overall review of the book (optional)
     bookNotes?: string;  // general notes about the book (optional)
     rating?: number;     // 0–5 star rating of the book (optional)
+    bookNotesAnalysis?: BookNotesAnalysis; // latest AI explanation of bookNotes (optional)
 };

@@ -4,6 +4,8 @@ import { Text, View } from "react-native";
 
 import type { SentenceAnalysis } from "@/models/sentence-analysis";
 
+import FormattedText from "@/components/FormattedText";
+
 type AnalysisResultProps = {
     sentence: string;
     analysis: SentenceAnalysis;
@@ -29,7 +31,7 @@ export default function AnalysisResult({ sentence, analysis }: AnalysisResultPro
 
             <View className="gap-1 border-t border-border pt-3">
                 <Label>Meaning</Label>
-                <Text className="text-[15px] leading-5.5 text-fg">{analysis.meaning}</Text>
+                <FormattedText text={analysis.meaning} className="text-[15px] leading-5.5 text-fg" />
             </View>
         </View>
     );

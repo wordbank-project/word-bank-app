@@ -1,6 +1,6 @@
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
 import { MAX_ANALYSES_ENTRIES } from "@/models/sentence-analysis";
-import type { ReadListBook, ReadStatus } from "@/models/read-list-book";
+import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import { READ_STATUS_ORDER } from "@/models/read-list-book";
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
 import type {
@@ -132,6 +132,28 @@ function sanitizeWordEntry(raw: unknown): WordEntry | null {
 }
 
 /**
+ * Rebuilds a book's saved AI notes analysis from untrusted JSON, or drops it
+ * when any of its fields is missing or the wrong type.
+ *
+ * @param {unknown} raw The `bookNotesAnalysis` value from one book in the import file.
+ * @returns {BookNotesAnalysis | undefined} The sanitized analysis, or undefined if unusable.
+ * 
+ */
+function sanitizeBookNotesAnalysis(raw: unknown): BookNotesAnalysis | undefined {
+    if (!isRecord(raw)) {
+        return undefined;
+    }
+    const meaning: string | undefined = optionalString(raw.meaning);
+    const notes: string | undefined = optionalString(raw.notes);
+    const lang: string | undefined = optionalString(raw.lang);
+    const createdAt: number | undefined = optionalNumber(raw.createdAt);
+    if (!meaning || !notes || !lang || createdAt === undefined) {
+        return undefined;
+    }
+    return { meaning, notes, lang, createdAt };
+}
+
+/**
  * Rebuilds a ReadListBook from untrusted JSON. Returns null only when the book
  * is missing a field nothing else can substitute for — key or title; every
  * other field is tolerantly defaulted.
@@ -161,6 +183,7 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
         review: optionalString(raw.review),
         bookNotes: optionalString(raw.bookNotes),
         rating: rating !== undefined && rating >= 0 && rating <= 5 ? rating : undefined,
+        bookNotesAnalysis: sanitizeBookNotesAnalysis(raw.bookNotesAnalysis),
     };
 }
 

@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 
 import { useIsFocused, usePreventRemove } from "@react-navigation/native";
 
-import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { KeyboardAwareScrollView, KeyboardToolbar } from "react-native-keyboard-controller";
-import Animated, { FadeOut, ZoomIn } from "react-native-reanimated";
+import { ActivityIndicator, Keyboard, LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView, KeyboardController, KeyboardToolbar } from "react-native-keyboard-controller";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -14,7 +14,7 @@ import { useReadListFilter } from "@/context/read-list-filter-context";
 
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
-import type { ReadListBook, ReadStatus } from "@/models/read-list-book";
+import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
 import {
@@ -30,6 +30,7 @@ import { sanitizeYearInput } from "@/utils/numeric-text-input";
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 import { pickCoverImage } from "@/utils/pick-cover-image";
 import { showActionSheet } from "@/utils/show-action-sheet";
+import { analyzeBookNotes } from "@/utils/api/analyze-api";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { translateWord } from "@/utils/api/translate-api";
 import { fetchDefinition } from "@/utils/api/words-api";
@@ -42,9 +43,10 @@ import { useSavedLanguage } from "@/context/language-context";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 import { useWordSuggestions } from "@/hooks/use-word-suggestions";
 
-import { Colors, Fonts } from "@/styles/global";
+import { ACCENT, Colors, Fonts } from "@/styles/global";
 
 import { EditDetailsSkeleton, LanguageModalSkeleton, NoteCardSkeleton, ReadStatusSkeleton, SaveButtonSkeleton, WordCardSkeletons, WordCountSkeleton } from "@/components/skeletons/BookDetailSkeletons";
+import BookNotesInsight from "@/components/BookNotesInsight";
 import ClearableTextInput from "@/components/ClearableTextInput";
 import CoverImage from "@/components/CoverImage";
 import CoverPlaceholder from "@/components/CoverPlaceholder";
@@ -52,7 +54,7 @@ import DefinitionModal from "@/components/modal/DefinitionModal";
 import LanguageModal from "@/components/modal/LanguageModal";
 import ReadStatusSelector from "@/components/ReadStatusSelector";
 import StarRating from "@/components/StarRating";
-import { alertDialog } from "@/utils/alert-dialog";
+import IconSymbol from "@/components/ui/IconSymbol";
 import LoadingDots from "@/components/LoadingDots";
 
 const RANDOM_DICTIONARY_WORDS = [
@@ -176,6 +178,14 @@ export default function BookDetail() {
     const [bookNotesDraft, setBookNotesDraft] = useState<string>('');
     const [rating, setRating] = useState<number>(0);
 
+    // The AI explanation of the book notes (saved on the read-list entry), whether
+    // its section is open, and the in-flight/error state of a new request. Starts
+    // collapsed on every visit; opens right after a fresh analysis.
+    const [bookNotesAnalysis, setBookNotesAnalysis] = useState<BookNotesAnalysis | undefined>(undefined);
+    const [insightExpanded, setInsightExpanded] = useState<boolean>(false);
+    const [analyzingNotes, setAnalyzingNotes] = useState<boolean>(false);
+    const [notesAnalysisError, setNotesAnalysisError] = useState<string>('');
+
     const [inReadList, setInReadList] = useState<boolean>(false);
     const [readStatus, setReadStatus] = useState<ReadStatus>('want'); // Initial value is: "Want to read"
 
@@ -235,6 +245,8 @@ export default function BookDetail() {
     // scroll by a precise delta as a multiline input grows.
     const scrollOffset = useRef<number>(0);
     const bookNotesY = useRef<number>(0);
+    // The in-flight notes analysis, aborted on unmount (or when a new one starts).
+    const notesAnalysisAbortRef = useRef<AbortController | null>(null);
     // Offsets (captured on layout) so opening an editor can scroll that card's input
     // up above the keyboard immediately. onLayout is parent-relative, so a card's
     // scroll-content y = its container's y + the card's local y. `bookNotesY` (the
@@ -262,6 +274,12 @@ export default function BookDetail() {
             }
             setTranslateToLanguageReady(true);
         });
+    }, []);
+
+    // Cancel an in-flight notes analysis when leaving the screen, so its result
+    // never lands on an unmounted screen.
+    useEffect(() => {
+        return () => notesAnalysisAbortRef.current?.abort();
     }, []);
 
     // Once a word has been added, intercept "back" (button, swipe, header) and send the
@@ -293,6 +311,7 @@ export default function BookDetail() {
                 setReview(entry.review ?? '');
                 setBookNotes(entry.bookNotes ?? '');
                 setRating(entry.rating ?? 0);
+                setBookNotesAnalysis(entry.bookNotesAnalysis);
                 // The persisted entry is the authoritative title/author/year —
                 // corrects the route-params snapshot metaTitle/metaAuthor/metaYear
                 // started from, e.g. a just-created custom book whose
@@ -318,6 +337,7 @@ export default function BookDetail() {
             review: review || undefined,
             bookNotes: bookNotes || undefined,
             rating: rating || undefined,
+            bookNotesAnalysis,
             ...overrides,
         };
     }
@@ -476,7 +496,11 @@ export default function BookDetail() {
 
         const trimmedNotes = bookNotesDraft.trim();
         setBookNotes(trimmedNotes);
-        await upsertReadListBook(buildReadListEntry({ bookNotes: trimmedNotes || undefined }));
+        setNotesAnalysisError('');
+        // Clearing the notes also drops their analysis — there's nothing left for it to explain.
+        const keptAnalysis = trimmedNotes ? bookNotesAnalysis : undefined;
+        setBookNotesAnalysis(keptAnalysis);
+        await upsertReadListBook(buildReadListEntry({ bookNotes: trimmedNotes || undefined, bookNotesAnalysis: keptAnalysis }));
         setInReadList(true);
         setEditingBookNotes(false);
         revealUpdated(bookNotesY.current, BOOK_NOTES_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
@@ -503,6 +527,44 @@ export default function BookDetail() {
             },
         ).catch((error) => (console.error(error)));
     }
+
+    /**
+     * Requests an AI explanation of the current notes in the dictionary language,
+     * then shows it (opened) and saves it on the book. Sets an inline error instead
+     * when the server is busy or unreachable.
+     *
+     * @returns {Promise<void>} Resolves once the result is shown and saved, or the error is set.
+     *
+     */
+    async function runBookNotesAnalysis(): Promise<void> {
+        const notesToAnalyze = bookNotes;
+        notesAnalysisAbortRef.current?.abort();
+        const controller = new AbortController();
+        notesAnalysisAbortRef.current = controller;
+
+        setNotesAnalysisError('');
+        setAnalyzingNotes(true);
+        const result = await analyzeBookNotes(notesToAnalyze, language.code, { title: metaTitle, author: metaAuthor }, controller.signal);
+        if (controller.signal.aborted) {
+            return;
+        }
+        setAnalyzingNotes(false);
+
+        if (result === 'rate-limited') {
+            setNotesAnalysisError("The AI service is busy — try again in a minute.");
+            return;
+        }
+        if (!result) {
+            setNotesAnalysisError("Couldn't analyze your notes. Check your connection and try again.");
+            return;
+        }
+
+        const analysis: BookNotesAnalysis = { meaning: result.meaning, notes: notesToAnalyze, lang: language.code, createdAt: Date.now() };
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        setBookNotesAnalysis(analysis);
+        setInsightExpanded(true);
+        await upsertReadListBook(buildReadListEntry({ bookNotesAnalysis: analysis }));
+        setInReadList(true);
     }
 
     function handleSelectLanguage(language: Language): void {
@@ -1171,7 +1233,41 @@ export default function BookDetail() {
                                     </Pressable>
                                 </React.Fragment>
                             ) : bookNotes ? (
+                                <React.Fragment>
+                                    <Pressable onPress={() => { setBookNotesDraft(bookNotes); setEditingBookNotes(true); scrollCardIntoView(bookNotesY.current); }}>
+                                        <Text className="text-sm leading-5 text-meta">{bookNotes}</Text>
+                                    </Pressable>
+                                    {bookNotesAnalysis ? (
+                                        <BookNotesInsight
+                                            analysis={bookNotesAnalysis}
+                                            expanded={insightExpanded}
+                                            onToggle={() => setInsightExpanded((open) => !open)}
+                                            stale={bookNotesAnalysis.notes !== bookNotes}
+                                            analyzing={analyzingNotes}
+                                            onReanalyze={handleAnalyzeBookNotes}
+                                        />
+                                    ) : (
+                                        <Pressable
+                                            onPress={handleAnalyzeBookNotes}
+                                            disabled={analyzingNotes}
+                                            className={`mt-2 flex-row items-center gap-1.5 self-start rounded-full border border-accent px-3 py-1.5 ${analyzingNotes ? 'opacity-60' : ''}`}
+                                            accessibilityRole="button"
+                                        >
+                                            <IconSymbol name="sparkles" size={14} color={ACCENT} />
+                                            {analyzingNotes ? (
+                                                <View className="flex-row items-center">
+                                                    <Text className="text-[13px] font-semibold text-accent">Analyzing</Text>
                                                     <LoadingDots className="text-[13px] font-semibold text-accent" />
+                                                </View>
+                                            ) : (
+                                                <Text className="text-[13px] font-semibold text-accent">Analyze notes</Text>
+                                            )}
+                                        </Pressable>
+                                    )}
+                                    {notesAnalysisError ? (
+                                        <Text className="mt-2 text-[12px] text-error">{notesAnalysisError}</Text>
+                                    ) : null}
+                                </React.Fragment>
                             ) : (
                                 <Pressable onPress={() => { setBookNotesDraft(''); setEditingBookNotes(true); scrollCardIntoView(bookNotesY.current); }}>
                                     <Text className="text-sm text-muted">Add book notes…</Text>
