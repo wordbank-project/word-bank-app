@@ -253,7 +253,7 @@ export default function AnalyzeScreen() {
                     />
                     <View className="flex-row items-center justify-between">
                         <Text className="flex-1 text-[11px] leading-3.75 text-faded">
-                            The language you type in is the language that gets analyzed; definitions are returned in your dictionary's language.{"\n\n"}
+                            The language you type in is the language that gets analyzed; definitions are returned in your dictionary&apos;s language.{"\n\n"}
                             Analysis is performed on the Word Bank server.
                         </Text>
                         <Text className="text-[11px] text-faded">
