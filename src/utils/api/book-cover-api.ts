@@ -19,7 +19,7 @@ const COVER_TIMEOUT_MS = 8_000;
  */
 export async function fetchCoverId(title: string, author: string, signal?: AbortSignal): Promise<number | null> {
     const controller: AbortController = new AbortController();
-    const timer: number = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS);
     const onOuterAbort = () => controller.abort();
     signal?.addEventListener('abort', onOuterAbort);
     try {
