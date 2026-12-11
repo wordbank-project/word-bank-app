@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { useIsFocused } from "@react-navigation/native";
 
@@ -28,14 +28,17 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
+    // Start with the built-in titles so there's no wait of a few seconds. 
+    // The AI titles only take over while no suggestion is showing, so one never changes on screen.
+    const [titles, setTitles] = useState<string[]>(RANDOM_BOOK_TITLES);
+
     const [query, setQuery] = useState<string>("");
 
     // Restores the saved dictionary language from AsyncStorage on mount.
     const { language, languageReady } = useSavedLanguage();
 
-    // Waits for AI-generated book-title suggestions to settle, then commits to
-    // them (or the static fallback list, if they fail/time out/come back empty)
-    // once and for all — see useResolvedSuggestions. `null` while still waiting.
+    // AI suggestions for the current language, or null while loading. 
+    // Falls back to built-in titles if the fetch comes back empty.
     const suggestionTitles = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.books.map((book) => book.title)),
         RANDOM_BOOK_TITLES,
@@ -43,14 +46,19 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
         languageReady,
     );
 
-    // Types out one example title while the field is empty, the tab is focused, and
-    // a suggestion source has been resolved. `word` is the full suggestion, accepted
-    // on Enter when the field is empty.
-    const isFocused = useIsFocused();
-    const { text: typedPlaceholder, word } = useTypewriterPlaceholder(
-        suggestionTitles ?? [],
-        isFocused && !query && suggestionTitles !== null,
-    );
+    const isFocused: boolean = useIsFocused();
+    const isSuggesting: boolean = isFocused && !query;
+
+    // Swaps the built-int titles for the AI ones once they're loaded
+    useEffect(() => {
+        if (isSuggesting || !suggestionTitles) {
+            return;
+        }
+        setTitles(suggestionTitles);
+    }, [isSuggesting, suggestionTitles]);
+
+    // Types out the placeholder text
+    const { text: typedPlaceholder, word } = useTypewriterPlaceholder(titles, isSuggesting);
 
     function handleSearch(): void {
         Keyboard.dismiss();
