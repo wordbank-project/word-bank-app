@@ -30,8 +30,6 @@ export async function fetchCoverId(title: string, author: string, signal?: Abort
         }
         const data = await res.json();
         const coverId: unknown = data?.docs?.[0]?.cover_i;
-        console.log("coverId:", coverId);
-
         return typeof coverId === 'number' ? coverId : null;
     } catch (error) {
         if (!isAbortError(error)) {
