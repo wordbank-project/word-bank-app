@@ -23,8 +23,10 @@ import { upsertReadListBook } from '@/storage/read-list-storage';
 
 import { Colors } from '@/styles/global';
 
+import { coverUri as toCoverUri } from '@/utils/cover-uri';
 import { openBook } from '@/utils/open-book';
 import { pickCoverImage } from '@/utils/pick-cover-image';
+import { fetchCoverId } from '@/utils/api/book-cover-api';
 import { fetchSuggestions } from '@/utils/api/suggestions-api';
 import { sanitizeYearInput } from '@/utils/numeric-text-input';
 
@@ -75,6 +77,14 @@ export default function CustomBookScreen() {
     const [authorPlaceholder, setAuthorPlaceholder] = useState<string>('');
     const [yearPlaceholder, setYearPlaceholder] = useState<string>('');
 
+    // The suggested book's OpenLibrary cover id, '' while loading or if there's none.
+    const [suggestedCoverId, setSuggestedCoverId] = useState<string>('');
+
+    // A picked image always wins. The suggested cover only counts while the title and
+    // author are untouched, since it may not match the user's own.
+    const bookCover: string = coverUri ?? (title.trim() || author.trim() ? '' : suggestedCoverId);
+    const bookCoverUri: string | null = toCoverUri(bookCover, 'M');
+
     // If the user navigates to this screen with a title query param, prefill the title input with it.
     const { title: titleQueryParam } = useLocalSearchParams<{ title?: string }>();
 
@@ -98,6 +108,21 @@ export default function CustomBookScreen() {
         setYearPlaceholder(matchedSuggestion.year);
     }, [matchedSuggestion, title]);
 
+    // Looks up the suggested book's cover. The fallback books are made up, so they have none.
+    useEffect(() => {
+        setSuggestedCoverId('');
+        if (!matchedSuggestion || RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS.includes(matchedSuggestion)) {
+            return;
+        }
+        const controller = new AbortController();
+        fetchCoverId(matchedSuggestion.title, matchedSuggestion.author, controller.signal).then((coverId) => {
+            if (coverId !== null && !controller.signal.aborted) {
+                setSuggestedCoverId(String(coverId));
+            }
+        });
+        return () => controller.abort();
+    }, [matchedSuggestion]);
+
     async function handlePickImage(): Promise<void> {
         const uri = await pickCoverImage(coverUri !== null);
         if (uri) {
@@ -119,14 +144,14 @@ export default function CustomBookScreen() {
             title: bookTitle,
             author: bookAuthor,
             year: bookYear,
-            cover_i: coverUri ?? '',
+            cover_i: bookCover,
             status: readStatus,
         });
 
         setFilter(readStatus);
 
         router.navigate('/(tabs)/read-list');
-        openBook({ key, title: bookTitle, author: bookAuthor, year: bookYear, cover_i: coverUri ?? '' });
+        openBook({ key, title: bookTitle, author: bookAuthor, year: bookYear, cover_i: bookCover });
         setTitle('');
         setAuthor('');
         setYear('');
@@ -161,7 +186,9 @@ export default function CustomBookScreen() {
                 >
                     <View className="flex-row items-center gap-4">
                         <CoverImage
-                            uri={coverUri}
+                            // Remounts per cover, so each one gets its own loading state.
+                            key={bookCoverUri ?? 'none'}
+                            uri={bookCoverUri}
                             className="h-32 w-24 rounded-lg"
                             placeholder={<CoverPlaceholder size={32} />}
                         />

@@ -103,7 +103,7 @@ The app talks to the network only for the features you use, and sends only what 
 
 | Feature | Service | What is sent |
 |---|---|---|
-| Book search & covers | openlibrary.org · covers.openlibrary.org | your search text |
+| Book search & covers | openlibrary.org · covers.openlibrary.org | your search text, or the title and author of a suggested book |
 | Definitions & IPA | dict.wordbankapp.com (wiktapi.dev) | the word you look up |
 | As-you-type suggestions | api.datamuse.com (English) · wiktapi search | the typed prefix |
 | Translate (tap-to-reveal) | translate.googleapis.com (unofficial, keyless) | the word + two language codes — only when you tap |
