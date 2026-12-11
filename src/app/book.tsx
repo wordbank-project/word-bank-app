@@ -55,6 +55,7 @@ import DefinitionModal from "@/components/modal/DefinitionModal";
 import LanguageModal from "@/components/modal/LanguageModal";
 import ReadStatusSelector from "@/components/ReadStatusSelector";
 import StarRating from "@/components/StarRating";
+import CoverModal from "@/components/modal/CoverModal";
 import IconSymbol from "@/components/ui/IconSymbol";
 import LoadingDots from "@/components/LoadingDots";
 
@@ -105,6 +106,7 @@ export default function BookDetail() {
     const isCustomBook = key?.startsWith('custom_');
 
     const [coverUri, setCoverUri] = useState<string | null>(coverImageUri(cover_i, 'M'));
+    const [coverVisible, setCoverVisible] = useState<boolean>(false);
 
     const [words, setWordsState] = useState<WordEntry[]>([]);
 
@@ -891,13 +893,16 @@ export default function BookDetail() {
                     bottomOffset={230}
                 >
                     <View className="flex-row items-center gap-3.5 border-b border-border p-4">
-                        {isCustomBook ? (
-                            <Pressable onPress={handlePickCover}>
-                                <CoverImage uri={coverUri} className="h-40 w-30 rounded-lg" placeholder={<CoverPlaceholder size={40} />} />
-                            </Pressable>
-                        ) : (
+                        <Pressable
+                            onPress={coverUri ? () => setCoverVisible(true) : handlePickCover}
+                            // A searched book without a cover has nothing to show or pick.
+                            disabled={!coverUri && !isCustomBook}
+                            accessibilityRole="button"
+                            accessibilityLabel={coverUri ? "View cover" : "Pick cover image"}
+                        >
                             <CoverImage uri={coverUri} className="h-40 w-30 rounded-lg" placeholder={<CoverPlaceholder size={40} />} />
-                        )}
+                        </Pressable>
+                        <CoverModal uri={coverUri} visible={coverVisible} onClose={() => setCoverVisible(false)} />
                         <View className="flex-1 justify-center gap-1.5">
                             {editingMeta ? (
                                 <React.Fragment>
@@ -957,23 +962,30 @@ export default function BookDetail() {
                                     {isCustomBook && (loadingEntry ? (
                                         <EditDetailsSkeleton />
                                     ) : (
-                                        <Pressable
-                                            onPress={() => {
-                                                // Seed the edit form from the current, authoritative values
-                                                // every time it opens — a plain copy, not a `||` fallback, so
-                                                // a deliberately empty Author/Year (cleared on a previous
-                                                // save) opens the form empty instead of resurrecting the old
-                                                // value.
-                                                setDraftTitle(metaTitle);
-                                                setDraftAuthor(metaAuthor);
-                                                setDraftYear(metaYear);
-                                                setEditingMeta(true);
-                                            }}
-                                            hitSlop={8}
-                                            className="mt-0.5 self-start"
-                                        >
-                                            <Text className="text-[13px] font-medium text-accent">Edit details</Text>
-                                        </Pressable>
+                                        <View className="mt-0.5 flex-row flex-wrap gap-x-4 gap-y-1.5">
+                                            <Pressable
+                                                onPress={() => {
+                                                    // Seed the edit form from the current, authoritative values
+                                                    // every time it opens — a plain copy, not a `||` fallback, so
+                                                    // a deliberately empty Author/Year (cleared on a previous
+                                                    // save) opens the form empty instead of resurrecting the old
+                                                    // value.
+                                                    setDraftTitle(metaTitle);
+                                                    setDraftAuthor(metaAuthor);
+                                                    setDraftYear(metaYear);
+                                                    setEditingMeta(true);
+                                                }}
+                                                hitSlop={8}
+                                                className="self-start"
+                                            >
+                                                <Text className="text-[13px] font-medium text-accent">Edit details</Text>
+                                            </Pressable>
+                                            {coverUri ? (
+                                                <Pressable onPress={handlePickCover} hitSlop={8} className="self-start">
+                                                    <Text className="text-[13px] font-medium text-accent">Change cover</Text>
+                                                </Pressable>
+                                            ) : null}
+                                        </View>
                                     ))}
                                     {words.length > 0 && (
                                         <Pressable

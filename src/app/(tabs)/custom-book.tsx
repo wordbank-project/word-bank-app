@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-
 import ClearableTextInput from '@/components/ClearableTextInput';
 import CoverImage from '@/components/CoverImage';
 import CoverPlaceholder from '@/components/CoverPlaceholder';
+import CoverModal from '@/components/modal/CoverModal';
 import ReadStatusSelector from '@/components/ReadStatusSelector';
 
 import { useColorScheme } from '@/context/theme-context';
@@ -40,6 +41,7 @@ export default function CustomBookScreen() {
     const [author, setAuthor] = useState<string>('');
     const [year, setYear] = useState<string>('');
     const [coverUri, setCoverUri] = useState<string | null>(null);
+    const [coverVisible, setCoverVisible] = useState<boolean>(false);
     const [readStatus, setReadStatus] = useState<ReadStatus>('want');
 
     // Restores the saved dictionary language from AsyncStorage on mount.
@@ -185,13 +187,21 @@ export default function CustomBookScreen() {
                     bottomOffset={80}
                 >
                     <View className="flex-row items-center gap-4">
-                        <CoverImage
-                            // Remounts per cover, so each one gets its own loading state.
-                            key={bookCoverUri ?? 'none'}
-                            uri={bookCoverUri}
-                            className="h-32 w-24 rounded-lg"
-                            placeholder={<CoverPlaceholder size={32} />}
-                        />
+                        <Pressable
+                            onPress={() => setCoverVisible(true)}
+                            disabled={!bookCoverUri}
+                            accessibilityRole="button"
+                            accessibilityLabel="View cover"
+                        >
+                            <CoverImage
+                                // Remounts per cover, so each one gets its own loading state.
+                                key={bookCoverUri ?? 'none'}
+                                uri={bookCoverUri}
+                                className="h-32 w-24 rounded-lg"
+                                placeholder={<CoverPlaceholder size={32} />}
+                            />
+                        </Pressable>
+                        <CoverModal uri={bookCoverUri} visible={coverVisible} onClose={() => setCoverVisible(false)} />
                         <Pressable className="rounded-lg border border-accent px-4 py-2" onPress={handlePickImage}>
                             <Text className="text-sm font-medium text-accent">
                                 {coverUri ? 'Change image' : 'Pick cover image'}
