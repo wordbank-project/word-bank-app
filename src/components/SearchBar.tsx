@@ -8,6 +8,8 @@ import { useSavedLanguage } from "@/context/language-context";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
 
+import { RANDOM_BOOK_TITLES } from "@/models/book-titles";
+
 import { Colors } from "@/styles/global";
 
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
@@ -16,24 +18,6 @@ import { Keyboard, View } from "react-native";
 
 import ClearableTextInput from "@/components/ClearableTextInput";
 import SearchButton from "@/components/SearchButton";
-
-const RANDOM_BOOK_TITLES = [
-    "The Great Gatsby",
-    "To Kill a Mockingbird",
-    "1984",
-    "Pride and Prejudice",
-    "The Catcher in the Rye",
-    "Brave New World",
-    "The Hobbit",
-    "Crime and Punishment",
-    "Jane Eyre",
-    "Don Quixote",
-    "Anna Karenina",
-    "Moby Dick",
-    "War and Peace",
-    "The Odyssey",
-    "Hamlet",
-];
 
 type SearchBarProps = {
     onSearch: (query: string) => void;

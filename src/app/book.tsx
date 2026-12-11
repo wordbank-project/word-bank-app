@@ -14,6 +14,7 @@ import { useReadListFilter } from "@/context/read-list-filter-context";
 
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
+import { RANDOM_DICTIONARY_WORDS } from "@/models/random-dictionary-words";
 import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
@@ -56,24 +57,6 @@ import ReadStatusSelector from "@/components/ReadStatusSelector";
 import StarRating from "@/components/StarRating";
 import IconSymbol from "@/components/ui/IconSymbol";
 import LoadingDots from "@/components/LoadingDots";
-
-const RANDOM_DICTIONARY_WORDS = [
-    "serendipity",
-    "ephemeral",
-    "melancholy",
-    "resilience",
-    "eloquent",
-    "ambiguous",
-    "tenacious",
-    "vivid",
-    "profound",
-    "meticulous",
-    "candid",
-    "eloquence",
-    "perseverance",
-    "whimsical",
-    "diligent",
-];
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
 // their key; the "__" prefix keeps these from ever clashing with a saved word.

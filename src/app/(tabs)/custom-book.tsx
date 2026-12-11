@@ -17,6 +17,7 @@ import { useSavedLanguage } from '@/context/language-context';
 import { useTypewriterPlaceholder } from '@/hooks/use-typewriter-placeholder';
 
 import type { ReadStatus } from '@/models/read-list-book';
+import { RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS } from '@/models/random-books-with-authors-and-years';
 
 import { upsertReadListBook } from '@/storage/read-list-storage';
 
@@ -26,24 +27,8 @@ import { openBook } from '@/utils/open-book';
 import { pickCoverImage } from '@/utils/pick-cover-image';
 import { fetchSuggestions } from '@/utils/api/suggestions-api';
 import { sanitizeYearInput } from '@/utils/numeric-text-input';
-import { yearsAgo } from '@/utils/date';
 
 import { useIsFocused } from '@react-navigation/native';
-
-import type { SuggestedBook } from '@/models/suggestion';
-
-const RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS: SuggestedBook[] = [
-    { title: "My Reading Notes", author: "John Doe", year: yearsAgo(0) },
-    { title: "Reflections on Life", author: "Jane Smith", year: yearsAgo(0) },
-    { title: "The Art of Learning", author: "Albert Johnson", year: yearsAgo(7) },
-    { title: "Journeys and Discoveries", author: "Emily Davis", year: yearsAgo(5) },
-    { title: "Thoughts and Musings", author: "Michael Brown", year: yearsAgo(9) },
-    { title: "The World Through My Eyes", author: "Sarah Wilson", year: yearsAgo(4) },
-    { title: "Lessons from the Past", author: "David Lee", year: yearsAgo(10) },
-    { title: "Adventures in Knowledge", author: "Laura Martinez", year: yearsAgo(3) },
-    { title: "The Mind's Eye", author: "Christopher Garcia", year: yearsAgo(11) },
-    { title: "Exploring the Unknown", author: "Patricia Anderson", year: yearsAgo(2) },
-];
 
 export default function CustomBookScreen() {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
