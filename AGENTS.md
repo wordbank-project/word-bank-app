@@ -313,7 +313,7 @@ The sections below are intentionally short — each links to a separate doc with
 
 ## Build & deploy
 
-Two tracks: **local** (`npm run dev` day-to-day, `npm run android`/`ios` after a native change) for fast personal iteration, and **EAS cloud** (`npm run build:apk`, OTA via `npm run update:preview`) for anything distributed to testers or the store. Three build variants — `development`/`preview`/`production` — each get a distinct app name/package id via `app.config.js`'s `APP_VARIANT`. → **[docs/build-and-deploy.md](docs/build-and-deploy.md)** for the full decision matrix, every npm script, local APK builds, and build-variant gotchas.
+Two tracks: **local** (`npm run dev` day-to-day, `npm run android`/`ios` after a native change) for fast personal iteration, and **EAS cloud** (`npm run build:apk`, OTA via `npm run update:preview`) for anything distributed to testers or the store. Three build variants — `development`/`preview`/`production` — each get a distinct app name/package id via `app.config.js`'s `APP_VARIANT`. → **[docs/build-and-deploy.md](docs/build-and-deploy.md)** for the full decision matrix, every npm script, local APK builds, and build-variant gotchas. Public Android releases go through `scripts/release_android.sh` (`update "<msg>"` for OTA, `release <tag>` for a checked APK + draft GitHub release) — see **[docs/production_deploy.md](docs/production_deploy.md)**.
 
 ## Keyboard handling
 

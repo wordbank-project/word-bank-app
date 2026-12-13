@@ -1,5 +1,11 @@
 # Cutting a production release (Android APK → GitHub Release)
 
+> **Quick way:** [`scripts/release_android.sh`](../scripts/release_android.sh) runs everything below in one go.
+> - `./scripts/release_android.sh release v1.1.0-beta.1` checks the repo, the EAS login, lint and types, and that the production server has the app's routes. It then bumps `package.json`, builds and downloads the APK, verifies it (package id, version, signing key against the previous release, baked-in URLs), and creates a **draft** GitHub release.
+> - `./scripts/release_android.sh update "<message>"` sends an OTA update to the production channel.
+>
+> The steps below are what it automates. Use them as reference, or when something in the script fails.
+
 The runbook for shipping a public Android build. For *which* build type to use in the first place — dev client vs local APK vs EAS cloud — see [build-and-deploy.md](build-and-deploy.md); this doc assumes you've already decided you want a public release.
 
 The output is an APK attached to a [GitHub Release](https://github.com/wordbank-project/word-bank-app/releases/latest). Both the README badge and the site's Download section point at `/releases/latest`, so **neither needs editing when you ship a new version** — publishing the release is the whole deploy.
@@ -71,13 +77,12 @@ Expect `com.jensrot.wordbank` and `Word Bank` — **not** `.preview` / `Word Ban
 ```bash
 # b) right backends baked in?
 unzip -q -o word-bank-<version>.apk -d x 'assets/*'
-strings -a x/assets/index.android.bundle > bundle.txt
-grep -c "dict.wordbankapp.com"  bundle.txt   # expect 1
-grep -c "words.wordbankapp.com" bundle.txt   # expect 1
-grep -c "example.com"           bundle.txt   # expect 0
+LC_ALL=C grep -ac "dict.wordbankapp.com"  x/assets/index.android.bundle   # expect 1
+LC_ALL=C grep -ac "words.wordbankapp.com" x/assets/index.android.bundle   # expect 1
+LC_ALL=C grep -acE "example.com|localhost:4000|10\.0\.2\.2" x/assets/index.android.bundle   # expect 0
 ```
 
-`EXPO_PUBLIC_*` values are **inlined into the JS bundle at build time**, not read at runtime, so this is the only way to know what the APK will actually talk to. The bundle is Hermes bytecode — plain `grep` finds nothing, hence `strings -a`.
+`EXPO_PUBLIC_*` values are **inlined into the JS bundle at build time**, not read at runtime, so this is the only way to know what the APK will actually talk to. The bundle is Hermes bytecode: macOS's `strings` finds nothing in it, so search the raw bytes with `grep -a` (`LC_ALL=C` stops grep choking on non-UTF-8 bytes).
 
 ```bash
 # c) signed, and with which key?
