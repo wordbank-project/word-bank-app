@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
@@ -140,7 +140,7 @@ export default function AnalyzeScreen() {
      * @returns {Promise<boolean>} a promise that resolves to `true` if a result was produced, or `false` if not (e.g. empty field, too long, network error)
      * 
      */
-    const handleAnalyze = useCallback(async (input?: string): Promise<boolean> => {
+    async function handleAnalyze(input?: string): Promise<boolean> {
         clearRateLimitCountdown();
         const text = (input ?? sentence).replace(/\s+/g, " ").trim();
         if (!text) {
@@ -185,7 +185,7 @@ export default function AnalyzeScreen() {
         setAnalyzed(text);
         setHistory(await addAnalysis(text, lang, result));
         return true;
-    }, [sentence, language.code]);
+    }
 
     /** Shows a past result again — no network call, it's already stored.
      * @param {AnalysisHistoryEntry} entry the history entry to display

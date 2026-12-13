@@ -162,17 +162,6 @@ function handleChooseSource(source: BookSource): void {
 }
 
 /**
- * Shows a "Coming soon" alert for a not-yet-implemented feature.
- *
- * @param {string} feature The feature's name, shown in the alert's message.
- * @returns {void} Returns nothing.
- *
- */
-function handleComingSoon(feature: string): void {
-    alertDialog('Coming soon', `${feature} will be available in a future version.`);
-}
-
-/**
  * Shows a one-time "here's what this does" notice (with a "don't show again"
  * checkbox natively; on web the first OK is remembered), then kicks off the actual export.
  *
