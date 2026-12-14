@@ -24,6 +24,23 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+// Registers the PWA service worker (dist/sw.js, see workbox-config.js). Waits for
+// `load`, so it never competes with the app's own first load.
+const SERVICE_WORKER_SCRIPT = `
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (error) {
+      console.error(error);
+    });
+  });
+}
+`;
+
+// True for `expo export`, false for `expo start --web`: a worker that caches the dev
+// server's bundles would serve stale code.
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+/** The root HTML shell every web route is rendered into. */
 export default function Root({ children }: PropsWithChildren) {
     return (
         <html lang="en">
@@ -36,6 +53,15 @@ export default function Root({ children }: PropsWithChildren) {
                 <ScrollViewStyleReset />
                 {/* Must run before the app bundle — see THEME_INIT_SCRIPT's comment above. */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+                {/* PWA tags. The apple-* ones are for iOS Safari, which ignores most of
+                    the manifest on "Add to Home Screen". */}
+                <link rel="manifest" href="/manifest.json" />
+                <meta name="theme-color" content="#208AEF" />
+                <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+                <meta name="apple-mobile-web-app-capable" content="yes" />
+                <meta name="mobile-web-app-capable" content="yes" />
+                <meta name="apple-mobile-web-app-title" content="Word Bank" />
+                {IS_PRODUCTION && <script dangerouslySetInnerHTML={{ __html: SERVICE_WORKER_SCRIPT }} />}
             </head>
             <body>{children}</body>
         </html>
