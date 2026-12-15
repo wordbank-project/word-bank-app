@@ -1,0 +1,11 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Word Bank app",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "exclude": ["**/*.d.ts"],
+  "plugin": ["typedoc-plugin-missing-exports"],
+  "placeInternalsInOwningModule": true,
+  "readme": "none",
+  "out": "api-docs"
+}

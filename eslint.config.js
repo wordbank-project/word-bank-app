@@ -1,6 +1,7 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require("eslint-config-expo/flat");
+const tsdoc = require("eslint-plugin-tsdoc");
 
 module.exports = defineConfig([
   expoConfig,
@@ -12,6 +13,14 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ["dist/*"],
+    // Comments follow TSDoc, see AGENTS.md's "Code comment style".
+    files: ["**/*.ts", "**/*.tsx"],
+    plugins: { tsdoc },
+    rules: {
+      "tsdoc/syntax": "warn",
+    },
+  },
+  {
+    ignores: ["dist/*", "api-docs/*"],
   }
 ]);
