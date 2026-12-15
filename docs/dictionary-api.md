@@ -1,12 +1,12 @@
 # Dictionary API (wiktapi.dev)
 
-Word definitions and phonetic transcriptions, for every language including English, come from **[wiktapi.dev](https://github.com/TheAlexLichter/wiktapi.dev)** — a multilingual REST API built on kaikki.org's pre-processed Wiktionary data. By default the app talks to the **public, upstream-hosted instance** at `https://api.wiktapi.dev` — no setup required, works out of the box. Self-hosting your own instance (below) is optional: useful for full 100+ language coverage beyond the public instance's current editions, for your own reliability control, or because `fetchWordSuggestions` still requires a self-hosted override for non-English as-you-type suggestions — see [Known limitations of the public instance](#known-limitations-of-the-public-instance). The app no longer calls dictionaryapi.dev or **Wikimedia's REST API** at all, for any language or any purpose.
+Word definitions and phonetic transcriptions, for every language including English, come from **[wiktapi.dev](https://github.com/TheAlexLichter/wiktapi.dev)** — a multilingual REST API built on kaikki.org's pre-processed Wiktionary data. By default the app talks to **our own instance** at `https://dict.wordbankapp.com` (a DigitalOcean droplet), which carries the `en`, `nl` and `fr` editions. Any other language code returns a 404, the same as a word that doesn't exist, so the app shows "No definition found" for both. The **public, upstream-hosted instance** at `https://api.wiktapi.dev` has more editions, but we don't control its reliability — see [Known limitations of the public instance](#known-limitations-of-the-public-instance). The app no longer calls dictionaryapi.dev or **Wikimedia's REST API** at all, for any language or any purpose.
 
 **Why wiktapi.dev at all, rather than Wikimedia's REST API:** Wikimedia's API enforces a [User-Agent policy](https://meta.wikimedia.org/wiki/User-Agent_policy) and rejects Android's default `okhttp` UA with a 403 — so Dutch lookups failed only on Android. wiktapi.dev removes the runtime dependency on Wikimedia entirely, gives structured JSON (definitions + part of speech + IPA) instead of fragile text scraping, and supports 100+ languages from one endpoint (of which the public instance currently hosts a subset — see [Endpoint shape](#endpoint-shape)).
 
 ## Self-hosting your own instance (optional)
 
-The sections below (repo location, running locally, production hosting) are only relevant if you want your own instance instead of — or as an override on top of — the public default. Skip straight to [App integration](#app-integration) if you're just consuming the public instance as-is.
+The sections below (repo location, running locally, production hosting) are only relevant if you want your own instance instead of the default one. Skip straight to [App integration](#app-integration) if you're just using the default as-is.
 
 ### Repo location
 
@@ -70,7 +70,7 @@ fetchDefinition(word, lang)  // → WordEntry — word, phonetic?, partOfSpeech,
                               //   at 50) with selectedDefinition pointing at the first one
 ```
 
-Every language, including English, routes through `fetchFromWiktapi` — the edition passed in the URL is just the language code itself (no remapping table — every edition on the public instance is named by plain ISO code identical to the app's language codes; an unsupported code 404s gracefully). The base URL is `process.env.EXPO_PUBLIC_DICT_API_URL`, defaulting to the public instance (`https://api.wiktapi.dev`) when unset.
+Every language, including English, routes through `fetchFromWiktapi` — the edition passed in the URL is just the language code itself (no remapping table — every edition on the public instance is named by plain ISO code identical to the app's language codes; an unsupported code 404s gracefully). The base URL is `process.env.EXPO_PUBLIC_DICT_API_URL`, defaulting to our own instance (`https://dict.wordbankapp.com`) when unset.
 
 `fetchFromWiktapi`'s own `/definitions` call never returns phonetic data, so `fetchDefinition` also fires a concurrent, best-effort call to wiktapi.dev's dedicated `/v1/{edition}/word/{word}/pronunciations` route (`fetchPhonetic`) via `Promise.allSettled` — it adds no latency, and its failure (timeout, non-200, no IPA in the response) never fails the word lookup itself, it just means no phonetic gets attached. This is the same pattern used everywhere else in this file for optional supplements, and works for every language, not just English.
 
@@ -121,17 +121,18 @@ for permanently losing part-of-speech data, which isn't a good trade for this ap
 
 ## Pointing the app at the server
 
-By default, with no env var set at all, the app talks to the public instance — this covers iOS simulator, Android emulator, physical device, web, and preview/production builds alike, with zero configuration. Set `EXPO_PUBLIC_DICT_API_URL` only if you want to override that (self-hosting, testing your own instance, or working around one of the [known limitations](#known-limitations-of-the-public-instance) above):
+By default, with no env var set at all, the app talks to `https://dict.wordbankapp.com` — this covers iOS simulator, Android emulator, physical device, web, and preview/production builds alike, with zero configuration. Set `EXPO_PUBLIC_DICT_API_URL` only if you want to override that (self-hosting, testing your own instance, or working around one of the [known limitations](#known-limitations-of-the-public-instance) above):
 
 | App runs on | URL | Setup needed |
 |---|---|---|
-| Any platform, no override | `https://api.wiktapi.dev` (public) | none (default) |
+| Any platform, no override | `https://dict.wordbankapp.com` (ours) | none (default) |
+| Any platform, public instance | `https://api.wiktapi.dev` | set env var (below) |
 | iOS simulator / web, own local server | `http://localhost:3000` | set env var (below) |
 | Android emulator, own local server | `http://10.0.2.2:3000` | set env var (below) |
 | **Physical phone, own local server** | `http://<your-Mac-LAN-IP>:3000` | set env var (below) |
 | Preview / production, own deployed server | deployed HTTPS URL | set in `eas.json` per profile |
 
-Note the shift from before: running your *own* server locally now always requires the env var explicitly, even on simulator/emulator — there's no more automatic `localhost`/`10.0.2.2` fallback, since an unset env var now means "use the public instance" instead.
+Note the shift from before: running your *own* server locally now always requires the env var explicitly, even on simulator/emulator — there's no more automatic `localhost`/`10.0.2.2` fallback, since an unset env var now means "use `dict.wordbankapp.com`" instead.
 
 **Physical device, own local server:** create `.env.local` (gitignored) in this app's root:
 ```

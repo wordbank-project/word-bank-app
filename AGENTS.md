@@ -190,6 +190,10 @@ Styling uses **NativeWind v5** (`className`, Tailwind v4). Dark mode is driven b
 
 **What stays as `style` (not `className`):** reanimated/`Animated` animated styles (e.g. `usePulse` in [CoverImage.tsx](src/components/CoverImage.tsx)/[BooksList.tsx](src/components/BooksList.tsx)/[FloatingActionButton.tsx](src/components/FloatingActionButton.tsx)), `StyleSheet.absoluteFill`, safe-area-inset paddings, RN-only props (`textAlignVertical`, `includeFontPadding`), color-value props (`placeholderTextColor`, `ActivityIndicator`/icon `color`), and inline `fontFamily: Fonts.*`. Third-party components without `className` support (e.g. `KeyboardAwareScrollView`) keep `style`/`contentContainerStyle` and are wrapped in a `bg-background` `View` for theming. Dynamic per-status styling (e.g. [ReadListItem.tsx](src/components/ReadListItem.tsx)) uses small `className` record maps.
 
+### ⚠️ On web, prefer CSS for themed colors
+
+The static export renders every page in the light theme at build time, and a color set from JS (`Colors[scheme]`) stays stuck on that value. Use a `className` on web wherever one works; native can use either. → **[docs/web-theming.md](docs/web-theming.md)**.
+
 ### ⚠️ Never pad a `TextInput` with `px-*` / `py-*`
 
 Use `p-*`, or the physical edges `pt-/pr-/pb-/pl-*`. **Not** `px-*`/`py-*`/`ps-*`/`pe-*` — those silently do nothing on Android.
@@ -229,7 +233,7 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
 - **Every `if`/`for`/`while` body is braced**, even single-statement ones — no one-liners
   like `if (x) return null;`. Enforced by ESLint's `curly: ["error", "all"]` rule in
   [`eslint.config.js`](eslint.config.js); run `npm run lint` before committing.
-- **JSDoc on every function** — see "Code comment style" below for the exact shape.
+- **A TSDoc comment on every function** — see "Code comment style" below for the exact shape.
 - **A fire-and-forget promise gets `.catch((error) => (console.error(error)))` whenever
   the callee can actually reject** (this app specifically — a UI/React Native
   convention, not necessarily shared with the sibling repos). Simply put: if you call an
@@ -286,27 +290,28 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
 
 ## Code comment style
 
-This is the personal JSDoc style to use for new code throughout this project — the same style already used in the sibling `word-bank-server` and `word-bank-site` repos, so it's shared across all three (in `word-bank-site` it's scoped to `.ts` files and `.astro` frontmatter — see that repo's own AGENTS.md). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) as the canonical example here:
+Comments follow [TSDoc](https://tsdoc.org/), in `word-bank-server` and `word-bank-site` too. `npm run lint` checks the syntax (`tsdoc/syntax`). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) for the canonical example.
 
-- **File header:** a `//` line comment (one or more lines, not `/**`) describing what the module does, placed after the imports, before the first constant/export.
-- **Every function gets a `/** */` JSDoc block — exported or not, component or plain helper, top-level or nested.** `/**` alone on its own opening line, description starting on the next line (multi-line prose is fine).
-- A blank `*` line separates the description from the tags, and another blank `*` line comes right before the closing `*/`.
-- **`@param {Type} name Description.`** — one per parameter, restating the TypeScript type in braces (mirrors `word-bank-server`'s convention even though TS already has the type), description capitalized with a trailing period. Optional params use `[name]` (e.g. `@param {CompleteOptions} [options] ...`).
-- **`@returns {Type} Description.`** — plural `@returns`, type in braces. For async functions the type is the literal `Promise<...>` (e.g. `{Promise<AnalysisHistoryEntry[]>}`), and the description covers the resolved value (including any fallback like `` `[]` if none or unreadable ``) — don't separately narrate rejection/failure modes, matching `word-bank-server`.
-- Plain `//` line comments are still right for in-line "why" notes *inside* a function body — the JSDoc block above it is for what the function does/takes/returns, not a replacement for those.
+- **Every function gets a `/** */` comment**, exported or not, nested or not. Start with a summary of one or two sentences. If that's all there is, keep it on one line: `/** Wipes the whole analysis history. */`
+- **No types in braces.** TypeScript already has them. Only `.js`/`.mjs` files keep `{Type}`, because nothing else states the type there.
+- **`@param name - Description.`** for every parameter, with the hyphen. Mention a default in the text; don't write `[name]` or `opts.name`.
+- **`@returns Description.`** Leave it out for `void` and for a component's element. Keep it on a `Promise<void>` only when the moment it resolves matters.
+- **`@throws ErrorType if …`** when callers have to handle it.
+- **Component props:** no `@param props`. Put a `/** */` on the fields of the props type that need explaining.
+- **`@remarks`** for what a caller must know beyond the summary: 4 lines at most.
+- A blank `*` line goes between the summary, `@remarks` and the tags. None before the closing `*/`.
+- **`//` comments** explain *why*, inside a function or as the file header (after the imports). Keep them to about 4 lines; lists and usage examples may be longer.
+- **Longer background goes in `docs/`**, with a link in the comment. Keep the reason, leave out the history of how the code got there.
 
 Example:
 ```ts
 /**
  * Reads back the past analyses, newest first.
  *
- * @returns {Promise<AnalysisHistoryEntry[]>} The list of entries (newest first, capped), or `[]` if none or unreadable.
- *
+ * @returns The list of entries (newest first, capped), or `[]` if none or unreadable.
  */
 export async function getAnalysisHistory(): Promise<AnalysisHistoryEntry[]> { ... }
 ```
-
-Apply this style whenever adding new functions of any kind, including in files that don't yet use it.
 
 # Further documentation
 

@@ -34,8 +34,10 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   in memory per `(language, title, author, notes)` and never stores it on disk. The result is
   saved on the device with the book (`bookNotesAnalysis` on the read-list entry), included in
   backups, and wiped by More → "Delete all data".
-- **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL` (platform-aware local
-  fallback in dev). Every call is fire-and-forget / `[]`-or-`null`-on-failure, so a missing or
+- **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL`, the server's URL
+  including `/v1`. Unset, it falls back to a local dev server: `http://localhost:4000/v1` on the
+  iOS simulator and web, `http://10.0.2.2:4000/v1` on the Android emulator. A physical device
+  always needs the variable (`http://<your-LAN-IP>:4000/v1`). Every call is fire-and-forget / `[]`-or-`null`-on-failure, so a missing or
   unreachable server never affects the UI — the Analyze screen shows a "couldn't analyze" state.
   The AI endpoints additionally need `GROQ_API_KEY` **on the server**; without it `/analyze`
   returns `null` and `/v1/suggestions` returns `{ words: [], books: [] }` (200, not an error), and
