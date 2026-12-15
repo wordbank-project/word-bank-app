@@ -2,6 +2,8 @@ import React from "react";
 
 import { Text, View } from "react-native";
 
+import UprightEmojis from "@/components/UprightEmojis";
+
 // Renders the Markdown the AI replies with as native text, so an analysis shows
 // "Accuracy check" in bold instead of "**Accuracy check**". The server's prompts
 // ask for only **bold**, *italic* and "- " bullets; the rest here catches what
@@ -57,7 +59,8 @@ function isWordChar(char: string | undefined): boolean {
 
 /**
  * Renders one line's inline Markdown — bold, italic, bold italic, code, links —
- * as nested styled text. Unmatched markers are left as-is.
+ * as nested styled text. Unmatched markers are left as-is. Every piece goes
+ * through `UprightEmojis`, since the piece or the whole line (a quote) can be italic.
  *
  * @param {string} line The line's text, with any list/quote/heading marker already removed.
  * @returns {React.ReactNode[]} The line's plain and styled pieces.
@@ -80,23 +83,23 @@ function renderInline(line: string): React.ReactNode[] {
         }
 
         if (start > lastIndex) {
-            pieces.push(text.slice(lastIndex, start));
+            pieces.push(<UprightEmojis key={pieces.length} text={text.slice(lastIndex, start)} />);
         }
         const key = pieces.length;
         if (boldItalic !== undefined) {
-            pieces.push(<Text key={key} className="font-semibold italic">{boldItalic}</Text>);
+            pieces.push(<Text key={key} className="font-semibold italic"><UprightEmojis text={boldItalic} /></Text>);
         } else if (bold !== undefined || underscoreBold !== undefined) {
-            pieces.push(<Text key={key} className="font-semibold">{bold ?? underscoreBold}</Text>);
+            pieces.push(<Text key={key} className="font-semibold"><UprightEmojis text={bold ?? underscoreBold} /></Text>);
         } else if (italic !== undefined || underscoreItalic !== undefined) {
-            pieces.push(<Text key={key} className="italic">{italic ?? underscoreItalic}</Text>);
+            pieces.push(<Text key={key} className="italic"><UprightEmojis text={italic ?? underscoreItalic} /></Text>);
         } else {
-            pieces.push(code);
+            pieces.push(<UprightEmojis key={key} text={code} />);
         }
         lastIndex = end;
     }
 
     if (lastIndex < text.length) {
-        pieces.push(text.slice(lastIndex));
+        pieces.push(<UprightEmojis key={pieces.length} text={text.slice(lastIndex)} />);
     }
     return pieces;
 }

@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import type { SentenceAnalysis } from "@/models/sentence-analysis";
 
 import FormattedText from "@/components/FormattedText";
+import UprightEmojis from "@/components/UprightEmojis";
 
 type AnalysisResultProps = {
     sentence: string;
@@ -27,7 +28,7 @@ function Label({ children }: { children: React.ReactNode }) {
 export default function AnalysisResult({ sentence, analysis }: AnalysisResultProps) {
     return (
         <View className="gap-3.5 rounded-[10px] bg-card p-3.5">
-            <Text className="text-[15px] italic leading-5.5 text-secondary">“{sentence}”</Text>
+            <Text className="text-[15px] italic leading-5.5 text-secondary">“<UprightEmojis text={sentence} />”</Text>
 
             <View className="gap-1 border-t border-border pt-3">
                 <Label>Meaning</Label>

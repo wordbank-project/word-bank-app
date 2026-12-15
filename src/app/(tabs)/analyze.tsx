@@ -30,6 +30,7 @@ import ClearableTextInput from "@/components/ClearableTextInput";
 import ExampleSentenceSkeletons from "@/components/skeletons/ExampleSentenceSkeletons";
 import LanguageModal from "@/components/modal/LanguageModal";
 import SearchButton from "@/components/SearchButton";
+import UprightEmojis from "@/components/UprightEmojis";
 
 const RANDOM_EXAMPLE_SENTENCES = [
     "He was drowning in time, and the shore kept moving.",
@@ -322,7 +323,7 @@ export default function AnalyzeScreen() {
                                     }
                                 }}
                             >
-                                <Text className="text-[13px] italic leading-4.5 text-secondary">{exampleSentence}</Text>
+                                <Text className="text-[13px] italic leading-4.5 text-secondary"><UprightEmojis text={exampleSentence} /></Text>
                             </Pressable>
                         ))}
                     </View>

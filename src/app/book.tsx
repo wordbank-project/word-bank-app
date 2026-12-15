@@ -58,6 +58,7 @@ import StarRating from "@/components/StarRating";
 import CoverModal from "@/components/modal/CoverModal";
 import IconSymbol from "@/components/ui/IconSymbol";
 import LoadingDots from "@/components/LoadingDots";
+import UprightEmojis from "@/components/UprightEmojis";
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
 // their key; the "__" prefix keeps these from ever clashing with a saved word.
@@ -1103,7 +1104,7 @@ export default function BookDetail() {
                                                 {item.sentence ? (
                                                     <Text className="text-sm leading-5 text-meta">{item.sentence}</Text>
                                                 ) : (
-                                                    <Text className="text-sm italic leading-5 text-muted">“{item.exampleSentence}”</Text>
+                                                    <Text className="text-sm italic leading-5 text-muted">“<UprightEmojis text={item.exampleSentence ?? ""} />”</Text>
                                                 )}
                                             </Pressable>
                                         ) : null}

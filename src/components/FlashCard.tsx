@@ -9,6 +9,8 @@ import { Fonts } from "@/styles/global";
 
 import type { WordWithBook } from "@/models/word-entry";
 
+import UprightEmojis from "@/components/UprightEmojis";
+
 // The Memory tab's tap-to-flip practice card
 
 type FlashCardProps = {
@@ -106,7 +108,7 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
                     <Text className="mt-2 text-center text-xs italic capitalize text-accent">{word.partOfSpeech}</Text>
                     <Text className="mt-2 text-center text-base leading-6 text-body">{word.definition}</Text>
                     {backSentence ? (
-                        <Text className="mt-4 text-center text-sm italic leading-5 text-muted">“{backSentence}”</Text>
+                        <Text className="mt-4 text-center text-sm italic leading-5 text-muted">“<UprightEmojis text={backSentence} />”</Text>
                     ) : null}
                 </Animated.View>
             </Pressable>

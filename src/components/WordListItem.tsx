@@ -6,6 +6,8 @@ import { Fonts } from "@/styles/global";
 
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 
+import UprightEmojis from "@/components/UprightEmojis";
+
 import type { WordWithBook } from "@/models/word-entry";
 
 type WordListItemProps = {
@@ -29,7 +31,7 @@ function WordListItem({ item, onPress }: WordListItemProps) {
 
             {item.sentence ? (
                 <Text className="mt-0.5 text-[13px] italic leading-5 text-muted" numberOfLines={2}>
-                    “{item.sentence}”
+                    “<UprightEmojis text={item.sentence} />”
                 </Text>
             ) : null}
 

@@ -9,6 +9,8 @@ import type { WordDefinition } from "@/models/word-entry";
 import { Colors, SELECTION_PROPS } from "@/styles/global";
 import { posColor, capitalizePosLabel } from "@/utils/part-of-speech";
 
+import UprightEmojis from "@/components/UprightEmojis";
+
 type DefinitionModalProps = {
     visible: boolean;
     onClose: () => void;
@@ -100,7 +102,7 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
                                                 {row.def.definition}
                                             </Text>
                                             {row.def.exampleSentence ? (
-                                                <Text className="text-[13px] mt-3 italic leading-5 text-muted">“{row.def.exampleSentence}”</Text>
+                                                <Text className="text-[13px] mt-3 italic leading-5 text-muted">“<UprightEmojis text={row.def.exampleSentence} />”</Text>
                                             ) : null}
                                         </View>
                                         {active && <Text className="mt-0.5 text-sm font-bold text-accent">✓</Text>}
