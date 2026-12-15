@@ -71,9 +71,7 @@ export default function ReadListScreen() {
      * Opens a menu to pick a new reading status for a book, saves the choice,
      * and switches the shown filter to match it.
      *
-     * @param {ReadListBook} item The book whose status is being changed.
-     * @returns {void} Returns nothing.
-     *
+     * @param item - The book whose status is being changed.
      */
     function handleChangeStatus(item: ReadListBook): void {
         showActionSheet(
@@ -96,9 +94,7 @@ export default function ReadListScreen() {
     /**
      * Asks for confirmation, then removes the book from the read list.
      *
-     * @param {ReadListBook} item The book to remove.
-     * @returns {void} Returns nothing.
-     *
+     * @param item - The book to remove.
      */
     function handleRemove(item: ReadListBook): void {
         showActionSheet(

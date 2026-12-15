@@ -12,19 +12,16 @@ import { showActionSheet } from "@/utils/show-action-sheet";
 
 import type { ExportedBook, ImportMode, ImportResult, SanitizedImport, WordBankExport } from "@/models/export-import";
 
-// The imperative flows behind More → "Your data" → Export/Import Data: picking
-// and writing the backup file, and the dialogs around it. Data handling lives
-// in storage/export-import.ts (AsyncStorage) and storage/export-format.ts (the
-// file format + validation) — this file only does file I/O and user prompts,
-// so it's the one place that branches on web vs. native file access.
+// The flows behind More → "Your data" → Export/Import Data: file I/O and user prompts,
+// on web and native. The data handling is in storage/export-import.ts and
+// storage/export-format.ts.
 
 /**
  * Pluralizes a count for a summary line, e.g. count(1, "book") → "1 book".
  *
- * @param {number} n The count.
- * @param {string} singular The singular form of the noun.
- * @returns {string} The count and noun, pluralized if n isn't 1.
- *
+ * @param n - The count.
+ * @param singular - The singular form of the noun.
+ * @returns The count and noun, pluralized if n isn't 1.
  */
 function count(n: number, singular: string): string {
     return `${n} ${singular}${n === 1 ? "" : "s"}`;
@@ -34,10 +31,9 @@ function count(n: number, singular: string): string {
  * Pluralizes an analysis count — "analysis" doesn't take a plain "s"
  * ("analyses"), so it needs its own helper rather than count().
  *
- * @param {number} n The count.
- * @param {string} [prefix] An optional word before "analysis"/"analyses", e.g. "new ".
- * @returns {string} The count and noun, e.g. "1 analysis" or "2 new analyses".
- *
+ * @param n - The count.
+ * @param prefix - An optional word before "analysis"/"analyses", e.g. "new ".
+ * @returns The count and noun, e.g. "1 analysis" or "2 new analyses".
  */
 function analysesCount(n: number, prefix: string = ""): string {
     return `${n} ${prefix}${n === 1 ? "analysis" : "analyses"}`;
@@ -46,8 +42,7 @@ function analysesCount(n: number, prefix: string = ""): string {
 /**
  * Builds today's backup filename.
  *
- * @returns {string} A date-stamped filename, e.g. "word-bank-backup-2026-08-12.json".
- *
+ * @returns A date-stamped filename, e.g. "word-bank-backup-2026-08-12.json".
  */
 function exportFileName(): string {
     return `word-bank-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -56,9 +51,7 @@ function exportFileName(): string {
 /**
  * Web has no share sheet — trigger a plain browser download instead.
  *
- * @param {string} json The serialized backup.
- * @returns {void}
- *
+ * @param json - The serialized backup.
  */
 function downloadOnWeb(json: string): void {
     const url: string = URL.createObjectURL(new Blob([json], { type: "application/json" }));
@@ -73,9 +66,8 @@ function downloadOnWeb(json: string): void {
  * Writes the export JSON to a cache file and hands it to the OS share sheet
  * (save to Files/Drive, mail it, etc.).
  *
- * @param {string} json The serialized backup.
- * @returns {Promise<void>} Resolves once the share sheet has been presented, or a "sharing unavailable" notice shown.
- *
+ * @param json - The serialized backup.
+ * @returns Resolves once the share sheet has been presented, or a "sharing unavailable" notice shown.
  */
 async function shareOnNative(json: string): Promise<void> {
     const file: File = new File(Paths.cache, exportFileName());
@@ -97,8 +89,7 @@ async function shareOnNative(json: string): Promise<void> {
  * Snapshots the whole library — books, words, and sentence-analysis history —
  * to a JSON file and offers it for sharing (native) or downloads it (web).
  *
- * @returns {Promise<void>} Resolves once the share sheet/download has been triggered, or an empty-state/failure notice shown.
- *
+ * @returns Resolves once the share sheet/download has been triggered, or an empty-state/failure notice shown.
  */
 export async function exportData(): Promise<void> {
     try {
@@ -123,9 +114,8 @@ export async function exportData(): Promise<void> {
 /**
  * Reads the text of a picked document, on whichever platform picked it.
  *
- * @param {DocumentPicker.DocumentPickerAsset} asset The picked file.
- * @returns {Promise<string>} The file's contents as text.
- *
+ * @param asset - The picked file.
+ * @returns The file's contents as text.
  */
 async function readPickedFile(asset: DocumentPicker.DocumentPickerAsset): Promise<string> {
     if (Platform.OS === "web") {
@@ -141,10 +131,9 @@ async function readPickedFile(asset: DocumentPicker.DocumentPickerAsset): Promis
  * Applies a parsed import and shows a result summary, including any entries
  * skipped for being unreadable.
  *
- * @param {SanitizedImport} parsed The sanitized import data and skip counts.
- * @param {ImportMode} mode Which import mode the user chose.
- * @returns {Promise<void>} Resolves once the result alert has been shown.
- *
+ * @param parsed - The sanitized import data and skip counts.
+ * @param mode - Which import mode the user chose.
+ * @returns Resolves once the result alert has been shown.
  */
 async function runImport(parsed: SanitizedImport, mode: ImportMode): Promise<void> {
     try {
@@ -176,8 +165,7 @@ async function runImport(parsed: SanitizedImport, mode: ImportMode): Promise<voi
  * Picks a Word Bank backup file, validates it, and asks how to apply it
  * (merge on top of existing data, or replace everything).
  *
- * @returns {Promise<void>} Resolves once the import has been applied, cancelled, or a failure notice shown.
- *
+ * @returns Resolves once the import has been applied, cancelled, or a failure notice shown.
  */
 export async function importData(): Promise<void> {
     try {

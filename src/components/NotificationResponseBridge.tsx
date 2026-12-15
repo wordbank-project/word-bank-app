@@ -4,21 +4,15 @@ import { Platform } from "react-native";
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
 
-// Root-mounted (in _layout.tsx) bridge with no UI: routes to the screen a
-// tapped local notification's payload points at, covering both a live tap
-// while the app is running/backgrounded and a cold start launched by the tap.
-// Native-only — expo-notifications' response listener and last-response APIs
-// have no web implementation, mirroring the guard in daily-reminder.ts.
+// Root-mounted bridge with no UI: opens the screen a tapped notification points at,
+// whether the app was running or got launched by the tap. Native-only, because
+// expo-notifications has no web version of these APIs.
 
 /**
- * Routes to the screen a tapped notification's payload identifies, based on
- * the `type` tag set when the notification was scheduled (see
- * scheduleDailyReminder in daily-reminder.ts). Unknown/missing types are
- * ignored so an untagged or future notification kind never navigates blindly.
+ * Opens the screen for a tapped notification, based on the `type` set when it was
+ * scheduled (see scheduleDailyReminder). Unknown or missing types are ignored.
  *
- * @param {Notifications.NotificationResponse} response The tapped notification's response.
- * @returns {void} nothing
- *
+ * @param response - The tapped notification's response.
  */
 function handleResponse(response: Notifications.NotificationResponse): void {
     const type = response.notification.request.content.data?.type;
@@ -30,8 +24,7 @@ function handleResponse(response: Notifications.NotificationResponse): void {
 /**
  * Wires up notification-tap navigation for the whole app. Renders nothing.
  *
- * @returns {null} always — this component has no UI, only side effects.
- *
+ * @returns Always — this component has no UI, only side effects.
  */
 export default function NotificationResponseBridge() {
     useEffect(() => {

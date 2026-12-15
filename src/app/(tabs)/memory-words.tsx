@@ -105,13 +105,10 @@ export default function MemoryWordsScreen() {
     );
 
     /**
-     * Starts a fresh round: re-reads and sets the current word pool,
-     * Checks if all words are known this session.
-     * If it is we get a new Set otherwise save them in memory.
-     * We create a new deck with unique words and restart all the values
-     * 
-     * @returns {Promise<void>} Resolves once the new round is ready to play.
+     * Starts a fresh round: re-reads the word pool and deals a new deck. Once every
+     * word is known this session, the known words are forgotten and it starts over.
      *
+     * @returns Resolves once the new round is ready to play.
      */
     async function startRound(): Promise<void> {
         const allWords: WordWithBook[] = await getAllWords();
@@ -136,8 +133,6 @@ export default function MemoryWordsScreen() {
     /**
      * Leaves the round in progress and returns to the start screen.
      * Sets round phase to start
-     * @returns {void} Returns nothing.
-     *
      */
     function exitRound(): void {
         setPhase("start");
@@ -147,9 +142,7 @@ export default function MemoryWordsScreen() {
      * Ends the current round: shows the summary screen and, if the daily
      * reminder is enabled, re-schedules it with this round's result.
      *
-     * @param {number} finalKnewCount The number of words marked "Knew it" this round.
-     * @returns {void} Returns nothing.
-     *
+     * @param finalKnewCount - The number of words marked "Knew it" this round.
      */
     function finishRound(finalKnewCount: number): void {
         setKnewCount(finalKnewCount);
@@ -165,11 +158,10 @@ export default function MemoryWordsScreen() {
     }
 
     /**
-     * Record the answer (locally in memory and in AsyncStorage), 
+     * Record the answer (locally in memory and in AsyncStorage),
      * and either advance to the next card or end the round if that was the last one.
-     * @param {boolean} knew Whether the user marked the card "Knew it".
-     * @returns {void} Returns nothing.
      *
+     * @param knew - Whether the user marked the card "Knew it".
      */
     function handleRate(knew: boolean): void {
         const nextKnewCount: number = knew ? knewCount + 1 : knewCount;
@@ -201,9 +193,7 @@ export default function MemoryWordsScreen() {
      * the word-count-target default reminder; off cancels it. Either way the
      * choice is saved in AsyncStorage.
      *
-     * @param {boolean} next Whether the reminder should be enabled.
-     * @returns {Promise<void>} Resolves once the toggle has been applied.
-     *
+     * @param next - Whether the reminder should be enabled.
      */
     async function handleToggleNotifications(next: boolean): Promise<void> {
         if (!next) {
@@ -227,10 +217,8 @@ export default function MemoryWordsScreen() {
      * saves it, and — if the reminder is on — re-schedules it for the new
      * time.
      *
-     * @param {DateTimePickerEvent} event The picker's change event.
-     * @param {Date} [selectedDate] The picked time, present when the user confirmed a choice.
-     * @returns {void} Returns nothing.
-     *
+     * @param event - The picker's change event.
+     * @param selectedDate - The picked time, present when the user confirmed a choice.
      */
     function handleTimeChange(event: DateTimePickerEvent, selectedDate?: Date): void {
         // iOS has no native dialog to auto-dismiss, 
@@ -260,9 +248,6 @@ export default function MemoryWordsScreen() {
      * Opens the native time picker for choosing the reminder's fire time —
      * Android's imperative dialog, or iOS's inline spinner (toggled via state;
      * iOS has no equivalent standalone dialog API).
-     *
-     * @returns {void} Returns nothing.
-     *
      */
     function openTimePicker(): void {
         const dateValue = dateFromTime(reminderHour, reminderMinute);
@@ -279,9 +264,7 @@ export default function MemoryWordsScreen() {
      * Applies a newly picked practice round size: updates state and saves it
      * so it survives an app restart / page reload.
      *
-     * @param {RoundSize} value The new round size ("all" for the whole pool).
-     * @returns {void} Returns nothing.
-     *
+     * @param value - The new round size ("all" for the whole pool).
      */
     function handleRoundSizeChange(value: RoundSize): void {
         setRoundSize(value);
@@ -292,9 +275,7 @@ export default function MemoryWordsScreen() {
      * Applies a new reminder word-count target: updates state, saves it,
      * and — if the reminder is on — re-schedules it with the updated default body.
      *
-     * @param {RoundSize} value The new word-count target ("all" for the whole pool).
-     * @returns {Promise<void>} Resolves once the change has been applied.
-     *
+     * @param value - The new word-count target ("all" for the whole pool).
      */
     async function handleReminderWordCountChange(value: RoundSize): Promise<void> {
         setReminderWordCount(value);

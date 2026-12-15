@@ -10,10 +10,8 @@ const DISMISSED_ALERTS_KEY = "dismissed_alert_ids";
 /**
  * Checks whether the user previously checked "don't show again" for a given alert.
  *
- * @param {string} id Stable identifier for the alert (e.g. "export-data").
- *
- * @returns {Promise<boolean>} `true` if the alert should stay suppressed.
- *
+ * @param id - Stable identifier for the alert (e.g. "export-data").
+ * @returns `true` if the alert should stay suppressed.
  */
 export async function isAlertDismissed(id: string): Promise<boolean> {
     const dismissed = await getJSON<string[]>(DISMISSED_ALERTS_KEY, []);
@@ -23,10 +21,7 @@ export async function isAlertDismissed(id: string): Promise<boolean> {
 /**
  * Records that the user checked "don't show again" for a given alert.
  *
- * @param {string} id Stable identifier for the alert.
- *
- * @returns {Promise<void>} Resolves once persisted.
- *
+ * @param id - Stable identifier for the alert.
  */
 export async function dismissAlert(id: string): Promise<void> {
     const dismissed = await getJSON<string[]>(DISMISSED_ALERTS_KEY, []);

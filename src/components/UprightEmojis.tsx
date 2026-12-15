@@ -10,21 +10,13 @@ type UprightEmojisProps = {
     text: string;
 };
 
-// One or more emojis in a row. Either a keycap ("1️⃣"), or an emoji character
-// followed by whatever belongs to it: a variation selector, a joiner (👩‍💻) or
-// flag tag characters. Skin tones and the letter pairs behind flags (🇧🇪) sit in
-// the main range, so they stay in the same run. Explicit ranges rather than
-// \p{Extended_Pictographic}, which not every Hermes version supports.
+// One or more emojis in a row: a keycap ("1️⃣"), or an emoji plus what belongs to it
+// (variation selector, joiner, flag tags). Skin tones and flag letters are in the main
+// range. Explicit ranges, because not every Hermes version supports \p{…}.
 const EMOJI_PATTERN =
     /(?:[0-9#*]️?⃣|[\u{1F000}-\u{1FAFF}⌀-⏿☀-➿⬀-⯿](?:️|‍|[\u{E0020}-\u{E007F}])*)+/gu;
 
-/**
- * Renders text with its emojis upright, for use inside an italic `<Text>`.
- *
- * @param {UprightEmojisProps} props The text to render.
- * @returns {React.JSX.Element} The text, with each run of emojis in its own non-italic `<Text>`.
- *
- */
+/** Renders text with its emojis upright, for use inside an italic `<Text>`. */
 export default function UprightEmojis({ text }: UprightEmojisProps): React.JSX.Element {
     const pieces: React.ReactNode[] = [];
     let lastIndex = 0;

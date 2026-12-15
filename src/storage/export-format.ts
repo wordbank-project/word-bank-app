@@ -19,9 +19,7 @@ import type { WordStat } from "@/models/word-stat";
  */
 export class ImportFormatError extends Error {
     /**
-     * @param {string} message A user-safe explanation of why the file was rejected.
-     * @returns {void} no return value; this is a constructor.
-     * 
+     * @param message - A user-safe explanation of why the file was rejected.
      */
     constructor(message: string) {
         super(message);
@@ -29,15 +27,12 @@ export class ImportFormatError extends Error {
     }
 }
 
-// The Word Bank backup file format (More → "Your data" → Export/Import Data) and
-// the pure logic around it: the format contract, field-by-field sanitization of
-// untrusted imported JSON, and the merge helpers used by a "merge" import.
-// Deliberately free of AsyncStorage and React Native imports so it stays a plain,
-// unit-testable module — the storage-touching side lives in export-import.ts.
+// The backup file format and the pure logic around it: cleaning untrusted imported JSON
+// and merging. No AsyncStorage or React Native imports, so it stays unit-testable; the
+// storage side is in export-import.ts.
 //
-// The exported shape is a contract with future app versions: bump
-// CURRENT_FORMAT_VERSION on breaking changes, and keep parseImportFile able to
-// read every version up to the current one.
+// Bump CURRENT_FORMAT_VERSION on breaking changes, and keep parseImportFile able to
+// read every earlier version.
 
 /** The literal string every real backup file's `formatName` field must equal. */
 export const EXPORT_FORMAT_NAME = "word-bank-backup" as const;
@@ -46,16 +41,12 @@ export const EXPORT_FORMAT_NAME = "word-bank-backup" as const;
 export const CURRENT_FORMAT_VERSION = 1;
 
 /**
- * Blanks out a cover value that only makes sense on the device that created it
- * (a picked photo's file://, content://, or ph:// URI — see pick-cover-image.ts),
- * so it isn't written into an export that might be restored on a different
- * device or after a reinstall. OpenLibrary numeric ids and http(s):// cover
- * URLs are left untouched — see cover-uri.ts, which treats "contains ://" as
- * its only signal for "this is a URI, not a bare id".
+ * Blanks out a cover that only exists on this device (a picked photo's file://,
+ * content:// or ph:// URI), so it isn't written into a backup. OpenLibrary ids and
+ * http(s):// URLs are kept.
  *
- * @param {string} coverI The book's cover_i value, as stored.
- * @returns {string} The same value if it's portable, otherwise an empty string.
- * 
+ * @param coverI - The book's cover_i value, as stored.
+ * @returns The same value if it's portable, otherwise an empty string.
  */
 export function stripLocalCoverUri(coverI: string): string {
     if (!coverI) {
@@ -83,8 +74,8 @@ function optionalNumber(value: unknown): number | undefined {
 /**
  * Validates and defaults one definitions[] entry from an import file.
  *
- * @param {unknown} raw One definitions[] entry.
- * @returns {WordDefinition | null} The sanitized definition, or null if unusable.
+ * @param raw - One definitions[] entry.
+ * @returns The sanitized definition, or null if unusable.
  */
 function sanitizeWordDefinition(raw: unknown): WordDefinition | null {
     if (!isRecord(raw) || typeof raw.definition !== "string") {
@@ -102,9 +93,8 @@ function sanitizeWordDefinition(raw: unknown): WordDefinition | null {
  * knows and dropping anything else. Returns null only when the entry is
  * missing its one essential field — the word itself.
  *
- * @param {unknown} raw One words[] entry from the import file.
- * @returns {WordEntry | null} The sanitized word, or null if unusable.
- * 
+ * @param raw - One words[] entry from the import file.
+ * @returns The sanitized word, or null if unusable.
  */
 function sanitizeWordEntry(raw: unknown): WordEntry | null {
     if (!isRecord(raw) || typeof raw.word !== "string" || raw.word.trim() === "") {
@@ -135,9 +125,8 @@ function sanitizeWordEntry(raw: unknown): WordEntry | null {
  * Rebuilds a book's saved AI notes analysis from untrusted JSON, or drops it
  * when any of its fields is missing or the wrong type.
  *
- * @param {unknown} raw The `bookNotesAnalysis` value from one book in the import file.
- * @returns {BookNotesAnalysis | undefined} The sanitized analysis, or undefined if unusable.
- * 
+ * @param raw - The `bookNotesAnalysis` value from one book in the import file.
+ * @returns The sanitized analysis, or undefined if unusable.
  */
 function sanitizeBookNotesAnalysis(raw: unknown): BookNotesAnalysis | undefined {
     if (!isRecord(raw)) {
@@ -158,9 +147,8 @@ function sanitizeBookNotesAnalysis(raw: unknown): BookNotesAnalysis | undefined 
  * is missing a field nothing else can substitute for — key or title; every
  * other field is tolerantly defaulted.
  *
- * @param {unknown} raw One book object from the import file.
- * @returns {ReadListBook | null} The sanitized book, or null if unusable.
- * 
+ * @param raw - One book object from the import file.
+ * @returns The sanitized book, or null if unusable.
  */
 function sanitizeReadListBook(raw: unknown): ReadListBook | null {
     if (!isRecord(raw) || typeof raw.key !== "string" || raw.key.trim() === "" || typeof raw.title !== "string" || raw.title.trim() === "") {
@@ -190,8 +178,8 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
 /**
  * Validates and defaults one analyses[] entry from an import file.
  *
- * @param {unknown} raw One analyses[] entry.
- * @returns {AnalysisHistoryEntry | null} The sanitized entry, or null if unusable.
+ * @param raw - One analyses[] entry.
+ * @returns The sanitized entry, or null if unusable.
  */
 function sanitizeAnalysisEntry(raw: unknown): AnalysisHistoryEntry | null {
     if (!isRecord(raw) || typeof raw.text !== "string" || raw.text.trim() === "" || typeof raw.lang !== "string" || raw.lang.trim() === "") {
@@ -215,9 +203,8 @@ function sanitizeAnalysisEntry(raw: unknown): AnalysisHistoryEntry | null {
  * null only when the entry is missing its one essential field — the word
  * itself (mirrors sanitizeWordEntry) — every counter field defaults to 0.
  *
- * @param {unknown} raw One memoryStats[] entry.
- * @returns {WordStat | null} The sanitized entry, or null if unusable.
- *
+ * @param raw - One memoryStats[] entry.
+ * @returns The sanitized entry, or null if unusable.
  */
 function sanitizeMemoryStat(raw: unknown): WordStat | null {
     if (!isRecord(raw) || typeof raw.word !== "string" || raw.word.trim() === "") {
@@ -232,15 +219,12 @@ function sanitizeMemoryStat(raw: unknown): WordStat | null {
 }
 
 /**
- * Parses and validates raw backup file text. Rejects the whole file (throwing
- * ImportFormatError) only for a file-level problem — bad JSON, a missing or
- * wrong format marker, or a formatVersion newer than this app understands. A
- * malformed individual book, word, analysis, or memory stat entry inside an
- * otherwise-valid file is dropped and counted instead of failing the whole import.
+ * Parses and validates raw backup file text. Malformed entries inside a valid file
+ * are dropped and counted instead of failing the import.
  *
- * @param {string} raw The full text read from the picked file.
- * @returns {SanitizedImport} The sanitized export data, plus how many books/words/analyses/memory stats were dropped.
- *
+ * @param raw - The full text read from the picked file.
+ * @returns The sanitized export data, plus how many books/words/analyses/memory stats were dropped.
+ * @throws ImportFormatError on bad JSON, a wrong format marker, or a newer formatVersion.
  */
 export function parseImportFile(raw: string): SanitizedImport {
     let parsed: unknown;
@@ -331,16 +315,13 @@ export function parseImportFile(raw: string): SanitizedImport {
 }
 
 /**
- * Merges incoming[] onto existing[] by a caller-supplied key, keeping the
- * existing entry whenever a key collides. Shared by mergeWords/mergeAnalyses/
- * mergeMemoryStats, which differ only in how they key an entry (and, for
- * mergeAnalyses, an extra sort+cap applied on top of this result).
+ * Merges `incoming` into `existing` by key; on a collision the existing entry wins.
+ * Shared by mergeWords, mergeAnalyses and mergeMemoryStats.
  *
- * @param {T[]} existing The device's current entries.
- * @param {T[]} incoming The entries from the import file.
- * @param {(item: T) => string} keyFn Extracts the matching key from an entry.
- * @returns {{ merged: T[]; added: number }} The merged list (existing entries first, unchanged) and how many were newly added.
- *
+ * @param existing - The device's current entries.
+ * @param incoming - The entries from the import file.
+ * @param keyFn - Extracts the matching key from an entry.
+ * @returns The merged list (existing entries first, unchanged) and how many were newly added.
  */
 function mergeByKey<T>(existing: T[], incoming: T[], keyFn: (item: T) => string): { merged: T[]; added: number } {
     const seen: Set<string> = new Set(existing.map(keyFn));
@@ -353,26 +334,22 @@ function mergeByKey<T>(existing: T[], incoming: T[], keyFn: (item: T) => string)
  * import mode. Words are matched by their text (case-insensitive); a word
  * already on the device always wins over an incoming copy.
  *
- * @param {WordEntry[]} existing The device's current words for a book.
- * @param {WordEntry[]} incoming The words for that same book from the import file.
- * @returns {WordMergeResult} The merged list (existing words first, unchanged) and how many were newly added.
- *
+ * @param existing - The device's current words for a book.
+ * @param incoming - The words for that same book from the import file.
+ * @returns The merged list (existing words first, unchanged) and how many were newly added.
  */
 export function mergeWords(existing: WordEntry[], incoming: WordEntry[]): WordMergeResult {
     return mergeByKey(existing, incoming, (w: WordEntry) => w.word.trim().toLowerCase());
 }
 
 /**
- * Merges imported sentence analyses into the device's history for the "merge"
- * import mode. Entries are matched by language + sentence text (case-insensitive,
- * the same key addAnalysis already uses); an entry already on the device always
- * wins over an incoming copy. The merged list is re-capped to the newest
- * MAX_ANALYSES_ENTRIES entries afterward, same as a normal analysis save.
+ * Merges imported analyses into the device's history, matched by language and
+ * case-insensitive sentence. The device's entry wins, and the list is re-capped to the
+ * newest MAX_ANALYSES_ENTRIES.
  *
- * @param {AnalysisHistoryEntry[]} existing The device's current analysis history.
- * @param {AnalysisHistoryEntry[]} incoming The analyses from the import file.
- * @returns {AnalysesMergeResult} The merged, re-capped list (newest first) and how many were newly added.
- *
+ * @param existing - The device's current analysis history.
+ * @param incoming - The analyses from the import file.
+ * @returns The merged, re-capped list (newest first) and how many were newly added.
  */
 export function mergeAnalyses(existing: AnalysisHistoryEntry[], incoming: AnalysisHistoryEntry[]): AnalysesMergeResult {
     const { merged, added } = mergeByKey(existing, incoming, (e: AnalysisHistoryEntry) => `${e.lang}:${e.text.trim().toLowerCase()}`);
@@ -381,15 +358,12 @@ export function mergeAnalyses(existing: AnalysisHistoryEntry[], incoming: Analys
 }
 
 /**
- * Merges imported memory stats into the device's existing stats for the "merge"
- * import mode. Entries are matched by word text (already normalized by
- * recordRating/sanitizeMemoryStat); a word's stats already on the device
- * always win over an incoming copy.
+ * Merges imported memory stats into the device's, matched by word. The device's
+ * entry wins.
  *
- * @param {WordStat[]} existing The device's current memory stats.
- * @param {WordStat[]} incoming The memory stats from the import file.
- * @returns {MemoryStatsMergeResult} The merged list (existing entries first, unchanged) and how many were newly added.
- *
+ * @param existing - The device's current memory stats.
+ * @param incoming - The memory stats from the import file.
+ * @returns The merged list (existing entries first, unchanged) and how many were newly added.
  */
 export function mergeMemoryStats(existing: WordStat[], incoming: WordStat[]): MemoryStatsMergeResult {
     return mergeByKey(existing, incoming, (stat: WordStat) => stat.word);

@@ -21,13 +21,13 @@ const MAX_SENTENCE_MEANING_LENGTH = 600;
 const MAX_BOOK_NOTES_MEANING_LENGTH = 3000;
 
 /**
- * Cleans a string to a known-safe value: trims, collapses whitespace, and
- * truncates to a max length. Returns `''` for non-strings.
- * @param {unknown} value the value to clean
- * @param {number} max the maximum length of the returned string
- * @param {boolean} [keepParagraphs] keep line breaks (e.g. Markdown bullet lists) and paragraph breaks (at most one blank line) instead of collapsing them into spaces
- * @returns {string} the cleaned string, or `''` if the input was not a string
- * 
+ * Trims a string, collapses its whitespace, and cuts it to a max length.
+ *
+ * @param value - The value to clean.
+ * @param max - The maximum length of the returned string.
+ * @param keepParagraphs - Keep line breaks and paragraph breaks (at most one blank
+ * line) instead of collapsing them into spaces.
+ * @returns The cleaned string, or `''` if the input was not a string.
  */
 function cleanString(value: unknown, max: number, keepParagraphs: boolean = false): string {
     if (typeof value !== 'string') {
@@ -56,11 +56,11 @@ function cleanString(value: unknown, max: number, keepParagraphs: boolean = fals
 /**
  * Parses a server response into a `SentenceAnalysis`, or returns `null` if the
  * response is malformed or missing the expected fields.
- * @param {unknown} data the server response to parse
- * @param {number} maxLength the longest meaning to keep, in characters
- * @param {boolean} keepParagraphs keep the meaning's paragraph breaks
- * @returns {SentenceAnalysis | null} the parsed analysis, or `null` if the response was malformed
- * 
+ *
+ * @param data - The server response to parse.
+ * @param maxLength - The longest meaning to keep, in characters.
+ * @param keepParagraphs - Keep the meaning's paragraph breaks.
+ * @returns The parsed analysis, or `null` if the response was malformed.
  */
 function parseAnalysis(data: unknown, maxLength: number, keepParagraphs: boolean): SentenceAnalysis | null {
     if (typeof data !== 'object' || data === null) {
@@ -77,13 +77,12 @@ function parseAnalysis(data: unknown, maxLength: number, keepParagraphs: boolean
  * POSTs a JSON body to one of the server's analyze endpoints and parses the reply,
  * with the shared timeout, abort, and rate-limit handling both analyze calls need.
  *
- * @param {string} url The full endpoint URL, including the `lang` query param.
- * @param {Record<string, string>} body The JSON body to send.
- * @param {number} maxLength The longest meaning to keep, in characters.
- * @param {boolean} keepParagraphs Keep the meaning's paragraph breaks instead of flattening it to one line.
- * @param {AbortSignal} [signal] Optional signal to abort the request (e.g. screen unmount).
- * @returns {Promise<SentenceAnalysis | null | 'rate-limited'>} The analysis, `null` on any failure, or `'rate-limited'` on a `429`.
- *
+ * @param url - The full endpoint URL, including the `lang` query param.
+ * @param body - The JSON body to send.
+ * @param maxLength - The longest meaning to keep, in characters.
+ * @param keepParagraphs - Keep the meaning's paragraph breaks instead of flattening it to one line.
+ * @param signal - Optional signal to abort the request (e.g. screen unmount).
+ * @returns The analysis, `null` on any failure, or `'rate-limited'` on a `429`.
  */
 async function postAnalyze(
     url: string,
@@ -125,15 +124,13 @@ async function postAnalyze(
 }
 
 /**
- * Returns the analysis, `null` when it couldn't be produced (offline, feature disabled
- * server-side, or an unusable reply), or `'rate-limited'` when either this app's own rate
- * limit or the LLM provider's own upstream limit was hit — distinguished from a plain `null`
- * so the screen can show "try again shortly" instead of a generic connection error.
- * @param {string} text the sentence to analyze
- * @param {string} lang the language code of the sentence
- * @param {AbortSignal} [signal] optional signal to abort the request (e.g. screen unmount)
- * @returns {Promise<SentenceAnalysis | null | 'rate-limited'>} a promise that resolves to the analysis, `null`, or `'rate-limited'`
- * 
+ * Asks the server to explain what a sentence means. Never throws.
+ *
+ * @param text - The sentence to analyze.
+ * @param lang - The language code of the sentence.
+ * @param signal - Aborts the request, e.g. on screen unmount.
+ * @returns The analysis, `'rate-limited'` if our server or the LLM provider hit a
+ * limit, or `null` on any other failure.
  */
 export async function analyzeSentence(
     text: string,
@@ -155,17 +152,14 @@ export async function analyzeSentence(
 }
 
 /**
- * Asks the server to explain a book's notes — the meaning behind them, plus any mistakes or
- * skipped events it's confident about, never spoiling what comes after the notes. Same
- * return contract as `analyzeSentence`. Notes longer than `MAX_BOOK_NOTES_LENGTH` are cut
- * to it, matching the server's own cap.
+ * Asks the server to explain a book's notes: their meaning, plus mistakes or skipped
+ * events, without spoilers. Never throws.
  *
- * @param {string} notes The book notes to explain.
- * @param {string} lang The language code to explain them in.
- * @param {{ title: string; author: string }} book The book the notes are about, so the server can check them against it.
- * @param {AbortSignal} [signal] Optional signal to abort the request (e.g. screen unmount).
- * @returns {Promise<SentenceAnalysis | null | 'rate-limited'>} The analysis, `null`, or `'rate-limited'`.
- *
+ * @param notes - The notes to explain, cut to `MAX_BOOK_NOTES_LENGTH`.
+ * @param lang - The language code to explain them in.
+ * @param book - The book the notes are about, so the server can check them against it.
+ * @param signal - Aborts the request, e.g. on screen unmount.
+ * @returns The analysis, `null`, or `'rate-limited'`, as in `analyzeSentence`.
  */
 export async function analyzeBookNotes(
     notes: string,

@@ -96,12 +96,11 @@ export default function StatsScreen() {
         return { wordsTracked: allRatedWords.length, knewItCount, stillLearningCount, knewItRatePercentage };
     }, [allRatedWords]);
 
-    /** 
-     * Prompts the user to remove a history word, 
+    /**
+     * Prompts the user to remove a history word,
      * and removes it if confirmed.
-     * @param {string} word the history word to remove.
-     * @returns Returns nothing.
-     * 
+     *
+     * @param word - The history word to remove.
      */
     function handleRemoveHistory(word: string): void {
         showActionSheet("Remove word from history?", word, [

@@ -7,9 +7,8 @@ const SORT_MODE_KEY = "words_list_sort";
 /**
  * Reads back the saved sort mode.
  *
- * @returns {Promise<SortMode | null>} The saved sort mode, or `null` if none is set
+ * @returns The saved sort mode, or `null` if none is set
  * (or the value is unreadable/invalid) so the caller can fall back to the default.
- *
  */
 export async function getSortMode(): Promise<SortMode | null> {
     try {
@@ -24,9 +23,7 @@ export async function getSortMode(): Promise<SortMode | null> {
 /**
  * Saves the chosen sort mode.
  *
- * @param {SortMode} mode The sort mode to save.
- * @returns {Promise<void>} Resolves once the value has been written.
- *
+ * @param mode - The sort mode to save.
  */
 export async function setSortMode(mode: SortMode): Promise<void> {
     await AsyncStorage.setItem(SORT_MODE_KEY, mode);

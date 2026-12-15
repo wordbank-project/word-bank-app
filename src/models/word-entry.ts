@@ -18,11 +18,9 @@ export type WordEntry = {
     sentence?: string;        // the user's own example sentence
     notes?: string;
     addedAt?: number;         // ms epoch when the word was added; drives the "Recently added" sort
-    // The dictionary language code active when this word was added — lets a
-    // later "translate to" lookup use the right source language even if the
-    // user has since switched the book's dictionary language. Older words
-    // saved before this field existed fall back to the current dictionary
-    // language at read time.
+    // The dictionary language when this word was added, so "Translate to" keeps the right
+    // source language after the user switches. Missing on older words, which fall back to
+    // the current dictionary language.
     sourceLanguage?: string;
 };
 

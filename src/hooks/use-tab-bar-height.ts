@@ -12,8 +12,7 @@ const MIN_BOTTOM_PADDING = 8;
  * Computes the tab bar's total height and bottom padding from the device's
  * bottom safe-area inset.
  *
- * @returns {{ height: number; paddingBottom: number }} The bar's total height and its bottom padding.
- *
+ * @returns The bar's total height and its bottom padding.
  */
 export function useTabBarHeight(): { height: number; paddingBottom: number } {
     const { bottom } = useSafeAreaInsets();

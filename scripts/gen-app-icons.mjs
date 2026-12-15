@@ -1,20 +1,14 @@
-// Regenerate the app launcher icon + adaptive icon + splash from the SVG sources
-// in assets/brand/ (single source of truth, kept in sync with the site brand
-// mark). Run after editing any of those SVGs:  npm run gen:icons
+// Regenerates the app icons and splash from the SVGs in assets/brand/.
+// Run after editing one of them: npm run gen:icons
 //
-// Outputs (Expo rasterizes platform variants from these at prebuild/build time):
-//   assets/icon.png                         1024² opaque  — iOS + base launcher icon
-//   assets/adaptive-icon-foreground.png     1024² alpha   — Android adaptive foreground
-//   assets/images/android-icon-monochrome.png 1024² alpha — Android 13+ themed icon
-//   assets/splash.png                       alpha         — brand lockup (mark + wordmark). NOT the
-//                                                           app splash: both platforms use the
-//                                                           adaptive foreground instead, because
-//                                                           Android 12+ masks the splash to a
-//                                                           circle and clips the wordmark. See
-//                                                           app.config.js.
-//   assets/favicon.png                       512² alpha    — web browser-tab favicon
+// Outputs:
+//   assets/icon.png                            1024² opaque  iOS + base launcher icon
+//   assets/adaptive-icon-foreground.png        1024² alpha   Android adaptive icon + app splash
+//   assets/images/android-icon-monochrome.png  1024² alpha   Android 13+ themed icon
+//   assets/splash.png                          alpha         mark + wordmark; not the app splash (see app.config.js)
+//   assets/favicon.png                         512² alpha    browser-tab favicon
 //
-// Icons/splash are native assets — changing them needs a rebuild, not an OTA.
+// Icons and splash are native assets: changing them needs a rebuild, not an OTA.
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

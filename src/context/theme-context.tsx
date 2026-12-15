@@ -22,25 +22,15 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 /**
- * Picks the color scheme to render with on the very first client render.
+ * Picks the color scheme for the very first client render.
  *
- * On native this is just the live OS appearance. On web it prefers
- * `<html data-theme>`, which `src/app/+html.tsx`'s inline script already set
- * — synchronously, before this component ever ran — over `system`
- * (`useSystemColorScheme()`). Both usually agree once hydration is actually
- * running in a real browser, but seeding straight from the pre-set attribute
- * means `colorScheme` is correct on the very first render, with no later
- * correction needed — which matters for header/tab-bar text and tint colors
- * (see (tabs)/_layout.tsx): those are plain JS values, not CSS, so a late
- * correction doesn't just repaint quietly, it visibly collides with React
- * Navigation's own header-title transition animation (confirmed: forcing a
- * remount to pick up a late correction caused overlapping/garbled title text
- * during a tab switch — reverted in favor of this, which avoids needing a
- * correction in the first place).
+ * @remarks
+ * On web it reads `<html data-theme>`, which `+html.tsx`'s script has already set.
+ * Correcting the theme after that render garbles the header title mid-transition.
+ * See docs/web-theming.md.
  *
- * @param {ColorScheme} system The live OS appearance (`useSystemColorScheme()`).
- * @returns {ColorScheme} The color scheme to seed `useState` with.
- *
+ * @param system - The live OS appearance (`useSystemColorScheme()`).
+ * @returns The color scheme to seed `useState` with.
  */
 function getInitialColorScheme(system: ColorScheme): ColorScheme {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -62,11 +52,9 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
         });
     }, []);
 
-    // Drive the color scheme from the app's (persisted) choice so the theme tokens
-    // follow the manual toggle, not the OS.
+    // Make the theme tokens follow the app's own choice instead of the OS.
     // - Native: `Appearance.setColorScheme` (missing on react-native-web, so `?.`).
-    // - Web: that call no-ops, so also reflect the choice onto `<html data-theme>`,
-    //   which global.css honors to override the prefers-color-scheme media query.
+    // - Web: set `<html data-theme>`, which global.css puts above the media query.
     useEffect(() => {
         Appearance.setColorScheme?.(colorScheme);
         if (Platform.OS === 'web' && typeof document !== 'undefined') {

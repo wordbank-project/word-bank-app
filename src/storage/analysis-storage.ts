@@ -12,8 +12,7 @@ const ANALYSES_KEY = "sentence_analyses";
 /**
  * Reads back the past analyses, newest first.
  *
- * @returns {Promise<AnalysisHistoryEntry[]>} The list of entries (newest first, capped), or `[]` if none or unreadable.
- *
+ * @returns The list of entries (newest first, capped), or `[]` if none or unreadable.
  */
 export async function getAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
     return getJSON<AnalysisHistoryEntry[]>(ANALYSES_KEY, []);
@@ -24,11 +23,10 @@ export async function getAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
  * Re-analyzing the same sentence in the same language moves the existing entry
  * to the top instead of duplicating it.
  *
- * @param {string} text The analyzed sentence.
- * @param {string} lang The language code of the sentence.
- * @param {SentenceAnalysis} analysis The AI's analysis of the sentence.
- * @returns {Promise<AnalysisHistoryEntry[]>} The new list of entries (newest first, capped).
- *
+ * @param text - The analyzed sentence.
+ * @param lang - The language code of the sentence.
+ * @param analysis - The AI's analysis of the sentence.
+ * @returns The new list of entries (newest first, capped).
  */
 export async function addAnalysis(text: string, lang: string, analysis: SentenceAnalysis): Promise<AnalysisHistoryEntry[]> {
     const existing = await getAnalysisHistory();
@@ -44,9 +42,8 @@ export async function addAnalysis(text: string, lang: string, analysis: Sentence
 /**
  * Removes one entry by its createdAt timestamp and returns the new list.
  *
- * @param {number} createdAt The timestamp of the entry to remove.
- * @returns {Promise<AnalysisHistoryEntry[]>} The new list of entries (newest first, capped).
- *
+ * @param createdAt - The timestamp of the entry to remove.
+ * @returns The new list of entries (newest first, capped).
  */
 export async function removeAnalysis(createdAt: number): Promise<AnalysisHistoryEntry[]> {
     const next = (await getAnalysisHistory()).filter((item) => item.createdAt !== createdAt);
@@ -57,8 +54,8 @@ export async function removeAnalysis(createdAt: number): Promise<AnalysisHistory
 /**
  * Wipes the whole analysis history.
  * Only used in the "Clear history" button in the More tab, so the user can start fresh.
- * @returns {Promise<AnalysisHistoryEntry[]>} The cleared list (always `[]`).
  *
+ * @returns The cleared list (always `[]`).
  */
 export async function clearAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
     await AsyncStorage.removeItem(ANALYSES_KEY);
@@ -69,9 +66,7 @@ export async function clearAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
  * Overwrites the whole analysis history. Used by data import to restore a
  * backup's analyses, merged or otherwise, without going through addAnalysis.
  *
- * @param {AnalysisHistoryEntry[]} entries The full history to store (newest first, already capped).
- * @returns {Promise<void>} Resolves once the write completes.
- *
+ * @param entries - The full history to store (newest first, already capped).
  */
 export async function setAnalysisHistory(entries: AnalysisHistoryEntry[]): Promise<void> {
     await setJSON(ANALYSES_KEY, entries);

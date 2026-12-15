@@ -4,20 +4,17 @@ import { Text, View } from "react-native";
 
 import UprightEmojis from "@/components/UprightEmojis";
 
-// Renders the Markdown the AI replies with as native text, so an analysis shows
-// "Accuracy check" in bold instead of "**Accuracy check**". The server's prompts
-// ask for only **bold**, *italic* and "- " bullets; the rest here catches what
-// slips through anyway. Supported:
+// Renders the Markdown in AI replies as native text. The server's prompts ask for only
+// bold, italic and "- " bullets; the rest catches what slips through. Supported:
 //   - inline: ***bold italic***, **bold** / __bold__, *italic* / _italic_,
 //     `code` (backticks dropped), [text](url) (just the text)
 //   - lines:  "#" headings, "-"/"*"/"+"/"•" bullets and "1." numbered items
 //     (indented ones nest), "> " quotes, "---" dividers (hidden)
-// Anything else (e.g. tables) is shown as plain text. Paragraphs are separated
-// by a blank line in the source.
+// Anything else (e.g. tables) stays plain text.
 
 type FormattedTextProps = {
     text: string;
-    // Base text classes (size, line height, color) applied to every line.
+    /** Base text classes (size, line height, color) applied to every line. */
     className: string;
 };
 
@@ -44,9 +41,8 @@ const INDENT_PER_LEVEL = 14;
  * True when the character is a letter or digit — used to keep `_italic_` from
  * matching inside words like `snake_case_name`.
  *
- * @param {string | undefined} char The character to check (undefined at the string's edges).
- * @returns {boolean} `true` for a letter or digit.
- *
+ * @param char - The character to check (undefined at the string's edges).
+ * @returns `true` for a letter or digit.
  */
 function isWordChar(char: string | undefined): boolean {
     if (char === undefined) {
@@ -62,9 +58,8 @@ function isWordChar(char: string | undefined): boolean {
  * as nested styled text. Unmatched markers are left as-is. Every piece goes
  * through `UprightEmojis`, since the piece or the whole line (a quote) can be italic.
  *
- * @param {string} line The line's text, with any list/quote/heading marker already removed.
- * @returns {React.ReactNode[]} The line's plain and styled pieces.
- *
+ * @param line - The line's text, with any list/quote/heading marker already removed.
+ * @returns The line's plain and styled pieces.
  */
 function renderInline(line: string): React.ReactNode[] {
     const text = line.replace(LINK_PATTERN, "$1");
@@ -108,11 +103,10 @@ function renderInline(line: string): React.ReactNode[] {
  * Renders one source line as a heading, a (possibly nested) list item, a quote,
  * nothing (a divider), or a plain line.
  *
- * @param {string} rawLine The line as it appears in the source, leading indent included.
- * @param {string} className Base text classes.
- * @param {number} index The line's position, used as its React key.
- * @returns {React.JSX.Element | null} The rendered line, or `null` for a divider.
- *
+ * @param rawLine - The line as it appears in the source, leading indent included.
+ * @param className - Base text classes.
+ * @param index - The line's position, used as its React key.
+ * @returns The rendered line, or `null` for a divider.
  */
 function renderLine(rawLine: string, className: string, index: number): React.JSX.Element | null {
     const line = rawLine.trim();
@@ -166,10 +160,6 @@ function renderLine(rawLine: string, className: string, index: number): React.JS
  * Renders AI reply text with its Markdown formatting applied: paragraphs spaced
  * apart, list lines as (nested) bullets, quotes indented, dividers hidden, and
  * bold/italic/code/link spans styled.
- *
- * @param {FormattedTextProps} props The text to render and its base text classes.
- * @returns {React.JSX.Element} The formatted text.
- *
  */
 export default function FormattedText({ text, className }: FormattedTextProps): React.JSX.Element {
     const paragraphs = text

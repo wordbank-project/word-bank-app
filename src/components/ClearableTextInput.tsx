@@ -13,15 +13,10 @@ type ClearableTextInputProps = TextInputProps & {
     ref?: Ref<TextInput>;
 };
 
-// A TextInput with a clear (✕) button that appears only while there's text.
-// Tapping it empties the field via onChangeText(''), and the button disappears.
-// Selection uses the brand blue (SELECTION_PROPS); a caller's own props still win.
+// A TextInput with a clear (✕) button that shows only while there's text.
 //
-// The ✕ is always mounted and the input's padding never changes — the button is
-// only hidden (and made untouchable/unfocusable) while the field is empty. On
-// Android, mounting the button and re-padding the EditText in the same frames as
-// focusing it (a field opened for editing with text already in it) swallowed the
-// keyboard: the field got focus but the soft keyboard never opened.
+// The ✕ stays mounted and the padding never changes; the button is only hidden. On
+// Android, adding it while the field was getting focus kept the keyboard from opening.
 export default function ClearableTextInput({
     containerClassName,
     className,

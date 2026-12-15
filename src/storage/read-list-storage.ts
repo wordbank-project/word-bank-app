@@ -58,9 +58,8 @@ export async function setReadList(books: ReadListBook[]): Promise<void> {
  * Loads every saved word across every book on the read list, each tagged with
  * its source book's info.
  *
- * @returns {Promise<WordWithBook[]>} All words, denormalized with their book's
+ * @returns All words, denormalized with their book's
  * key/title/author/year/cover so callers can display or navigate without a second lookup.
- *
  */
 export async function getAllWords(): Promise<WordWithBook[]> {
     const books = await getReadList();
@@ -110,11 +109,10 @@ export async function setReadBookStatus(bookKey: string, status: ReadStatus): Pr
     return updatedReadBookStatus;
 }
 
-/** Delete all book data, including the read list, words, analysis history, and
-* Memory-tab practice stats.
-* @returns {Promise<void>} A promise that resolves when all data has been cleared.
-*
-*/
+/**
+ * Delete all book data, including the read list, words, analysis history, and
+ * Memory-tab practice stats.
+ */
 export async function clearAllBookData(): Promise<void> {
     const books = await getReadList();
     await removeWords(books.map((b) => b.key));
@@ -126,9 +124,8 @@ export async function clearAllBookData(): Promise<void> {
 /**
  * Reads back the saved read list filter.
  *
- * @returns {Promise<ReadListFilter | null>} The saved read list filter, or `null` if none is set
+ * @returns The saved read list filter, or `null` if none is set
  * (or the value is unreadable/invalid) so the caller can fall back to the default.
- *
  */
 export async function getReadListFilter(): Promise<ReadListFilter | null> {
     try {
@@ -143,9 +140,7 @@ export async function getReadListFilter(): Promise<ReadListFilter | null> {
 /**
  * Saves the chosen read list filter.
  *
- * @param {ReadListFilter} filter The chosen filter to save.
- * @returns {Promise<void>} Resolves once the value has been written.
- *
+ * @param filter - The chosen filter to save.
  */
 export async function setReadListFilter(filter: ReadListFilter): Promise<void> {
     await AsyncStorage.setItem(READ_LIST_FILTER_KEY, filter);

@@ -12,13 +12,7 @@ type AnalysisResultProps = {
     analysis: SentenceAnalysis;
 };
 
-/**
- * A label for a section of the analysis result, e.g. "Meaning".
- * @param {object} props the component props
- * @param {React.ReactNode} props.children the label text
- * @returns {JSX.Element} the rendered label
- * 
- */
+/** A label for a section of the analysis result, e.g. "Meaning". */
 function Label({ children }: { children: React.ReactNode }) {
     return (
         <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">{children}</Text>

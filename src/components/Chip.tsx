@@ -12,10 +12,6 @@ type ChipProps = {
  * One selectable pill — the shared visual for every chip in a SizeChipRow,
  * whether it's a fixed preset or the "Custom" action chip, so both look and
  * behave identically.
- *
- * @param {ChipProps} props The chip's label, selected state, and press handler.
- * @returns {JSX.Element} The rendered chip.
- *
  */
 export default function Chip({ label, selected, onPress }: ChipProps) {
     return (

@@ -17,10 +17,6 @@ const SENTENCE_SKELETON_WIDTHS: readonly [`${number}%`, `${number}%`][] = [
 /**
  * One pulsing skeleton card, mirroring one "Try one sentence" card's shape
  * (rounded border, two lines of text).
- *
- * @param {{ firstLineWidth: `${number}%`, secondLineWidth: `${number}%` }} props The two lines' widths.
- * @returns {JSX.Element} The pulsing card.
- *
  */
 function ExampleSentenceSkeletonCard({ firstLineWidth, secondLineWidth }: { firstLineWidth: `${number}%`; secondLineWidth: `${number}%` }) {
     const animStyle = usePulse();
@@ -39,9 +35,6 @@ function ExampleSentenceSkeletonCard({ firstLineWidth, secondLineWidth }: { firs
  * Placeholder cards shown in analyze.tsx's "Try one sentence" list while the
  * AI-generated example sentences are still loading — mirrors the real cards'
  * shape instead of the section just being absent.
- *
- * @returns {JSX.Element} The pulsing skeleton cards.
- *
  */
 export default function ExampleSentenceSkeletons() {
     return (

@@ -18,13 +18,7 @@ type FlashCardProps = {
     onRate: (knew: boolean) => void;
 };
 
-/**
- * A single flip-to-reveal flashcard for one saved word.
- *
- * @param {FlashCardProps} props The word to show and the rating callback.
- * @returns {JSX.Element} The rendered flashcard.
- *
- */
+/** A single flip-to-reveal flashcard for one saved word. */
 export default function FlashCard({ word, onRate }: FlashCardProps) {
     const [flipped, setFlipped] = useState<boolean>(false);
     const rotation = useSharedValue(0);
@@ -37,11 +31,8 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
     }, [word.word, rotation]);
 
     /**
-     * Flips the card, 
+     * Flips the card,
      * animating the rotation and revealing (or hiding) the back.
-     *
-     * @returns {void} Returns nothing.
-     *
      */
     function handleFlip(): void {
         const next = !flipped;
@@ -50,11 +41,8 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
     }
 
     /**
-     * Opens the word's source book, 
+     * Opens the word's source book,
      * scrolled to and highlighting that word.
-     *
-     * @returns {void} Returns nothing.
-     *
      */
     function handleVisitBook(): void {
         openBook({

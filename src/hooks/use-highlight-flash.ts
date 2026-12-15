@@ -4,11 +4,8 @@ import { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence
 
 import { ACCENT } from '@/styles/global';
 
-// The shared "flash a highlight" reward/attention beat: an accent-border
-// overlay snaps to full opacity, holds briefly, then fades out. Originally
-// duplicated three times (book.tsx's scroll-to-focused-word, analyze.tsx's
-// reopened-result/tried-example highlight, WordOfTheDayCard.tsx's reveal
-// glow) with identical timing and styling — consolidated here.
+// Flashes a highlight: an accent border appears at full opacity, holds briefly, then
+// fades out. Shared by book.tsx, analyze.tsx and WordOfTheDayCard.tsx.
 
 // Render this as `<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, HIGHLIGHT_BORDER_STYLE, style]} />`,
 // only while `activeKey` (or, for a single-target caller, a plain truthiness
@@ -20,7 +17,7 @@ export const HIGHLIGHT_BORDER_STYLE: ViewStyle = { borderWidth: 2, borderColor: 
 const DEFAULT_KEY = 'default';
 
 export type HighlightFlash = {
-    /** The key currently flashing, or `null` if none — compare against your own key for a multi-target caller (e.g. `activeKey === item.word`), or just check for non-`null` otherwise. */
+    /** The key currently flashing, or `null` if none. With several targets, compare it to your own key. */
     activeKey: string | null;
     /** The animated opacity style to spread onto the highlight overlay. */
     style: AnimatedStyle<ViewStyle>;
@@ -32,8 +29,7 @@ export type HighlightFlash = {
  * Shared "flash a highlight" effect — fires an accent-border overlay at full
  * opacity, holds for 1200ms, then fades out over 500ms and unmounts.
  *
- * @returns {HighlightFlash} `activeKey`/`style` to render the overlay with, and `trigger` to start the flash.
- *
+ * @returns `activeKey`/`style` to render the overlay with, and `trigger` to start the flash.
  */
 export function useHighlightFlash(): HighlightFlash {
     const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -51,13 +47,9 @@ export function useHighlightFlash(): HighlightFlash {
 
     function trigger(key: string = DEFAULT_KEY): void {
         setActiveKey(key);
-        // Show at full strength immediately, hold, then fade out — as ONE sequence.
-        // Two separate assignments (`= 1`, then `= withDelay(...)`) run in order on
-        // web, but on native the delayed animation could start on the UI thread from
-        // the previous value (0) and stay invisible. ReduceMotion.Never throughout:
-        // with the default (System) a device with "Remove animations"/battery saver
-        // snaps animations to their end value, which left the outline invisible on
-        // Android. Same reason SearchButton's loading dots opt out.
+        // One sequence, not two assignments: on native the delayed fade could start from the
+        // old value (0) and stay invisible. ReduceMotion.Never, because with "Remove
+        // animations" or battery saver on, Android would jump straight to the invisible end.
         opacity.value = withSequence(
             ReduceMotion.Never,
             withTiming(1, { duration: 0, reduceMotion: ReduceMotion.Never }),

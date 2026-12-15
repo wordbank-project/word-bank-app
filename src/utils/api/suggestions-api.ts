@@ -23,10 +23,9 @@ const cache = new Map<string, Suggestions>();
  * Cleans a plain string list (words or sentences) out of the model's reply: keeps
  * only non-empty string entries, trimmed, capped at `max`.
  *
- * @param {unknown} value The raw `words`/`sentences` field from the server response.
- * @param {number} max The maximum number of entries to keep.
- * @returns {string[]} The cleaned, trimmed strings, capped at `max`.
- *
+ * @param value - The raw `words`/`sentences` field from the server response.
+ * @param max - The maximum number of entries to keep.
+ * @returns The cleaned, trimmed strings, capped at `max`.
  */
 function cleanList(value: unknown, max: number): string[] {
     if (!Array.isArray(value)) {
@@ -49,14 +48,11 @@ function cleanList(value: unknown, max: number): string[] {
 }
 
 /**
- * Re-validates the server's structured book list client-side (never trust the
- * network) — the same "rebuild from known fields" convention `analyze-api.ts`'s
- * `parseAnalysis` follows. Drops any entry that isn't a well-shaped
- * `{ title, author, year }`, rather than including it half-filled.
+ * Cleans the server's book list: drops every entry that isn't a complete
+ * `{ title, author, year }`.
  *
- * @param {unknown} value The raw `books` field from the server response.
- * @returns {SuggestedBook[]} The cleaned suggestions, capped at `MAX_BOOKS`.
- *
+ * @param value - The raw `books` field from the server response.
+ * @returns The cleaned suggestions, capped at `MAX_BOOKS`.
  */
 function cleanBookList(value: unknown): SuggestedBook[] {
     if (!Array.isArray(value)) {
@@ -90,10 +86,9 @@ function cleanBookList(value: unknown): SuggestedBook[] {
  * Rebuilds a `Suggestions` object from the server's raw JSON response, re-validating
  * every field client-side rather than trusting the network.
  *
- * @param {unknown} data The raw parsed JSON response body.
- * @returns {Suggestions} The cleaned `words`/`books`/`sentences` lists, each `[]` if
+ * @param data - The raw parsed JSON response body.
+ * @returns The cleaned `words`/`books`/`sentences` lists, each `[]` if
  * `data` isn't a well-shaped object.
- *
  */
 function parseSuggestions(data: unknown): Suggestions {
     if (typeof data !== 'object' || data === null) {
@@ -108,18 +103,14 @@ function parseSuggestions(data: unknown): Suggestions {
 }
 
 /**
- * AI-generated evocative vocabulary words and well-known books (structured as
- * `{ title, author, year }`, not a formatted string) for a language, via the server's
- * `GET /v1/suggestions` (see feed-api-base.ts). Resolves to `{ words: [], books: [], sentences: [] }`
- * on any failure — unset env, no server, no GROQ_API_KEY configured server-side, timeout, or a
- * bad response — and never throws. A `429` (this app's own limit, or Groq's upstream one, see
- * word-bank-server's llm-rate-limit-error middleware) is logged via `console.warn` — there's no
- * error UI to route it to here (unlike analyze-api.ts's `'rate-limited'` sentinel), but it's a
- * real signal worth seeing rather than routine offline/no-server noise, which stays silent.
- * Successful non-empty results are cached in memory per `lang` for the app session.
- * @param {string} lang chosen language
- * @returns {Promise<Suggestions>} Returns a promise which gives back the suggestions object
- * 
+ * Fetches AI-generated example words, books and sentences for a language. Never throws.
+ *
+ * @remarks
+ * Non-empty results are cached in memory per `lang` for the app session. A `429` is
+ * logged with `console.warn`, since the UI has nowhere to show it.
+ *
+ * @param lang - The language code to get suggestions for. Defaults to `'en'`.
+ * @returns The suggestions, or three empty lists on any failure.
  */
 export async function fetchSuggestions(lang = 'en'): Promise<Suggestions> {
     const cached = cache.get(lang);

@@ -15,17 +15,13 @@ import Animated, {
 // label animates the same way.
 
 type LoadingDotsProps = {
-    // Text classes for the dots — match the label they follow (size, weight, color).
+    /** Text classes for the dots — match the label they follow (size, weight, color). */
     className?: string;
 };
 
 /**
  * One dot that fades in and out forever. Staggering the `delay` across three of
  * them makes the "..." ripple.
- *
- * @param {{ delay: number; className: string }} props How long to wait before this dot starts, and its text classes.
- * @returns {React.JSX.Element} The animated dot.
- *
  */
 function LoadingDot({ delay, className }: { delay: number; className: string }) {
     const opacity = useSharedValue(0.3);
@@ -58,13 +54,7 @@ function LoadingDot({ delay, className }: { delay: number; className: string }) 
     );
 }
 
-/**
- * Three staggered fading dots, placed right after a loading label in a row.
- *
- * @param {LoadingDotsProps} props The dots' text classes.
- * @returns {React.JSX.Element} The three animated dots.
- *
- */
+/** Three staggered fading dots, placed right after a loading label in a row. */
 export default function LoadingDots({ className = "text-base font-semibold text-white" }: LoadingDotsProps) {
     return (
         <>

@@ -20,8 +20,10 @@ type DailyReminderCardProps = {
     onOpenTimePicker: () => void;
     wordCountTarget: RoundSize;
     onWordCountChange: (value: RoundSize) => void;
-    // Caps the word-count target's custom input at the actual pool size —
-    // passed straight through to this card's own SizeChipRow.
+    /**
+     * Caps the word-count target's custom input at the actual pool size —
+     * passed straight through to this card's own SizeChipRow.
+     */
     maxAllowedInputValue: number;
     showIosTimePicker: boolean;
     onIosTimeChange: (event: DateTimePickerEvent, selectedDate?: Date) => void;
@@ -29,16 +31,8 @@ type DailyReminderCardProps = {
 };
 
 /**
- * The Memory tab's "Daily practice reminder" card: an on/off toggle, and —
- * once enabled — the fire time (opens the native picker) and a word-count
- * target. Purely presentational and fully controlled: all the actual state
- * and persistence logic lives in memory-words.tsx (which also needs
- * `enabled`/`hour`/`minute` itself, to reschedule the reminder when a round
- * finishes) — this component just renders from props and calls callbacks.
- *
- * @param {DailyReminderCardProps} props The current settings and their change handlers.
- * @returns {JSX.Element} The rendered card.
- *
+ * The Memory tab's "Daily practice reminder" card: an on/off toggle and, once
+ * enabled, the time and a word-count target. All state lives in memory-words.tsx.
  */
 export default function DailyReminderCard({
     enabled,

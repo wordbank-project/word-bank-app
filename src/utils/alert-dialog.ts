@@ -3,19 +3,17 @@ import { Alert, Platform } from "react-native";
 import { dismissAlert, isAlertDismissed } from "@/storage/dismissed-alerts-storage";
 import type { DontShowAgainOptions } from "@/models/dont-show-again";
 
-// Platform-safe alert. `Alert.alert` can't offer a Cancel button plus reliable
-// tap-outside-to-dismiss on both platforms (iOS's native alert has no backdrop to
-// tap at all) and has no room for custom UI like a checkbox — so every native
-// alert renders through a dedicated centered Modal instead (AlertDialogBridge,
-// mounted at the app root) — mirrors how show-action-sheet.ts backs its
-// imperative API with a root bridge. Web uses `window.confirm` instead of
-// `window.alert` so it gets a real Cancel too (still no room for a checkbox, so
-// on web an OK on a `dontShowAgain` alert is remembered as if it were checked).
+// Alert that works the same on every platform. Native alerts render through
+// AlertDialogBridge, because Alert.alert has no tap-outside to dismiss on iOS and no
+// room for a checkbox. Web uses `window.confirm`, which has a Cancel button.
 
 type AlertDialogOptions = {
+    /** Adds the checkbox. Once checked, later calls with the same `id` skip the dialog. */
     dontShowAgain?: DontShowAgainOptions;
-    onAcknowledge?: () => void; // fires when OK is tapped (incl. when the alert was skipped as already-dismissed)
-    onCancel?: () => void; // fires when Cancel, the backdrop, or the Android back button closes it instead
+    /** Fires when OK is tapped, and also when the dialog was skipped. */
+    onAcknowledge?: () => void;
+    /** Fires when Cancel, the backdrop, or the Android back button closes it. */
+    onCancel?: () => void;
 };
 
 // The subset of AlertDialogBridge's opener this module calls into.
@@ -34,10 +32,8 @@ let showDialog: ShowDialogFn | null = null;
  * Registers the component-backed opener. Called once by the root-mounted
  * AlertDialogBridge.
  *
- * @param {ShowDialogFn} fn Opens the dialog for a single alert.
- *
- * @returns {() => void} Unregisters `fn` (only if it's still the active one).
- *
+ * @param fn - Opens the dialog for a single alert.
+ * @returns Unregisters `fn` (only if it's still the active one).
  */
 export function registerAlertDialog(fn: ShowDialogFn): () => void {
     showDialog = fn;
@@ -49,18 +45,17 @@ export function registerAlertDialog(fn: ShowDialogFn): () => void {
 }
 
 /**
- * Shows a Cancel + OK dialog on every platform — `window.confirm` on web, a
- * native alert (dismissable by tapping outside it or the Android back button
- * too) on iOS/Android. Optionally adds a "don't show again" checkbox (native
- * only) whose choice is persisted — once checked (or, on web, once OK is
- * clicked), future calls with the same `dontShowAgain.id` skip the alert entirely.
+ * Shows a Cancel + OK dialog on every platform, optionally with a "don't show again"
+ * checkbox.
  *
- * @param {string} title The alert's title.
- * @param {string} [message] The alert's body text.
- * @param {AlertDialogOptions} [options] `dontShowAgain` adds the checkbox (native only; on web OK persists it instead) and keys its persisted state; `onAcknowledge` fires when OK is tapped, including when the alert was skipped for being already-dismissed; `onCancel` fires when Cancel (or, native-only, the backdrop/back button) closes it instead — the caller's follow-up action belongs in one of these, not after this call.
+ * @remarks
+ * Web has no room for the checkbox, so OK counts as checking it there. Put follow-up
+ * actions in `onAcknowledge` or `onCancel`, not after this call.
  *
- * @returns {Promise<void>} Resolves once the alert has been shown (or skipped) and, on web, dismissed.
- *
+ * @param title - The alert's title.
+ * @param message - The alert's body text.
+ * @param options - The checkbox and the OK/Cancel callbacks.
+ * @returns Resolves once the alert has been shown (or skipped) and, on web, dismissed.
  */
 export async function alertDialog(title: string, message?: string, options?: AlertDialogOptions): Promise<void> {
     if (options?.dontShowAgain && (await isAlertDismissed(options.dontShowAgain.id))) {

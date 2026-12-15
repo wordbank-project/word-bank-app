@@ -1,11 +1,8 @@
 import { ACCENT } from "@/styles/global";
 
-// Part-of-speech helpers shared by the Words List filter and the definition
-// picker, so colours and labels stay consistent across the app.
-//
-// Dictionary sources disagree on spelling: dictionaryapi.dev says "adjective",
-// wiktapi/kaikki says "adj". `normalizePos` folds those variants to one canonical
-// key so a word filters/groups correctly regardless of source.
+// Part-of-speech colours and labels, shared by the Words List filter and the definition
+// picker. Sources spell them differently ("adjective", "adj"), so `normalizePos` folds
+// the variants into one key.
 
 // Distinct colours per part of speech. Mid-tone hues that read on both light and
 // dark surfaces; anything not listed falls back to ACCENT via `posColor`.
@@ -35,9 +32,8 @@ export const POS_ORDER = ['noun', 'verb', 'adjective', 'adverb'];
 /**
  * Lowercase, trim, and fold known abbreviations to a single canonical key.
  *
- * @param {string} raw The raw part-of-speech string, in any dictionary source's spelling.
- * @returns {string} The canonical, lowercase part-of-speech key.
- *
+ * @param raw - The raw part-of-speech string, in any dictionary source's spelling.
+ * @returns The canonical, lowercase part-of-speech key.
  */
 export function normalizePos(raw: string): string {
     const pos = (raw ?? '').trim().toLowerCase();
@@ -47,9 +43,8 @@ export function normalizePos(raw: string): string {
 /**
  * Colour for a part of speech.
  *
- * @param {string} pos The part of speech, in any dictionary source's spelling.
- * @returns {string} The matching hex colour, or `ACCENT` if this part of speech has none.
- *
+ * @param pos - The part of speech, in any dictionary source's spelling.
+ * @returns The matching hex colour, or `ACCENT` if this part of speech has none.
  */
 export function posColor(pos: string): string {
     return POS_COLORS[normalizePos(pos)] ?? ACCENT;
@@ -58,9 +53,8 @@ export function posColor(pos: string): string {
 /**
  * Capitalised display label for a part of speech, e.g. "noun" → "Noun".
  *
- * @param {string} pos The part of speech, in any dictionary source's spelling.
- * @returns {string} The capitalised label, or `''` if `pos` normalizes to an empty string.
- *
+ * @param pos - The part of speech, in any dictionary source's spelling.
+ * @returns The capitalised label, or `''` if `pos` normalizes to an empty string.
  */
 export function capitalizePosLabel(pos: string): string {
     const p = normalizePos(pos);

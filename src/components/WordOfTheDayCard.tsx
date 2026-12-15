@@ -18,14 +18,8 @@ import { fetchDefinition } from '@/utils/api/words-api';
 import { fetchMostSavedWords } from '@/utils/api/words-feed-api';
 
 /**
- * Explains the feature via the app's standard one-time-notice pattern (same
- * as more.tsx's export/import notices) — shown regardless of reveal state,
- * since it's also useful before revealing to explain what "Tap to reveal"
- * even is.
- *
- * @returns {void} Returns nothing — shows the dialog 
- * (or skips it silently if already dismissed, per alertDialog's own contract).
- *
+ * Explains the feature in a one-time notice. Also shown before revealing, so the user
+ * knows what "Tap to reveal" does.
  */
 function handleInfoPress(): void {
     alertDialog(
