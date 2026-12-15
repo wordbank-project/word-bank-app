@@ -44,7 +44,8 @@ type LinkRowProps = {
     href?: string;
     onPress?: () => void;
     first?: boolean;
-    external?: boolean; // opens href in a new tab on web; native already opens external URLs in the system browser regardless
+    /** Opens href in a new tab on web; native already opens external URLs in the system browser regardless. */
+    external?: boolean;
 };
 
 // A settings-style row with a title + one-line blurb, leading somewhere (an
@@ -62,11 +63,9 @@ function LinkRow({ label, description, href, onPress, first, external }: LinkRow
     );
 
     if (href) {
-        // `target` on <Link asChild> never reaches the DOM: react-native-web's View only
-        // reads a nested `hrefAttrs` object, but Link's asChild path spreads `target` as a
-        // bare prop instead — so it's passed directly to the Pressable child here instead.
-        // react-native-web reads hrefAttrs off props at runtime but doesn't declare it on
-        // PressableProps, so it needs a cast here.
+        // `target` on <Link asChild> never reaches the DOM: react-native-web only reads it
+        // from `hrefAttrs`. So it's passed to the Pressable directly, with a cast because
+        // PressableProps doesn't declare it.
         const webLinkProps = external ? ({ hrefAttrs: { target: "_blank" } } as object) : {};
         return (
             <Link href={href as Href} asChild>

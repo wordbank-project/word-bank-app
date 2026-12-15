@@ -2,24 +2,21 @@ import React, { useState } from "react";
 
 import { Platform, Text, View, type LayoutChangeEvent } from "react-native";
 
-// A one-line label that shrinks to fit its container — for pill/chip buttons laid
-// out with flex-1 (the Read List filters, ReadStatusSelector, Chip).
+// A one-line label that shrinks to fit its flex-1 pill or chip.
 //
-// iOS/Android: plain `adjustsFontSizeToFit`. React Native Web ignores that prop
-// (the label would just get cut off), so on web this measures the space
-// available and the label's natural width (canvas `measureText`), scales the font
-// down to fit on one line — never below `minimumFontScale` — and, if even that
-// isn't enough, lets the label wrap onto a second line rather than clipping it.
+// Native uses `adjustsFontSizeToFit`. React Native Web ignores that prop, so on web
+// this measures the label and scales the font down, never below `minimumFontScale`.
+// If that isn't enough, the label wraps to a second line.
 
 type FitTextProps = {
     children: string;
-    // Text classes, including the size (e.g. "text-xs font-semibold text-muted").
+    /** Text classes, including the size (e.g. "text-xs font-semibold text-muted"). */
     className: string;
-    // The label's full font size in px on web — must match the size in `className`.
+    /** The label's full font size in px on web — must match the size in `className`. */
     fontSize: number;
-    // Font weight used for the web measurement — must match `className`.
+    /** Font weight used for the web measurement — must match `className`. */
     fontWeight?: number;
-    // Smallest scale the font may shrink to, like `adjustsFontSizeToFit`'s.
+    /** Smallest scale the font may shrink to, like `adjustsFontSizeToFit`'s. */
     minimumFontScale?: number;
 };
 
@@ -32,11 +29,10 @@ let measureContext: CanvasRenderingContext2D | null | undefined;
  * Measures how wide `text` renders on one line in the given font, using a shared
  * offscreen canvas. Web only.
  *
- * @param {string} text The label to measure.
- * @param {number} fontSize The font size in px.
- * @param {number} fontWeight The font weight.
- * @returns {number | null} The width in px, or `null` if no canvas is available.
- *
+ * @param text - The label to measure.
+ * @param fontSize - The font size in px.
+ * @param fontWeight - The font weight.
+ * @returns The width in px, or `null` if no canvas is available.
  */
 function measureTextWidth(text: string, fontSize: number, fontWeight: number): number | null {
     if (measureContext === undefined) {
@@ -52,10 +48,6 @@ function measureTextWidth(text: string, fontSize: number, fontWeight: number): n
 /**
  * Renders a label that always fits its container: shrinks on every platform, and
  * on web wraps to a second line as a last resort.
- *
- * @param {FitTextProps} props The label, its text classes, and its web font metrics.
- * @returns {React.JSX.Element} The fitted label.
- *
  */
 export default function FitText({ children, className, fontSize, fontWeight = 600, minimumFontScale = 0.7 }: FitTextProps): React.JSX.Element {
     const [availableWidth, setAvailableWidth] = useState<number>(0);
@@ -79,9 +71,7 @@ export default function FitText({ children, className, fontSize, fontWeight = 60
     /**
      * Records how much width the label may use.
      *
-     * @param {LayoutChangeEvent} event The wrapper's layout event.
-     * @returns {void} Returns nothing.
-     *
+     * @param event - The wrapper's layout event.
      */
     function handleLayout(event: LayoutChangeEvent): void {
         const width = event.nativeEvent.layout.width;

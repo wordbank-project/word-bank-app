@@ -25,8 +25,10 @@ export type WordBankExport = {
     memoryStats: WordStat[];  // per-word practice counters, for the Memory tab (see memory-stats-storage.ts)
 };
 
-/** What parseImportFile hands back: the cleaned, storage-ready data plus counts
- * of anything dropped along the way (shown to the user, never silently lost). */
+/**
+ * What parseImportFile hands back: the cleaned, storage-ready data plus counts
+ * of anything dropped along the way (shown to the user, never silently lost).
+ */
 export type SanitizedImport = {
     data: WordBankExport;
     skippedBooks: number;

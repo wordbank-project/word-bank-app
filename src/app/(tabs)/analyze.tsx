@@ -95,18 +95,13 @@ export default function AnalyzeScreen() {
     const { ref: scrollRef, onScroll, scrollEventThrottle } = useScrollViewScroll<KeyboardAwareScrollViewRef>();
 
 
-    /** Scroll to top and highlight
-    * @returns {void} nothing — the highlight is a visual effect
-    */
+    /** Scroll to top and highlight */
     function triggerHighlight(): void {
         scrollRef.current?.scrollTo({ y: 0, animated: true });
         highlight.trigger();
     }
 
-    /** Stops the in-progress rate-limit countdown, if one is running.
-     * @returns {void} nothing
-     *
-     */
+    /** Stops the in-progress rate-limit countdown, if one is running. */
     function clearRateLimitCountdown(): void {
         if (countdownTimer.current) {
             clearInterval(countdownTimer.current);
@@ -114,12 +109,12 @@ export default function AnalyzeScreen() {
         }
     }
 
-    /** Starts a live countdown after a rate-limited response: sets `error` to a
+    /**
+     * Starts a live countdown after a rate-limited response: sets `error` to a
      * message with the seconds remaining, then updates it once a second until it
      * reaches zero, at which point the error is cleared so the user can retry.
-     * @param {number} seconds How many seconds to count down from.
-     * @returns {void} nothing — updates `error` on each tick.
      *
+     * @param seconds - How many seconds to count down from.
      */
     function startRateLimitCountdown(seconds: number): void {
         clearRateLimitCountdown();
@@ -136,10 +131,11 @@ export default function AnalyzeScreen() {
         }, 1000);
     }
 
-    /** Analyzes a sentence, updates the state, and saves it to history.
-     * @param {string | undefined} input the sentence to analyze, or `undefined` to use the current field value
-     * @returns {Promise<boolean>} a promise that resolves to `true` if a result was produced, or `false` if not (e.g. empty field, too long, network error)
-     * 
+    /**
+     * Analyzes a sentence, updates the state, and saves it to history.
+     *
+     * @param input - The sentence to analyze, or `undefined` to use the current field value.
+     * @returns `true` if a result was produced, or `false` if not (e.g. empty field, too long, network error).
      */
     async function handleAnalyze(input?: string): Promise<boolean> {
         clearRateLimitCountdown();
@@ -188,10 +184,10 @@ export default function AnalyzeScreen() {
         return true;
     }
 
-    /** Shows a past result again — no network call, it's already stored.
-     * @param {AnalysisHistoryEntry} entry the history entry to display
-     * @returns nothing
-     * 
+    /**
+     * Shows a past result again — no network call, it's already stored.
+     *
+     * @param entry - The history entry to display.
      */
     function handleOpenHistory(entry: AnalysisHistoryEntry): void {
         clearRateLimitCountdown();
@@ -202,10 +198,10 @@ export default function AnalyzeScreen() {
         triggerHighlight();
     }
 
-    /** Prompts the user to remove a past result, and removes it if confirmed.
-     * @param {AnalysisHistoryEntry} entry the history entry to remove
-     * @returns nothing
-     * 
+    /**
+     * Prompts the user to remove a past result, and removes it if confirmed.
+     *
+     * @param entry - The history entry to remove.
      */
     function handleRemoveHistory(entry: AnalysisHistoryEntry): void {
         showActionSheet("Remove analysis?", entry.text, [

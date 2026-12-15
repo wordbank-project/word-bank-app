@@ -165,9 +165,8 @@ export default function CustomBookScreen() {
      * Validates the typed year input via sanitizeYearInput, updating the
      * year state only when the candidate is a valid intermediate or final
      * value (empty, a bare "-", or a real — optionally BC — year).
-     * @param {string} inputCandidate The text typed in the input field.
-     * @returns {void} Returns nothing. If the input is valid, updates the year state; otherwise, does nothing.
      *
+     * @param inputCandidate - The text typed in the input field.
      */
     function validateCustomInput(inputCandidate: string): void {
         const allowedInput = sanitizeYearInput(inputCandidate);

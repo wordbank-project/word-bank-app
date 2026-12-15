@@ -6,12 +6,9 @@ import { useColorScheme } from "@/context/theme-context";
 import { Colors } from "@/styles/global";
 import { registerAlertDialog } from "@/utils/alert-dialog";
 
-// Backs every native alertDialog() call with a centered Modal instead of
-// Alert.alert — a Cancel button plus tap-outside/back-button dismissal isn't
-// something Alert.alert can offer consistently on both platforms (iOS's native
-// alert has no backdrop to tap at all), and an optional "don't show again"
-// checkbox needs custom UI Alert.alert has no room for either way. Mirrors
-// ActionSheetBridge's registration pattern. Mounted once at the app root.
+// Renders every native alertDialog() call as a centered Modal. Alert.alert can't offer
+// tap-outside to dismiss on iOS, or a "don't show again" checkbox. Mounted once at the
+// app root, like ActionSheetBridge.
 
 type PendingAlert = {
     title: string;
@@ -23,8 +20,7 @@ type PendingAlert = {
 /**
  * Root-mounted bridge rendering alertDialog()'s native dialog.
  *
- * @returns {JSX.Element | null} The centered dialog Modal while an alert is pending, else `null`.
- *
+ * @returns The centered dialog Modal while an alert is pending, else `null`.
  */
 export default function AlertDialogBridge() {
     const colors = Colors[useColorScheme()];
@@ -43,10 +39,7 @@ export default function AlertDialogBridge() {
      * Cancel/the backdrop/the Android back button (not confirmed) closed it,
      * plus the checkbox's final state.
      *
-     * @param {boolean} confirmed Whether OK was tapped, as opposed to Cancel/the backdrop/the back button.
-     *
-     * @returns {void} Returns nothing.
-     *
+     * @param confirmed - Whether OK was tapped, as opposed to Cancel/the backdrop/the back button.
      */
     function close(confirmed: boolean): void {
         pending?.onDismiss({ confirmed, checked });

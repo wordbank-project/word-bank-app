@@ -8,16 +8,14 @@ import IconSymbol from "@/components/ui/IconSymbol";
 const STARS = [1, 2, 3, 4, 5];
 
 type StarRatingProps = {
-    value: number;                        // current rating, 0–5
-    onChange?: (rating: number) => void;  // omit for a read-only display
+    /** Current rating, 0–5. */
+    value: number;
+    /** Omit for a read-only display. */
+    onChange?: (rating: number) => void;
     size?: number;
 };
 
-/** Renders a 0–5 star rating, optionally interactive.
- * @param {StarRatingProps} props the component props
- * @returns {JSX.Element} the rendered star rating component
- * 
- */
+/** Renders a 0–5 star rating, optionally interactive. */
 export default function StarRating({ value, onChange, size = 28 }: StarRatingProps) {
     const scheme = useColorScheme();
     const filledColor = Colors[scheme].star;

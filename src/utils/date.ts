@@ -4,15 +4,11 @@
 // example books, and book.tsx's reveal-after-keyboard-closes.
 
 /**
- * Builds today's date stamped at the given hour/minute, with seconds and
- * milliseconds zeroed out. Used wherever a `Date` object is needed just to
- * carry a time-of-day (e.g. handing a value to a native time picker), not an
- * actual calendar date.
+ * Builds a `Date` that only carries a time of day, e.g. for a native time picker.
  *
- * @param {number} hour The hour (0–23, local device time).
- * @param {number} minute The minute (0–59).
- * @returns {Date} Today's date, set to that hour/minute/0/0.
- *
+ * @param hour - The hour (0–23, local device time).
+ * @param minute - The minute (0–59).
+ * @returns Today's date at that time, with seconds and milliseconds at zero.
  */
 export function dateFromTime(hour: number, minute: number): Date {
     const date = new Date();
@@ -23,22 +19,20 @@ export function dateFromTime(hour: number, minute: number): Date {
 /**
  * Formats an hour/minute as a short local time string, e.g. "9:00 AM".
  *
- * @param {number} hour The hour (0–23).
- * @param {number} minute The minute (0–59).
- * @returns {string} The formatted time.
- *
+ * @param hour - The hour (0–23).
+ * @param minute - The minute (0–59).
+ * @returns The formatted time.
  */
 export function formatTime(hour: number, minute: number): string {
     return dateFromTime(hour, minute).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 /**
- * Formats a year relative to the current one, 
+ * Formats a year relative to the current one,
  * e.g. for example data that shouldn't go stale.
  *
- * @param {number} years How many years before the current year (0 = this year).
- * @returns {string} The year as a string, e.g. "2024".
- *
+ * @param years - How many years before the current year (0 = this year).
+ * @returns The year as a string, e.g. "2024".
  */
 export function yearsAgo(years: number): string {
     return String(new Date().getFullYear() - years);
@@ -47,9 +41,8 @@ export function yearsAgo(years: number): string {
 /**
  * Resolves after `ms` milliseconds.
  *
- * @param {number} ms How long to wait in milliseconds.
- * @returns {Promise<void>} a promise that resolves once the time has passed.
- *
+ * @param ms - How long to wait in milliseconds.
+ * @returns Resolves once the time has passed.
  */
 export function waitFor(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));

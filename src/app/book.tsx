@@ -79,8 +79,7 @@ const KEYBOARD_CLOSE_MAX_MS = 800;
  * already is), or after KEYBOARD_CLOSE_MAX_MS at the latest. Web has no
  * on-screen keyboard to wait for, so it resolves at once.
  *
- * @returns {Promise<void>} Resolves when the keyboard is gone.
- *
+ * @returns Resolves when the keyboard is gone.
  */
 function dismissKeyboard(): Promise<void> {
     if (Platform.OS === "web") {
@@ -117,12 +116,9 @@ export default function BookDetail() {
     const [loadingWords, setLoadingWords] = useState<boolean>(true);
     const [loadingEntry, setLoadingEntry] = useState<boolean>(true);
 
-    // Whether this screen's own AsyncStorage reads (words + read-list entry)
-    // have resolved — used to keep the language rows' skeletons visually in
-    // sync with the rest of the screen, since languageReady/translateToLanguageReady
-    // can resolve much earlier (languageReady in particular comes from the
-    // app-root language context, not a book.tsx-local read) and would
-    // otherwise pop in before everything else finishes loading.
+    // Whether this screen's own storage reads (words + read-list entry) are done. Keeps
+    // the language rows' skeletons up until then: their own data loads sooner, so they
+    // would pop in before the rest of the screen.
     const screenDataReady = !loadingWords && !loadingEntry;
 
     const [input, setInput] = useState<string>("");
@@ -133,22 +129,17 @@ export default function BookDetail() {
     // Which word's definition picker is open (null = none).
     const [definitionPickerWord, setDefinitionPickerWord] = useState<string | null>(null);
 
-    // The book's current, authoritative title/author/year — seeded from the route
-    // params for an instant first paint, then corrected from the persisted
-    // read-list entry once that loads (see the getReadList effect below), and
-    // kept in sync by handleSaveMeta on every save. Never touched by Cancel —
-    // that's what draftTitle/draftAuthor/draftYear are for.
+    // The book's current title/author/year: seeded from the route params for an instant
+    // first paint, then corrected from storage, and updated on every save. Cancel never
+    // touches these; edits live in draftTitle/draftAuthor/draftYear.
     const [editingMeta, setEditingMeta] = useState<boolean>(false);
     const [metaTitle, setMetaTitle] = useState<string>(title ?? '');
     const [metaAuthor, setMetaAuthor] = useState<string>(author ?? '');
     const [metaYear, setMetaYear] = useState<string>(year ?? '');
 
-    // The live edit-form buffer, only meaningful while editingMeta is true —
-    // seeded from metaTitle/metaAuthor/metaYear each time the editor opens (see
-    // the "Edit details" press handler) and discarded on Cancel/Save. Kept
-    // separate from metaTitle/etc. so a deliberately cleared Author/Year (an
-    // empty string) can't be confused with "not yet loaded" — a plain `||`
-    // fallback to the last-known value can't tell those two apart.
+    // The edit form's values, seeded each time the editor opens and dropped on Cancel/Save.
+    // Separate from metaTitle/etc. so a cleared Author/Year ("") can't be confused with
+    // "not loaded yet".
     const [draftTitle, setDraftTitle] = useState<string>('');
     const [draftAuthor, setDraftAuthor] = useState<string>('');
     const [draftYear, setDraftYear] = useState<string>('');
@@ -298,11 +289,8 @@ export default function BookDetail() {
                 setBookNotes(entry.bookNotes ?? '');
                 setRating(entry.rating ?? 0);
                 setBookNotesAnalysis(entry.bookNotesAnalysis);
-                // The persisted entry is the authoritative title/author/year —
-                // corrects the route-params snapshot metaTitle/metaAuthor/metaYear
-                // started from, e.g. a just-created custom book whose
-                // placeholder-accepted author/year settled into storage a render
-                // after the title did.
+                // Storage is authoritative: it corrects the route params, e.g. for a
+                // just-created custom book whose author/year were saved after the title.
                 setMetaTitle(entry.title);
                 setMetaAuthor(entry.author);
                 setMetaYear(entry.year);
@@ -384,9 +372,9 @@ export default function BookDetail() {
 
     /**
      * Deletes the book from the read list and removes all words associated with it.
-     * @param key
-     * @returns {Promise<void>} Nothing. Resolves when the book and its words have been removed.
-     * 
+     *
+     * @param key -
+     * @returns Resolves when the book and its words have been removed.
      */
     async function handleDeleteReadListBook(key: string): Promise<void> {
         await removeReadListBook(key);
@@ -397,9 +385,8 @@ export default function BookDetail() {
      * Validates the typed draft-year input via sanitizeYearInput, updating
      * the draft year state only when the candidate is a valid intermediate
      * or final value (empty, a bare "-", or a real — optionally BC — year).
-     * @param {string} inputCandidate The text typed in the input field.
-     * @returns {void} Returns nothing. If the input is valid, updates the draft year state; otherwise, does nothing.
      *
+     * @param inputCandidate - The text typed in the input field.
      */
     function validateDraftYear(inputCandidate: string): void {
         const allowedInput = sanitizeYearInput(inputCandidate);
@@ -409,9 +396,10 @@ export default function BookDetail() {
     }
 
     /**
-     * Saves the book metadata (title, author, year) to the read list. If all three fields are cleared, it prompts the user to delete the book instead.
-     * @returns {Promise<void>} Nothing. Resolves when the metadata has been saved or the book has been deleted.
-     * 
+     * Saves the title, author and year to the read list. If all three are cleared, it
+     * offers to delete the book instead.
+     *
+     * @returns Resolves once the metadata is saved or the book is deleted.
      */
     async function handleSaveMeta(): Promise<void> {
         const trimmedTitle = draftTitle.trim();
@@ -495,9 +483,6 @@ export default function BookDetail() {
     /**
      * Shows a one-time heads-up that the notes leave the device (natively via
      * "don't show again", on web remembered after the first OK), then asks the server to explain them.
-     *
-     * @returns {void} Returns nothing — the heads-up's acknowledgement starts the request.
-     *
      */
     function handleAnalyzeBookNotes(): void {
         alertDialog(
@@ -519,8 +504,7 @@ export default function BookDetail() {
      * then shows it (opened) and saves it on the book. Sets an inline error instead
      * when the server is busy or unreachable.
      *
-     * @returns {Promise<void>} Resolves once the result is shown and saved, or the error is set.
-     *
+     * @returns Resolves once the result is shown and saved, or the error is set.
      */
     async function runBookNotesAnalysis(): Promise<void> {
         const notesToAnalyze = bookNotes;
@@ -691,11 +675,9 @@ export default function BookDetail() {
         setTimeout(() => scrollRef.current?.scrollTo({ y: top, animated: true }), 350);
     }
 
-    // Scroll to the word the user tapped on the Words List and flash an accent
-    // outline around it. Both the words container's y and the target card's y
-    // (relative to it) are needed; each arrives from its own onLayout, in no
-    // guaranteed order — so this is called from both handlers and whichever lands
-    // last does the work. No timers, no guessing.
+    // Scrolls to the word tapped on the Words List and flashes an outline around it.
+    // Needs two onLayout values that arrive in no fixed order, so both handlers call
+    // this and the last one does the work.
     function maybeScrollToFocusWord(): void {
         const word = pendingFocusWord.current;
         if (!word || wordsContainerY.current === 0 || cardYs.current[word] === undefined) {
@@ -707,11 +689,8 @@ export default function BookDetail() {
         highlight.trigger(word);
     }
 
-    // Keep a growing multiline input's bottom above the keyboard while editing.
-    // The focus handler positions the card once; as the user keeps typing the
-    // field grows downward and the caret can slip under the keyboard, so re-scroll
-    // by just the overlap on each content-size change. Shrinking (backspace) yields
-    // a non-positive overlap → no-op, so it never jumps back.
+    // Keeps a growing multiline input above the keyboard: on each size change, re-scroll
+    // by just the overlap. Shrinking gives no overlap, so it never jumps back.
     function keepInputAboveKeyboard(ref: React.RefObject<TextInput | null>): void {
         // Native-only: react-native-web has no Keyboard.metrics (and no floating
         // keyboard to avoid), so this whole helper is a no-op on web.
@@ -755,19 +734,16 @@ export default function BookDetail() {
     }
 
     /**
-     * Shows what was just updated (a word's sentence/notes or definition, the book
-     * notes, or the review): once the screen has settled — keyboard hidden, picker
-     * closed — scrolls the card near the top, then flashes the accent glow (same one
-     * as arriving from the Words List). Waiting matters on native: while the keyboard
-     * closes, KeyboardAwareScrollView animates its own scroll and would override ours,
-     * and the glow would play off-screen. A card's own top doesn't move as a form
-     * below it collapses, so the y passed in is still valid afterwards.
+     * Scrolls a just-updated card near the top, then flashes the accent glow.
      *
-     * @param {number | undefined} y The card's y in the scroll content, or `undefined` if unknown (glow only).
-     * @param {string} highlightKey Which card to flash (a word, or a BOOK_NOTES/REVIEW key).
-     * @param {Promise<void>} settled Resolves once whatever was closing (keyboard, picker) is done.
-     * @returns {Promise<void>} Resolves once the glow has started.
+     * @remarks
+     * Waits for `settled` first: while the keyboard closes on native,
+     * KeyboardAwareScrollView does its own scroll and would override ours.
      *
+     * @param y - The card's y in the scroll content, or `undefined` if unknown (glow only).
+     * @param highlightKey - Which card to flash (a word, or a BOOK_NOTES/REVIEW key).
+     * @param settled - Resolves once whatever was closing (keyboard, picker) is done.
+     * @returns Resolves once the glow has started.
      */
     async function revealUpdated(y: number | undefined, highlightKey: string, settled: Promise<void>): Promise<void> {
         await settled;
@@ -781,9 +757,8 @@ export default function BookDetail() {
     /**
      * The y of a word's card in the scroll content, or `undefined` before it has laid out.
      *
-     * @param {string} word The card's word.
-     * @returns {number | undefined} The card's y.
-     *
+     * @param word - The card's word.
+     * @returns The card's y.
      */
     function wordCardY(word: string): number | undefined {
         const cardY = cardYs.current[word];
@@ -929,11 +904,9 @@ export default function BookDetail() {
                                         onChangeText={validateDraftYear}
                                         placeholder="Year (optional)"
                                         placeholderTextColor={placeholderColor}
-                                        // "number-pad" has no minus key on either platform, so a BC
-                                        // year (e.g. "-400") needs a keyboard that actually offers
-                                        // one. "numbers-and-punctuation" is iOS-only; RN silently
-                                        // falls back to the default keyboard elsewhere, which
-                                        // still has a "-" key.
+                                        // "number-pad" has no minus key, which a BC year needs.
+                                        // "numbers-and-punctuation" is iOS-only; elsewhere RN falls
+                                        // back to the default keyboard, which has one.
                                         keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'}
                                         maxLength={5}
                                         returnKeyType="done"
@@ -966,11 +939,8 @@ export default function BookDetail() {
                                         <View className="mt-0.5 flex-row flex-wrap gap-x-4 gap-y-1.5">
                                             <Pressable
                                                 onPress={() => {
-                                                    // Seed the edit form from the current, authoritative values
-                                                    // every time it opens — a plain copy, not a `||` fallback, so
-                                                    // a deliberately empty Author/Year (cleared on a previous
-                                                    // save) opens the form empty instead of resurrecting the old
-                                                    // value.
+                                                    // Seed the form with a plain copy, not a `||` fallback, so
+                                                    // an Author/Year cleared earlier stays empty.
                                                     setDraftTitle(metaTitle);
                                                     setDraftAuthor(metaAuthor);
                                                     setDraftYear(metaYear);

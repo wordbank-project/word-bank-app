@@ -28,11 +28,8 @@ export function registerActionSheet(fn: ShowFn): () => void {
 }
 
 /**
- * Platform-aware prompt. Buttons use the same shape as Alert's — mark the dismiss
- * action with style 'cancel' and any dangerous action with style 'destructive'.
- *
- * Backed by @expo/react-native-action-sheet (via the root bridge), so it supports
- * any number of options on both platforms — unlike Android's Alert, which caps at 3.
+ * Shows an action sheet with any number of options. Buttons have the same shape as
+ * Alert's: use style 'cancel' to dismiss and 'destructive' for dangerous actions.
  */
 export function showActionSheet(
     title: string | undefined,

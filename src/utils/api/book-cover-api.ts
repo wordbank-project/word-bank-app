@@ -11,11 +11,10 @@ const COVER_TIMEOUT_MS = 8_000;
 /**
  * Looks up a book's OpenLibrary cover id by title and author.
  *
- * @param {string} title The book's title.
- * @param {string} author The book's author.
- * @param {AbortSignal} [signal] Optional signal to cancel the request.
- * @returns {Promise<number | null>} The cover id, or `null` if there's none or on any failure.
- *
+ * @param title - The book's title.
+ * @param author - The book's author.
+ * @param signal - Optional signal to cancel the request.
+ * @returns The cover id, or `null` if there's none or on any failure.
  */
 export async function fetchCoverId(title: string, author: string, signal?: AbortSignal): Promise<number | null> {
     const controller: AbortController = new AbortController();

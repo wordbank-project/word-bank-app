@@ -14,15 +14,9 @@ import { setAnalysisHistory } from "@/storage/analysis-storage";
 import { setMemoryStats } from "@/storage/memory-stats-storage";
 import { pick, randomInt, shuffle } from "@/utils/random";
 
-// Dev-only: generates large amounts of realistic-shaped test data (books,
-// words, sentence analyses, Memory-tab practice stats) for stress-testing
-// lists/filters/sort/Memory/export-import with real volume — including real
-// cover images (SEED_BOOKS' coverId, real OpenLibrary cover ids), so seeded
-// books render exactly like a real search-added book instead of the "no
-// cover" placeholder. Only ever reachable from More → Developer's "Seed test
-// data" row — never runs in a production build. Always wipes existing book
-// data first (via clearAllBookData, which also clears memory stats) so
-// repeated runs are reproducible instead of accumulating.
+// Dev and staging only: generates realistic books, words, analyses and practice stats, to test the
+// app with a lot of data. Wipes the existing book data first, so every run gives a
+// clean set. Only reachable from More → Developer, never in production.
 
 const SEED_SIZES: Record<SeedSize, SeedAmount> = {
     small: { amountOfbooks: 10, minWords: 3, maxWords: 10 },
@@ -30,14 +24,9 @@ const SEED_SIZES: Record<SeedSize, SeedAmount> = {
     large: { amountOfbooks: 200, minWords: 10, maxWords: 30 },
 };
 
-// A SuggestedBook plus its real OpenLibrary cover id, so seeded books show an
-// actual cover image the same way a real search-added book would (see
-// utils/cover-uri.ts — a bare numeric id, not a URI, becomes an OpenLibrary
-// covers.openlibrary.org URL at render time), and a bookNotes entry that's
-// actually *about that book's story* — real plot/theme content (not a
-// generic placeholder), for stress-testing a future "analyze my book notes"
-// feature (same idea as the existing sentence-analysis one) with something
-// worth summarizing instead of one repeated filler line.
+// A SuggestedBook plus a real OpenLibrary cover id, so it looks like a book added from
+// search, and notes about that book's actual story, so "Analyze notes" has something
+// real to work with.
 type SeedBookSource = SuggestedBook & { coverId: number; bookNotes: string };
 
 // Public-domain-style title/author pairs — enough variety to not feel
@@ -180,9 +169,8 @@ const SEED_ANALYSES: SeedAnalysis[] = [
  * SEED_BOOKS for title/author/year, and READ_STATUS_ORDER for status, so a
  * large seed still gets an even, predictable spread of both.
  *
- * @param {number} index The book's position in the seeded set (0-based).
- * @returns {ReadListBook} The generated book.
- *
+ * @param index - The book's position in the seeded set (0-based).
+ * @returns The generated book.
  */
 function buildSeedBook(index: number): ReadListBook {
     const source = SEED_BOOKS[index % SEED_BOOKS.length];
@@ -217,14 +205,11 @@ function buildSeedBook(index: number): ReadListBook {
 }
 
 /**
- * Builds up to `count` fake WordEntry values, sampled *without* repetition
- * from SEED_WORDS — a book's own word list must never contain the same word
- * twice (book.tsx keys each word card by `item.word`, and the real add-word
- * flow already guards against duplicates the same way).
+ * Builds up to `count` fake words from SEED_WORDS without repeats, since book.tsx uses
+ * the word as its list key.
  *
- * @param {number} count How many words to generate (capped at SEED_WORDS.length).
- * @returns {WordEntry[]} The generated words, each word appearing at most once.
- *
+ * @param count - How many words to generate (capped at SEED_WORDS.length).
+ * @returns The generated words, each word appearing at most once.
  */
 function buildSeedWords(count: number): WordEntry[] {
     const sources = shuffle(SEED_WORDS).slice(0, Math.min(count, SEED_WORDS.length));
@@ -252,14 +237,11 @@ function buildSeedWords(count: number): WordEntry[] {
 }
 
 /**
- * Builds seeded Memory-tab practice stats for a random subset of the given
- * words — mirrors buildSeedWords's "only some words get a saved sentence"
- * pattern, so the Stats screen shows a realistic mix of practiced and
- * never-practiced words rather than every single word having history.
+ * Builds practice stats for a random part of the words, so the Stats screen shows a mix
+ * of practiced and never-practiced words.
  *
- * @param {Set<string>} words Every seeded word's lowercased, trimmed text, across all books.
- * @returns {WordStat[]} Stats for roughly half of `words`.
- *
+ * @param words - Every seeded word's lowercased, trimmed text, across all books.
+ * @returns Stats for roughly half of `words`.
  */
 function buildSeedMemoryStats(words: Set<string>): WordStat[] {
     const stats: WordStat[] = [];
@@ -285,8 +267,7 @@ function buildSeedMemoryStats(words: Set<string>): WordStat[] {
  * Builds the seeded sentence-analysis history, capped at MAX_ANALYSES_ENTRIES
  * (matching the real app's own cap — see analysis-storage.ts).
  *
- * @returns {AnalysisHistoryEntry[]} The generated analysis history, newest first.
- *
+ * @returns The generated analysis history, newest first.
  */
 function buildSeedAnalyses(): AnalysisHistoryEntry[] {
     return SEED_ANALYSES.slice(0, MAX_ANALYSES_ENTRIES).map((entry, i) => ({
@@ -298,15 +279,10 @@ function buildSeedAnalyses(): AnalysisHistoryEntry[] {
 }
 
 /**
- * Replaces all book data (read list, every book's words, analysis history,
- * Memory-tab practice stats) with generated test data of the given size.
- * Always wipes existing data first (via clearAllBookData, which also clears
- * memory stats) so repeated runs are reproducible rather than accumulating.
- * Dev-only — see the file header.
+ * Replaces all book data with generated test data of the given size.
  *
- * @param {SeedSize} size Which preset to generate ("small" | "medium" | "large").
- * @returns {Promise<SeedResult>} How many books/words/analyses/stat-carrying words were written.
- *
+ * @param size - Which preset to generate ("small" | "medium" | "large").
+ * @returns How many books/words/analyses/stat-carrying words were written.
  */
 export async function seedTestData(size: SeedSize): Promise<SeedResult> {
     await clearAllBookData();

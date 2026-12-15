@@ -16,11 +16,8 @@ const LanguageContext = createContext<SavedLanguage>({
     setLanguage: () => { },
 });
 
-// Restores the saved dictionary language from AsyncStorage once, app-wide, and
-// persists it back whenever it's changed via the returned setter — shared through
-// context (rather than each screen's own useState) so a change made on one screen
-// (e.g. book.tsx's LanguageModal) is reflected immediately everywhere else that
-// reads it too (e.g. SearchBar.tsx), with no reload/remount needed.
+// Restores the saved dictionary language once, app-wide, and saves every change.
+// In a context, so a change on one screen shows up on every other screen right away.
 export function AppLanguageProvider({ children }: { children: ReactNode }) {
     const [language, setLanguageState] = useState<Language>(LANGUAGES[0]);
     const [languageReady, setLanguageReady] = useState<boolean>(false);
@@ -38,9 +35,7 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
     /**
      * Updates the app-wide saved dictionary language, and persists it to AsyncStorage.
      *
-     * @param {Language} language The new language to save.
-     * @returns {void} Returns nothing. Setting the language state will trigger a re-render of all components that consume this context.
-     *
+     * @param language - The new language to save.
      */
     function setLanguage(language: Language): void {
         setLanguageState(language);
@@ -58,10 +53,9 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
 /**
  * Reads (and can update) the app-wide saved dictionary language.
  *
- * @returns {SavedLanguage} `language` (LANGUAGES[0] until restored), `languageReady`
+ * @returns `language` (LANGUAGES[0] until restored), `languageReady`
  * (true once the app-launch restore has resolved), and `setLanguage` (updates it
  * everywhere and persists the choice).
- *
  */
 export function useSavedLanguage(): SavedLanguage {
     return useContext(LanguageContext);

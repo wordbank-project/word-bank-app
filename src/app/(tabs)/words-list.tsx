@@ -261,11 +261,8 @@ export default function WordsListScreen() {
                 scrollEventThrottle={scrollEventThrottle}
                 onScroll={onScroll}
                 keyboardShouldPersistTaps="handled"
-                // Daily surprise word — only on the pre-search state (moved here
-                // from the Search tab, since this is the tab many users open
-                // straight into; the reveal itself is shared, date-keyed
-                // AsyncStorage, see engagement-storage.ts, so it's the same
-                // state regardless of where it's rendered).
+                // Daily surprise word, only before searching. The reveal is saved per
+                // date (engagement-storage.ts), so it doesn't depend on this screen.
                 ListHeaderComponent={!search ? <WordOfTheDayCard /> : null}
                 ListEmptyComponent={
                     allWords.length === 0 ? (

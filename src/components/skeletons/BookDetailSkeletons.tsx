@@ -83,11 +83,8 @@ export function EditDetailsSkeleton() {
     );
 }
 
-// Placeholder for a LanguageModal trigger row while its saved language hasn't
-// loaded yet (see useSavedLanguage's languageReady / book.tsx's own
-// translateToLanguageReady) — keeps the row's chrome (border, label) and only
-// skeletonizes the value/chevron side, so it doesn't flash the default
-// language before the real saved one loads.
+// Placeholder for a LanguageModal row until its saved language has loaded. Keeps the
+// border and label, and only pulses the value, so the default language never flashes.
 export function LanguageModalSkeleton({ label = "Dictionary language" }: { label?: string }) {
     const animStyle = usePulse();
 

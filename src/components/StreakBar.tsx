@@ -10,10 +10,8 @@ type StreakBarProps = {
 };
 
 /**
- * Compact habit strip for the Words List: 🔥 N-day streak, today's progress
- * toward the daily goal, and a thin progress bar. Everything is derived
- * locally from the words' addedAt timestamps — hidden entirely while the
- * user has no words yet, so day one shows no guilt UI.
+ * Habit strip for the Words List: the day streak and today's progress toward the
+ * daily goal. Hidden while the user has no words yet.
  */
 export default function StreakBar({ timestamps }: StreakBarProps) {
     const [goal, setGoal] = useState<number>(3);

@@ -21,7 +21,7 @@ type BookNotesInsightProps = {
     analysis: BookNotesAnalysis;
     expanded: boolean;
     onToggle: () => void;
-    // True once the notes were edited after this analysis was generated.
+    /** True once the notes were edited after this analysis was generated. */
     stale: boolean;
     analyzing: boolean;
     onReanalyze: () => void;
@@ -31,20 +31,11 @@ type BookNotesInsightProps = {
  * Renders the AI insight section: a header row that toggles the explanation open
  * or closed, and — when open — the explanation, a hint if the notes changed since,
  * and a "Re-analyze" link.
- *
- * @param {BookNotesInsightProps} props The analysis to show, its open/closed state, and the toggle/re-analyze handlers.
- * @returns {React.JSX.Element} The rendered section.
- *
  */
 export default function BookNotesInsight({ analysis, expanded, onToggle, stale, analyzing, onReanalyze }: BookNotesInsightProps): React.JSX.Element {
     const mutedColor = Colors[useColorScheme()].textMuted;
 
-    /**
-     * Animates the height change, then flips the open/closed state.
-     *
-     * @returns {void} Returns nothing.
-     *
-     */
+    /** Animates the height change, then flips the open/closed state. */
     function handleToggle(): void {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         onToggle();

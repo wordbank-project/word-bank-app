@@ -3,10 +3,9 @@
 /**
  * Picks a random integer in [min, max], inclusive.
  *
- * @param {number} min The lowest possible value.
- * @param {number} max The highest possible value.
- * @returns {number} A random integer between min and max.
- *
+ * @param min - The lowest possible value.
+ * @param max - The highest possible value.
+ * @returns A random integer between min and max.
  */
 export function randomInt(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -15,9 +14,8 @@ export function randomInt(min: number, max: number): number {
 /**
  * Picks a random element from a non-empty array.
  *
- * @param {T[]} items The array to pick from.
- * @returns {T} A random element.
- *
+ * @param items - The array to pick from.
+ * @returns A random element.
  */
 export function pick<T>(items: T[]): T {
     return items[randomInt(0, items.length - 1)];
@@ -26,9 +24,8 @@ export function pick<T>(items: T[]): T {
 /**
  * Shuffles a list into a new array (Fisher-Yates) — doesn't mutate the input.
  *
- * @param {T[]} items The list to shuffle.
- * @returns {T[]} A new, randomly-ordered copy.
- *
+ * @param items - The list to shuffle.
+ * @returns A new, randomly-ordered copy.
  */
 export function shuffle<T>(items: T[]): T[] {
     const result = [...items];

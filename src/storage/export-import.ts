@@ -17,21 +17,15 @@ import { version as appVersion } from "../../package.json";
 import { WordStat } from "@/models/word-stat";
 import { AnalysisHistoryEntry } from "@/models/sentence-analysis";
 
-// The AsyncStorage side of the backup export/import feature: snapshotting the
-// current library into a WordBankExport, and applying a parsed one back onto
-// storage (merge or replace). The file format itself, and all the pure
-// validation/merge logic, live in export-format.ts — this is the only module
-// that touches read-list-storage.ts/words-storage.ts/analysis-storage.ts for
-// import/export.
+// The AsyncStorage side of backup export/import: builds a WordBankExport from the
+// current library, and applies a parsed one (merge or replace). The file format and
+// merge logic are in export-format.ts.
 
 /**
- * Checks whether there's any book, analysis, or memory stat already saved on
- * this device. Used to skip the merge-vs-replace prompt on import — with
- * nothing on-device yet, both modes behave identically (everything in the
- * file is simply new), so asking is pointless.
+ * Checks whether this device has any saved data. Without any, merge and replace do the
+ * same, so the import skips that question.
  *
- * @returns {Promise<boolean>} `true` if at least one book, analysis, or memory stat is saved.
- *
+ * @returns `true` if at least one book, analysis, or memory stat is saved.
  */
 export async function hasExistingData(): Promise<boolean> {
     const [books, analyses, memoryStats] = await Promise.all([getReadList(), getAnalysisHistory(), getMemoryStats()]);
@@ -43,8 +37,7 @@ export async function hasExistingData(): Promise<boolean> {
  * Memory tab's per-word practice stats into an exportable backup, stripping
  * any cover image that's local to this device (see stripLocalCoverUri).
  *
- * @returns {Promise<WordBankExport>} The full backup, ready to be written to a file.
- *
+ * @returns The full backup, ready to be written to a file.
  */
 export async function buildExport(): Promise<WordBankExport> {
     const books: ReadListBook[] = await getReadList();
@@ -73,10 +66,9 @@ export async function buildExport(): Promise<WordBankExport> {
  * the existing books/words/analyses or replacing everything with the file's
  * contents.
  *
- * @param {WordBankExport} data The sanitized backup data to apply (see parseImportFile).
- * @param {ImportMode} mode "merge" to add on top of existing data (existing data always wins on conflicts), "replace" to wipe first and restore exactly.
- * @returns {Promise<ImportResult>} How many books/words/analyses/memory stats were added or merged.
- *
+ * @param data - The sanitized backup data to apply (see parseImportFile).
+ * @param mode - "merge" to add on top of existing data (existing data always wins on conflicts), "replace" to wipe first and restore exactly.
+ * @returns How many books/words/analyses/memory stats were added or merged.
  */
 export async function applyImport(data: WordBankExport, mode: ImportMode): Promise<ImportResult> {
     if (mode === "replace") {

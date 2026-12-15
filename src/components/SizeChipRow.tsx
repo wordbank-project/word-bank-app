@@ -25,15 +25,8 @@ type SizeOption =
     | { kind: "custom" };
 
 /**
- * A row of "5 / 10 / 20 / All / Custom" chips — shared by the in-session
- * round-size picker and the reminder's word-count target picker so both look
- * and behave identically. "Custom" isn't a value itself — tapping it just
- * reveals a small number field below the row; the size only actually changes
- * once a number is typed and confirmed there, same as tapping any other chip.
- *
- * @param {SizeChipRowProps} props The selected value, its change handler, and the pool-size cap.
- * @returns {JSX.Element} The rendered chip row, plus the custom input once revealed.
- *
+ * A row of "5 / 10 / 20 / All / Custom" chips, shared by the round-size and reminder
+ * word-count pickers. "Custom" isn't a value: it reveals a number field below the row.
  */
 export default function SizeChipRow({ value, onChange, maxAllowedInputValue }: SizeChipRowProps) {
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -42,23 +35,16 @@ export default function SizeChipRow({ value, onChange, maxAllowedInputValue }: S
     // number instead — drives the "Custom" chip's label/selected state and
     // what the input is pre-filled with the first time it's opened.
     const isPreset = ROUND_SIZE_OPTIONS.some((option) => option.value === value);
-    // Starts closed regardless of `value` — even an already-custom value is
-    // shown via the "Custom" chip's own label, so the input should only open
-    // when the user actually taps it (never just because this component
-    // happens to (re)mount with a custom value already committed, e.g. when
-    // memory-words.tsx unmounts/remounts this row across the "playing" phase).
+    // Starts closed even with a custom value, which the "Custom" chip already shows. It
+    // should open only on a tap, not because the row remounted after a round.
     const [showCustomInput, setShowCustomInput] = useState<boolean>(false);
     const [customText, setCustomText] = useState<string>(isPreset ? "" : String(value));
 
     /**
-     * Strips the typed text down to digits only.
-     * If it's empty (so the field can still be cleared),
-     * or its numeric value is lower than or equal to `maxAllowedInputValue`,
-     * then we allow it to pass.
+     * Keeps only the digits of the typed text. Accepts it when it's empty (so the field
+     * can be cleared) or at most `maxAllowedInputValue`.
      *
-     * @param {string} inputCandidate The text typed in the input field.
-     * @returns {void} Returns nothing.
-     *
+     * @param inputCandidate - The text typed in the input field.
      */
     function validateCustomInput(inputCandidate: string): void {
         const allowedInput: string = digitsOnly(inputCandidate);
@@ -71,8 +57,6 @@ export default function SizeChipRow({ value, onChange, maxAllowedInputValue }: S
      * Parses the typed custom size and applies it
      * if it's a valid whole number between 1 and the `maxAllowedInputValue`.
      * We also hide the custom input field after it passes
-     * @returns {void} Returns nothing.
-     *
      */
     function applyCustomSize(): void {
         const parsedNumber: number = parseInt(customText);

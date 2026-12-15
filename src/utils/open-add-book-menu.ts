@@ -3,15 +3,13 @@ import { router } from "expo-router";
 import { showActionSheet } from "@/utils/show-action-sheet";
 import type { ActionSheetButton } from "@/models/action-sheet-button";
 
-/** 
- * Opens the "Add a book" menu screen (e.g. no "Search for a book" while already on the Search tab). 
+/**
+ * Opens the "Add a book" menu screen (e.g. no "Search for a book" while already on the Search tab).
  * If only one option makes sense from here, it's triggered directly instead of showing
  * a single-item menu.
  *
- * @param {string} pathname The current route pathname (extracted from expo-router's usePathname()).
- * @returns {void} Returns nothing — navigates or shows an action sheet.
- *
-*/
+ * @param pathname - The current route pathname (extracted from expo-router's usePathname()).
+ */
 export function openAddBookMenu(pathname: string): void {
     const onSearch = pathname === '/';                  // Search tab (index)
     const onCustom = pathname.endsWith('/custom-book'); // custom-book screen
