@@ -126,7 +126,7 @@ export async function fetchSuggestions(lang = 'en'): Promise<Suggestions> {
                 signal: controller.signal,
             });
             if (res.status === 429) {
-                console.warn(`[suggestions-api] rate limited (429) for lang="${lang}" — using the static fallback list`);
+                console.warn(`[suggestions-api] rate limited (429) for lang="${lang}" — using the built-in suggestions`);
                 return EMPTY;
             }
             if (!res.ok) {

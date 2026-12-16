@@ -5,6 +5,7 @@ import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-
 import Animated from "react-native-reanimated";
 
 import { useIsFocused } from "expo-router";
+import { randomSentences } from "random-reads";
 
 import { useColorScheme } from "@/context/theme-context";
 import { useSavedLanguage } from "@/context/language-context";
@@ -16,7 +17,6 @@ import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
-import { RANDOM_EXAMPLE_SENTENCES } from "@/models/random-example-sentences";
 
 import { addAnalysis, getAnalysisHistory, removeAnalysis } from "@/storage/analysis-storage";
 
@@ -69,11 +69,11 @@ export default function AnalyzeScreen() {
     const { language, languageReady, setLanguage } = useSavedLanguage();
 
     // Waits for AI-generated example sentences to settle, then commits to them (or
-    // the static fallback list, if they fail/time out/come back empty) once and for
+    // random built-in ones, if they fail/time out/come back empty) once and for
     // all — see useResolvedSuggestions. `null` while still waiting.
     const suggestionSentences = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.sentences),
-        RANDOM_EXAMPLE_SENTENCES,
+        () => randomSentences(language.code, 3),
         language.code,
         languageReady,
     );

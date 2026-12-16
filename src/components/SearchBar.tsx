@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 
 import { useIsFocused } from "@react-navigation/native";
+import { randomBooks } from "random-reads";
 
 import { useColorScheme } from "@/context/theme-context";
 
 import { useSavedLanguage } from "@/context/language-context";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
-
-import { RANDOM_BOOK_TITLES } from "@/models/book-titles";
 
 import { Colors } from "@/styles/global";
 
@@ -24,13 +23,23 @@ type SearchBarProps = {
     loading: boolean;
 };
 
+/**
+ * Picks random built-in book titles.
+ *
+ * @param languageCode - The language of the titles. English when `random-reads` doesn't have it.
+ * @returns Up to 50 titles.
+ */
+function pickRandomBookTitles(languageCode: string): string[] {
+    return randomBooks(languageCode, 50).map((book) => book.title);
+}
+
 export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
     // Start with the built-in titles so there's no wait of a few seconds. 
     // The AI titles only take over while no suggestion is showing, so one never changes on screen.
-    const [titles, setTitles] = useState<string[]>(RANDOM_BOOK_TITLES);
+    const [titles, setTitles] = useState<string[]>(() => pickRandomBookTitles("en"));
 
     const [query, setQuery] = useState<string>("");
 
@@ -41,7 +50,7 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // Falls back to built-in titles if the fetch comes back empty.
     const suggestionTitles = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.books.map((book) => book.title)),
-        RANDOM_BOOK_TITLES,
+        () => pickRandomBookTitles(language.code),
         language.code,
         languageReady,
     );

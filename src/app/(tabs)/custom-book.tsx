@@ -52,7 +52,7 @@ export default function CustomBookScreen() {
     // empty) once and for all — see useResolvedSuggestions. `null` while still waiting.
     const suggestions = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.books),
-        RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS,
+        () => RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS,
         language.code,
         languageReady,
     );

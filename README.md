@@ -114,7 +114,7 @@ The app talks to the network only for the features you use, and sends only what 
 
 The streak, daily goal, and practice stats are computed and stored entirely on-device — they involve no network call at all.
 
-The community feed and AI features (word of the day, analysis, suggestions) all talk to the same word-bank-server instance, resolved via `EXPO_PUBLIC_WORDS_FEED_API_URL` at build time — without it configured, those features degrade gracefully (a "couldn't analyze" state, or static fallback suggestions and word-of-the-day words) rather than break. There are no analytics, crash reporters, or ad SDKs in the app.
+The community feed and AI features (word of the day, analysis, suggestions) all talk to the same word-bank-server instance, resolved via `EXPO_PUBLIC_WORDS_FEED_API_URL` at build time — without it configured, those features degrade gracefully (a "couldn't analyze" state, or built-in suggestions and word-of-the-day words) rather than break. There are no analytics, crash reporters, or ad SDKs in the app.
 
 ## Try it in your browser
 

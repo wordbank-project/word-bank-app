@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 
-// Fetches the suggestions list for a given `key` (e.g. a language) once,
-// falling back to `fallback` if the fetch comes back empty. Returns `null`
-// until it's done, so callers can wait instead of showing a placeholder
-// that might change right after.
+/**
+ * Fetches a list of suggestions once per `key`, with a backup for when there are none.
+ *
+ * @param fetch - Fetches the suggestions. Must not throw.
+ * @param fallback - Gives the backup list. Only called when the fetch comes back empty.
+ * @param key - What the suggestions are for, e.g. a language code. A new key fetches again.
+ * @param ready - Whether `key` is final. Nothing is fetched until it is.
+ * @returns The list, or `null` while waiting, so a placeholder doesn't change right after showing.
+ */
 export function useResolvedSuggestions<T>(
     fetch: () => Promise<T[]>,
-    fallback: T[],
+    fallback: () => T[],
     key: string,
     ready: boolean,
 ): T[] | null {
@@ -20,7 +25,7 @@ export function useResolvedSuggestions<T>(
         setResolved(null); // a new key (e.g. language change) starts a fresh wait
         fetch().then((items) => {
             if (!cancelled) {
-                setResolved(items.length > 0 ? items : fallback);
+                setResolved(items.length > 0 ? items : fallback());
             }
         });
         return () => {

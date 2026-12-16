@@ -8,13 +8,13 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { randomWords } from "random-reads";
 
 import { useColorScheme } from "@/context/theme-context";
 import { useReadListFilter } from "@/context/read-list-filter-context";
 
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
-import { RANDOM_DICTIONARY_WORDS } from "@/models/random-dictionary-words";
 import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
@@ -183,12 +183,12 @@ export default function BookDetail() {
     const [translatingWord, setTranslatingWord] = useState<string | null>(null);
 
     // Waits for AI-generated example words for the current dictionary language to
-    // settle, then commits to them (or the static fallback list, if they fail/time
+    // settle, then commits to them (or random built-in words, if they fail/time
     // out/come back empty) once and for all — see useResolvedSuggestions. `null`
     // while still waiting.
     const suggestionWords = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.words),
-        RANDOM_DICTIONARY_WORDS,
+        () => randomWords(language.code, 50),
         language.code,
         languageReady,
     );
