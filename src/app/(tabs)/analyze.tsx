@@ -16,6 +16,7 @@ import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
+import { RANDOM_EXAMPLE_SENTENCES } from "@/models/random-example-sentences";
 
 import { addAnalysis, getAnalysisHistory, removeAnalysis } from "@/storage/analysis-storage";
 
@@ -31,12 +32,6 @@ import ExampleSentenceSkeletons from "@/components/skeletons/ExampleSentenceSkel
 import LanguageModal from "@/components/modal/LanguageModal";
 import SearchButton from "@/components/SearchButton";
 import UprightEmojis from "@/components/UprightEmojis";
-
-const RANDOM_EXAMPLE_SENTENCES = [
-    "He was drowning in time, and the shore kept moving.",
-    "She had a habit of speaking in half-finished thoughts.",
-    "The city wore its history like a threadbare coat.",
-];
 
 export default function AnalyzeScreen() {
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
