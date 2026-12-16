@@ -39,6 +39,7 @@ import { postWordToFeed } from "@/utils/api/words-feed-api";
 import { alertDialog } from "@/utils/alert-dialog";
 
 import { HIGHLIGHT_BORDER_STYLE, useHighlightFlash } from "@/hooks/use-highlight-flash";
+import { useRateLimitCountdown } from "@/hooks/use-rate-limit-countdown";
 import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
 import { useSavedLanguage } from "@/context/language-context";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
@@ -162,6 +163,8 @@ export default function BookDetail() {
     const [insightExpanded, setInsightExpanded] = useState<boolean>(false);
     const [analyzingNotes, setAnalyzingNotes] = useState<boolean>(false);
     const [notesAnalysisError, setNotesAnalysisError] = useState<string>('');
+
+    const { startRateLimitCountdown, clearRateLimitCountdown } = useRateLimitCountdown(setNotesAnalysisError);
 
     const [inReadList, setInReadList] = useState<boolean>(false);
     const [readStatus, setReadStatus] = useState<ReadStatus>('want'); // Initial value is: "Want to read"
@@ -470,6 +473,7 @@ export default function BookDetail() {
 
         const trimmedNotes = bookNotesDraft.trim();
         setBookNotes(trimmedNotes);
+        clearRateLimitCountdown();
         setNotesAnalysisError('');
         // Clearing the notes also drops their analysis — there's nothing left for it to explain.
         const keptAnalysis = trimmedNotes ? bookNotesAnalysis : undefined;
@@ -512,6 +516,7 @@ export default function BookDetail() {
         const controller = new AbortController();
         notesAnalysisAbortRef.current = controller;
 
+        clearRateLimitCountdown();
         setNotesAnalysisError('');
         setAnalyzingNotes(true);
         const result = await analyzeBookNotes(notesToAnalyze, language.code, { title: metaTitle, author: metaAuthor }, controller.signal);
@@ -521,7 +526,7 @@ export default function BookDetail() {
         setAnalyzingNotes(false);
 
         if (result === 'rate-limited') {
-            setNotesAnalysisError("The AI service is busy — try again in a minute.");
+            startRateLimitCountdown();
             return;
         }
         if (!result) {

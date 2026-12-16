@@ -12,6 +12,7 @@ import { useSavedLanguage } from "@/context/language-context";
 
 import { useBackTo } from "@/hooks/use-back-to";
 import { HIGHLIGHT_BORDER_STYLE, useHighlightFlash } from "@/hooks/use-highlight-flash";
+import { useRateLimitCountdown } from "@/hooks/use-rate-limit-countdown";
 import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
@@ -53,15 +54,14 @@ export default function AnalyzeScreen() {
     // Highlight effect when a past result is selected from the history list.
     const highlight = useHighlightFlash();
 
-    // Live countdown shown in the rate-limited error message (see startRateLimitCountdown).
-    const countdownTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    // Live countdown shown in the error message when the AI service is rate limited.
+    const { startRateLimitCountdown, clearRateLimitCountdown } = useRateLimitCountdown(setError);
 
     // Get the stored analysis history
     useEffect(() => {
         getAnalysisHistory().then((entries: AnalysisHistoryEntry[]) => setHistory(entries));
         return () => {
             requestRef.current?.abort();
-            clearRateLimitCountdown();
         };
     }, []);
 
@@ -94,36 +94,6 @@ export default function AnalyzeScreen() {
     function triggerHighlight(): void {
         scrollRef.current?.scrollTo({ y: 0, animated: true });
         highlight.trigger();
-    }
-
-    /** Stops the in-progress rate-limit countdown, if one is running. */
-    function clearRateLimitCountdown(): void {
-        if (countdownTimer.current) {
-            clearInterval(countdownTimer.current);
-            countdownTimer.current = null;
-        }
-    }
-
-    /**
-     * Starts a live countdown after a rate-limited response: sets `error` to a
-     * message with the seconds remaining, then updates it once a second until it
-     * reaches zero, at which point the error is cleared so the user can retry.
-     *
-     * @param seconds - How many seconds to count down from.
-     */
-    function startRateLimitCountdown(seconds: number): void {
-        clearRateLimitCountdown();
-        let secondsLeft = seconds;
-        setError(`The AI service is currently unavailable.\nPlease wait ${secondsLeft}s and try again.`);
-        countdownTimer.current = setInterval(() => {
-            secondsLeft--;
-            if (secondsLeft <= 0) {
-                clearRateLimitCountdown();
-                setError("");
-                return;
-            }
-            setError(`The AI service is currently unavailable.\nPlease wait ${secondsLeft}s and try again.`);
-        }, 1000);
     }
 
     /**
@@ -164,7 +134,7 @@ export default function AnalyzeScreen() {
         setLoading(false);
         if (result === 'rate-limited') {
             console.warn("Analyze rate-limited — either this app's own limit or Groq's upstream limit.");
-            startRateLimitCountdown(20);
+            startRateLimitCountdown();
             return false;
         }
         if (!result) {
