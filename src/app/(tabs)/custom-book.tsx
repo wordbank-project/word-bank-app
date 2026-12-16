@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { router, useLocalSearchParams } from 'expo-router';
+import { randomBooks } from 'random-reads';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-controller';
 
@@ -18,7 +19,6 @@ import { useSavedLanguage } from '@/context/language-context';
 import { useTypewriterPlaceholder } from '@/hooks/use-typewriter-placeholder';
 
 import type { ReadStatus } from '@/models/read-list-book';
-import { RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS } from '@/models/random-books-with-authors-and-years';
 
 import { upsertReadListBook } from '@/storage/read-list-storage';
 
@@ -48,11 +48,11 @@ export default function CustomBookScreen() {
     const { language, languageReady } = useSavedLanguage();
 
     // Waits for AI-generated book (title/author/year) suggestions to settle, then
-    // commits to them (or the static fallback list, if they fail/time out/come back
+    // commits to them (or random built-in books, if they fail/time out/come back
     // empty) once and for all — see useResolvedSuggestions. `null` while still waiting.
     const suggestions = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.books),
-        () => RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS,
+        () => randomBooks(language.code, 50),
         language.code,
         languageReady,
     );
@@ -110,10 +110,10 @@ export default function CustomBookScreen() {
         setYearPlaceholder(matchedSuggestion.year);
     }, [matchedSuggestion, title]);
 
-    // Looks up the suggested book's cover. The fallback books are made up, so they have none.
+    // Looks up the suggested book's cover.
     useEffect(() => {
         setSuggestedCoverId('');
-        if (!matchedSuggestion || RANDOM_BOOKS_WITH_AUTHORS_AND_YEARS.includes(matchedSuggestion)) {
+        if (!matchedSuggestion) {
             return;
         }
         const controller = new AbortController();

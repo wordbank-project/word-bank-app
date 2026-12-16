@@ -28,17 +28,6 @@ export function formatTime(hour: number, minute: number): string {
 }
 
 /**
- * Formats a year relative to the current one,
- * e.g. for example data that shouldn't go stale.
- *
- * @param years - How many years before the current year (0 = this year).
- * @returns The year as a string, e.g. "2024".
- */
-export function yearsAgo(years: number): string {
-    return String(new Date().getFullYear() - years);
-}
-
-/**
  * Resolves after `ms` milliseconds.
  *
  * @param ms - How long to wait in milliseconds.
