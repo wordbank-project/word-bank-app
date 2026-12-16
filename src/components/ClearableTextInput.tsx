@@ -1,6 +1,6 @@
-import type { Ref } from "react";
+import { useImperativeHandle, useRef, type Ref } from "react";
 
-import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Keyboard, Platform, Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
 
 import { SELECTION_PROPS } from "@/styles/global";
 
@@ -27,12 +27,28 @@ export default function ClearableTextInput({
 }: ClearableTextInputProps) {
     const showClear = !!value && value.length > 0;
 
+    // handleClear needs the input too, so keep our own ref and pass the same input on.
+    const inputRef = useRef<TextInput>(null);
+    useImperativeHandle(ref, () => inputRef.current!, []);
+
+    /** Clears the text and puts the cursor back in the field, with the keyboard open. */
+    function handleClear(): void {
+        onChangeText?.("");
+        const input = inputRef.current;
+        // Android's back button hides the keyboard but keeps the focus, and focus() does
+        // nothing on a focused field. Blur first so the keyboard opens again.
+        if (Platform.OS === "android" && input?.isFocused() && !Keyboard.isVisible()) {
+            input.blur();
+        }
+        input?.focus();
+    }
+
     return (
         <View className={`relative justify-center ${containerClassName ?? ""}`}>
             <TextInput
                 {...SELECTION_PROPS}
                 {...props}
-                ref={ref}
+                ref={inputRef}
                 value={value}
                 onChangeText={onChangeText}
                 // pr-9 leaves room for the clear button so text doesn't run under it —
@@ -42,7 +58,7 @@ export default function ClearableTextInput({
             <Pressable
                 className={`absolute bottom-0 right-1.5 top-0 justify-center px-1.5 ${showClear ? "" : "pointer-events-none opacity-0"}`}
                 hitSlop={8}
-                onPress={() => onChangeText?.("")}
+                onPress={handleClear}
                 disabled={!showClear}
                 focusable={false}
                 accessibilityRole="button"
