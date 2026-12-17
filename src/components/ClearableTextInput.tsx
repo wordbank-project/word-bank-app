@@ -13,6 +13,23 @@ type ClearableTextInputProps = TextInputProps & {
     ref?: Ref<TextInput>;
 };
 
+// `dir` only exists on web, so React Native's own types don't have it.
+const RIGHT_TO_LEFT_PROPS = { dir: "rtl" } as TextInputProps;
+
+// Skips everything up to the first letter (Latin, Greek, Cyrillic or Armenian count as left to
+// right), then expects a Hebrew or Arabic one. Plain ranges, as Hermes may not know \p{Script=…}.
+const STARTS_RIGHT_TO_LEFT = /^[^a-z\u00C0-\u058F]*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/i;
+
+/**
+ * Checks whether a text starts in a right-to-left script (Persian, Arabic, Hebrew, Urdu).
+ *
+ * @param text - The text to check.
+ * @returns `true` if its first letter is from a right-to-left script.
+ */
+function startsRightToLeft(text: string): boolean {
+    return STARTS_RIGHT_TO_LEFT.test(text);
+}
+
 // A TextInput with a clear (✕) button that shows only while there's text.
 //
 // The ✕ stays mounted and the padding never changes; the button is only hidden. On
@@ -21,11 +38,15 @@ export default function ClearableTextInput({
     containerClassName,
     className,
     value,
+    placeholder,
     onChangeText,
     ref,
     ...props
 }: ClearableTextInputProps) {
     const showClear = !!value && value.length > 0;
+    // The browser picks the direction from the typed text only, so an empty field would show
+    // a Persian placeholder from left to right.
+    const isPlaceholderRightToLeft = Platform.OS === "web" && !value && startsRightToLeft(placeholder ?? "");
 
     // handleClear needs the input too, so keep our own ref and pass the same input on.
     const inputRef = useRef<TextInput>(null);
@@ -48,8 +69,10 @@ export default function ClearableTextInput({
             <TextInput
                 {...SELECTION_PROPS}
                 {...props}
+                {...(isPlaceholderRightToLeft ? RIGHT_TO_LEFT_PROPS : undefined)}
                 ref={inputRef}
                 value={value}
+                placeholder={placeholder}
                 onChangeText={onChangeText}
                 // pr-9 leaves room for the clear button so text doesn't run under it —
                 // applied always (not just with text) so the padding never changes on focus.
