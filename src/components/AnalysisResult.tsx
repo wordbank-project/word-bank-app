@@ -19,6 +19,7 @@ function Label({ children }: { children: React.ReactNode }) {
     );
 }
 
+/** The result card of the Analyze screen: the sentence, and what it means according to the AI. */
 export default function AnalysisResult({ sentence, analysis }: AnalysisResultProps) {
     return (
         <View className="gap-3.5 rounded-[10px] bg-card p-3.5">

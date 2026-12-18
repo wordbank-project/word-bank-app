@@ -13,7 +13,8 @@ import { registerAlertDialog } from "@/utils/alert-dialog";
 type PendingAlert = {
     title: string;
     message?: string;
-    checkboxLabel?: string; // omitted → no checkbox row
+    /** Leave out for no checkbox row. */
+    checkboxLabel?: string;
     onDismiss: (result: { confirmed: boolean; checked: boolean }) => void;
 };
 

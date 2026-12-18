@@ -26,6 +26,10 @@ type Row =
     | { type: 'header'; pos: string }
     | { type: 'item'; def: WordDefinition; index: number };
 
+/**
+ * A bottom sheet to search a word's definitions and pick which one is shown, grouped by
+ * part of speech.
+ */
 export default function DefinitionModal({ visible, onClose, word, definitions, selectedIndex, onSelect }: DefinitionModalProps) {
     const insets = useSafeAreaInsets();
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -61,6 +65,11 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
         return result;
     }, [search, definitions]);
 
+    /**
+     * Passes on the chosen definition and closes the sheet.
+     *
+     * @param index - Its position in the unfiltered `definitions`.
+     */
     function handleSelect(index: number): void {
         onSelect(index);
         onClose();

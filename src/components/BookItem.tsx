@@ -7,6 +7,7 @@ import { Pressable, Text, View } from "react-native";
 import CoverImage from "./CoverImage";
 import CoverPlaceholder from "./CoverPlaceholder";
 
+/** One search result: the cover, title, author and year. Tapping opens the book. */
 export default function BookItem({ book }: { book: Book }) {
     const { key, title, author_name, first_publish_year, cover_i } = book;
     return (

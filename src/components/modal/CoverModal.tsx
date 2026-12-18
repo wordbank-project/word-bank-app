@@ -13,8 +13,10 @@ type CoverModalProps = {
     onClose: () => void;
 };
 
-// Shows a book cover large and centered on a dark background. Tapping anywhere
-// (or the Android back button) closes it.
+/**
+ * Shows a book cover large and centered on a dark background. Tapping anywhere (or the
+ * Android back button) closes it.
+ */
 export default function CoverModal({ uri, visible, onClose }: CoverModalProps) {
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const [aspectRatio, setAspectRatio] = useState<number>(DEFAULT_ASPECT_RATIO);

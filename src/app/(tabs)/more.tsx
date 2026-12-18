@@ -79,8 +79,10 @@ type RowProps = {
     external?: boolean;
 };
 
-// A settings-style row: a chevron when it leads somewhere, or a right-aligned value
-// for read-only info. `danger` makes the label red; `icon` adds a leading icon.
+/**
+ * A settings-style row: a chevron when it leads somewhere, or a right-aligned value for
+ * read-only info. `danger` makes the label red; `icon` adds a leading icon.
+ */
 function Row({ label, value, href, onPress, chevron, first, danger, icon, external }: RowProps) {
     const colors = Colors[useColorScheme()];
     const iconColor = danger ? colors.error : colors.icon;
@@ -114,6 +116,7 @@ function Row({ label, value, href, onPress, chevron, first, danger, icon, extern
     return inner;
 }
 
+/** A titled card that groups related rows. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <View className="gap-2">
@@ -123,8 +126,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     );
 }
 
-// A tappable source row: shows the area, the provider in use, and a plain-language
-// description. Tapping opens the provider chooser.
+/**
+ * A tappable source row: shows the area, the provider in use, and a plain-language
+ * description. Tapping opens the provider chooser.
+ */
 function SourceRow({ source, first, onPress }: { source: BookSource; first?: boolean; onPress: () => void }) {
     return (
         <Pressable className={`flex-row items-center gap-2 px-3.5 py-3 ${!first ? "border-t border-border" : ""}`} onPress={onPress}>
@@ -138,8 +143,15 @@ function SourceRow({ source, first, onPress }: { source: BookSource; first?: boo
     );
 }
 
-// Lets you pick a provider. The active (free) one is the only working choice for now;
-// Pro options show an upsell instead of switching (placeholder for a future version).
+/**
+ * Opens a menu with the providers of a source.
+ *
+ * @remarks
+ * The active (free) one is the only working choice for now. Future ones show a
+ * "Coming soon" message instead of switching.
+ *
+ * @param source - The source to pick a provider for.
+ */
 function handleChooseSource(source: BookSource): void {
     showActionSheet(source.category, 'Choose where this comes from', [
         ...source.providers.map((p) => ({
@@ -184,6 +196,10 @@ function handleImportData(): void {
     );
 }
 
+/**
+ * Asks for confirmation, then deletes all books, words and analyses and opens the (now
+ * empty) Read List. Only shows a message when there is nothing to delete.
+ */
 async function handleDeleteAll(): Promise<void> {
     // No need to show the action sheet if there is no data to delete
     if (!(await hasExistingData())) {
@@ -260,6 +276,7 @@ function handleSeedTestData(): void {
     );
 }
 
+/** The More tab: tools, backup and delete, data sources, and info about the app. */
 export default function MoreScreen() {
     const { ref: scrollRef, onScroll, scrollEventThrottle } = useScrollViewScroll();
 

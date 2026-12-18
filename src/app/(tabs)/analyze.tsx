@@ -34,6 +34,10 @@ import LanguageModal from "@/components/modal/LanguageModal";
 import SearchButton from "@/components/SearchButton";
 import UprightEmojis from "@/components/UprightEmojis";
 
+/**
+ * The Analyze screen: the AI explains what a sentence means, and recent analyses are kept
+ * in a list. Opened from the More tab.
+ */
 export default function AnalyzeScreen() {
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 

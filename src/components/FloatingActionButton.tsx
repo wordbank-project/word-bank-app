@@ -7,6 +7,10 @@ import { Animated, Pressable, Text } from "react-native";
 
 const SCROLL_THRESHOLD = 20;
 
+/**
+ * The round button above the tab bar: adds a book, or scrolls back to the top once the
+ * user has scrolled down.
+ */
 export default function FloatingActionButton() {
     const { scrollY, scrollToTop } = useScrollContext();
     const showScrollTop = scrollY > SCROLL_THRESHOLD;
@@ -28,6 +32,7 @@ export default function FloatingActionButton() {
         ]).start();
     }, [showScrollTop, opacity]);
 
+    /** Scrolls to the top if the arrow is showing, otherwise opens the "Add a book" menu. */
     function handlePress(): void {
         if (showScrollTop && scrollToTop) {
             scrollToTop();

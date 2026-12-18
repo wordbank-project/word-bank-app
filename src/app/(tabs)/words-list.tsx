@@ -35,6 +35,10 @@ const SORT_LABELS: Record<SortMode, string> = {
     recent: 'Recently added',
 };
 
+/**
+ * The Words tab: the saved words of all books in one list, with search, a part-of-speech
+ * filter and sorting.
+ */
 export default function WordsListScreen() {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -127,9 +131,15 @@ export default function WordsListScreen() {
             });
     }, [allWords]);
 
-    // Select or deselect one part-of-speech filter chip. We build a brand new
-    // Set rather than editing the old one, because React only re-renders when
-    // it sees a new object — changing the existing Set in place wouldn't work.
+    /**
+     * Selects or deselects one part-of-speech filter chip.
+     *
+     * @remarks
+     * Builds a new Set instead of editing the old one, because React only re-renders when it
+     * sees a new object.
+     *
+     * @param pos - The part of speech to toggle (its normalized key, see `normalizePos`).
+     */
     function togglePos(pos: string): void {
         setPosSelected((prev) => {
             const next = new Set(prev);
@@ -142,14 +152,14 @@ export default function WordsListScreen() {
         });
     }
 
-    // Filter to the typed word, or accept the placeholder suggestion when empty.
+    /** Filters to the typed word, or accepts the placeholder suggestion when the field is empty. */
     function handleSearch(): void {
         Keyboard.dismiss();
         // if placeholder is shown use that as the search query instead of showing empty results for empty query
         setSearch(search.trim() || word);
     }
 
-    // Pick how the list is ordered (alphabetical or grouped by book).
+    /** Opens a menu to pick how the list is ordered, and saves the choice. */
     function handleChooseSort(): void {
         showActionSheet('Sort words:', undefined, [
             ...SORT_MODES.map((mode) => ({
@@ -164,7 +174,11 @@ export default function WordsListScreen() {
         ]);
     }
 
-    // Open the book this word belongs to, scrolled straight to this word's card.
+    /**
+     * Opens the book a word belongs to, scrolled straight to the word's card.
+     *
+     * @param item - The word to open.
+     */
     const openWord = useCallback((item: WordWithBook): void => {
         openBook({
             key: item.bookKey,

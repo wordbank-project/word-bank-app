@@ -25,6 +25,7 @@ import { Platform, Text, View } from 'react-native';
  * @returns A `tabBarIcon` render function for a `Tabs.Screen`.
  */
 function renderTabIcon(name: ComponentProps<typeof Ionicons>['name']) {
+    /** The icon itself: colored through a class on web, and through `color` on iOS and Android. */
     function TabIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
         if (Platform.OS !== 'web') {
             return <Ionicons name={name} size={size} color={color} />;
@@ -38,6 +39,12 @@ function renderTabIcon(name: ComponentProps<typeof Ionicons>['name']) {
     return TabIcon;
 }
 
+/**
+ * The tab bar and the header shared by all tabs, with the floating action button on top.
+ *
+ * @remarks
+ * Screens with `href: null` can be opened but don't get a tab of their own.
+ */
 export default function TabLayout() {
     const colorScheme = useColorScheme();
     const C = Colors[colorScheme];

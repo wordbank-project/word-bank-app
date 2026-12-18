@@ -48,9 +48,10 @@ type LinkRowProps = {
     external?: boolean;
 };
 
-// A settings-style row with a title + one-line blurb, leading somewhere (an
-// external URL via expo-router, or an onPress action like the share sheet).
-// `external` opts the row into opening in a new tab on web.
+/**
+ * A settings-style row with a title and a one-line blurb. Leads to a link (`href`) or runs
+ * an action (`onPress`), like opening the share sheet.
+ */
 function LinkRow({ label, description, href, onPress, first, external }: LinkRowProps) {
     const inner = (
         <View className={`flex-row items-center gap-2 px-3.5 py-3 ${!first ? "border-t border-border" : ""}`}>
@@ -76,6 +77,7 @@ function LinkRow({ label, description, href, onPress, first, external }: LinkRow
     return <Pressable onPress={onPress}>{inner}</Pressable>;
 }
 
+/** A titled card that groups related rows. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <View className="gap-2">
@@ -85,13 +87,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     );
 }
 
+/** The Support screen: donation links and other ways to help. Opened from the More tab. */
 export default function SupportScreen() {
     const { ref: scrollRef, onScroll, scrollEventThrottle } = useScrollViewScroll();
 
     // Opened from the More tab — back should go there, not to the first tab.
     useBackTo("/more");
 
-    // The native share sheet covers every social/messaging app on the device.
+    /** Opens the native share sheet, which covers every social and messaging app on the device. */
     const handleShare = async () => {
         try {
             await Share.share({ message: `${SHARE_MESSAGE} ${SITE_URL}` });

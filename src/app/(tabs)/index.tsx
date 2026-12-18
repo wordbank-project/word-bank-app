@@ -4,6 +4,7 @@ import { useBookSearch } from "@/hooks/use-book-search";
 import BooksList from "@/components/BooksList";
 import SearchBar from "@/components/SearchBar";
 
+/** The Search tab: search for a book and browse the results. */
 export default function HomeScreen() {
     const {
         books,

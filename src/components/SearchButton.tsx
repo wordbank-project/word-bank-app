@@ -18,8 +18,10 @@ type SearchButtonProps = {
     style?: StyleProp<ViewStyle>;
 };
 
-// The accent "Search" button shared by the search screens. `style` lets callers
-// add layout (e.g. spacing); the button look stays in one place.
+/**
+ * The accent "Search" button shared by the search screens. `style` lets callers add layout
+ * (e.g. spacing); the button look stays in one place.
+ */
 export default function SearchButton({
     onPress,
     loading = false,

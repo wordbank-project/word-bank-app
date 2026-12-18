@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 
 import { version } from "../../../package.json";
 
+/** The About screen: the app's version and a short description. Opened from the More tab. */
 export default function AboutScreen() {
     const { ref: scrollRef, onScroll, scrollEventThrottle } = useScrollViewScroll();
 

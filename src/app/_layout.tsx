@@ -26,6 +26,7 @@ enableScreens(true);
 const TRANSPARENT_LIGHT_NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
 const TRANSPARENT_DARK_NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent' } };
 
+/** The root navigator in the current light or dark theme, with the matching status bar. */
 function ThemedStack() {
     const { colorScheme } = useTheme();
     return (
@@ -46,6 +47,10 @@ function ThemedStack() {
     );
 }
 
+/**
+ * The app's root: wraps every screen in the shared providers, and mounts the bridges behind
+ * action sheets, alerts and notification taps.
+ */
 export default function RootLayout() {
     return (
         <SafeAreaProvider>

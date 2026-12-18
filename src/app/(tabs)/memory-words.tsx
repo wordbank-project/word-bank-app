@@ -41,6 +41,10 @@ import type { ReminderTime } from "@/models/reminder-time";
 // Round phases
 type RoundPhase = "start" | "playing" | "summary";
 
+/**
+ * The Memory tab: practice saved words with flashcards in short rounds, and set up the
+ * daily reminder.
+ */
 export default function MemoryWordsScreen() {
 
     // Notification reminder toggle

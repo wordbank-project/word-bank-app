@@ -12,9 +12,13 @@ type WordStatRowProps = {
     onLongPress: () => void;
 };
 
-// One row on the Stats screen's "Still struggling with" list: the word, its
-// source book, and how many times it's been rated each way. Mirrors
-// WordListItem's layout/tone, with counts in place of the definition.
+/**
+ * One row on the Stats screen's "Still struggling with" list: the word, its source book,
+ * and how many times it's been rated each way.
+ *
+ * @remarks
+ * Mirrors WordListItem's layout, with counts in place of the definition.
+ */
 function WordStatRow({ word, stat, onPress, onLongPress }: WordStatRowProps) {
     return (
         <Pressable className="gap-1 rounded-[10px] bg-card p-3.5 mb-1" onPress={onPress} onLongPress={onLongPress}>

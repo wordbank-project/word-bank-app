@@ -15,7 +15,10 @@ type WordListItemProps = {
     onPress: () => void;
 };
 
-// Mirrors the word card from book.tsx (dictionary fields only) and adds the source book label.
+/**
+ * One word on the Words List. Mirrors the word card from book.tsx without its edit options,
+ * and adds the source book.
+ */
 function WordListItem({ item, onPress }: WordListItemProps) {
     return (
         <Pressable className="gap-1 rounded-[10px] bg-card p-3.5" onPress={onPress}>

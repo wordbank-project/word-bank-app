@@ -6,9 +6,14 @@ import { useColorScheme } from "@/context/theme-context";
 import { Colors } from "@/styles/global";
 import { registerActionSheet } from "@/utils/show-action-sheet";
 
-// Wires the imperative showActionSheet() util to @expo/react-native-action-sheet,
-// and themes the Android sheet for light/dark (iOS uses the native sheet and ignores
-// these styles). Mounted once at the app root.
+/**
+ * Connects the imperative showActionSheet() util to `@expo/react-native-action-sheet`.
+ * Mounted once at the app root.
+ *
+ * @remarks
+ * Also themes the Android sheet for light and dark. iOS uses the native sheet and ignores
+ * these styles.
+ */
 export default function ActionSheetBridge() {
     const { showActionSheetWithOptions } = useActionSheet();
     const scheme = useColorScheme();

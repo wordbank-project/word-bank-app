@@ -7,12 +7,16 @@ import Animated from "react-native-reanimated";
 
 type Props = {
     uri: string | null | undefined;
-    // Size + rounding for the cover box (e.g. "w-12 h-16 rounded").
+    /** Size + rounding for the cover box (e.g. "w-12 h-16 rounded"). */
     className?: string;
-    // Static node (e.g. an icon) shown when there's no uri, instead of the pulsing skeleton.
+    /** Static node (e.g. an icon) shown when there's no uri, instead of the pulsing skeleton. */
     placeholder?: ReactNode;
 };
 
+/**
+ * A book cover that pulses and shows a spinner while it loads. Shows `placeholder` when
+ * there is no cover.
+ */
 export default function CoverImage({ uri, className, placeholder }: Props) {
     const placeholderColor = Colors[useColorScheme()].coverPlaceholder;
     const [loaded, setLoaded] = useState(false);

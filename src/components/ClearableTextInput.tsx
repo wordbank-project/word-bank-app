@@ -5,11 +5,15 @@ import { Keyboard, Platform, Pressable, Text, TextInput, View, type TextInputPro
 import { SELECTION_PROPS } from "@/styles/global";
 
 type ClearableTextInputProps = TextInputProps & {
-    // Layout classes for the wrapper (e.g. flex/width/margin). The input's own
-    // look is passed via `className`, like a normal TextInput.
+    /**
+     * Layout classes for the wrapper (e.g. flex/width/margin). The input's own
+     * look is passed via `className`, like a normal TextInput.
+     */
     containerClassName?: string;
-    // Points at the inner TextInput (not the wrapper View), so callers can
-    // focus() it or measure it. React 19: a plain prop, no forwardRef needed.
+    /**
+     * Points at the inner TextInput (not the wrapper View), so callers can
+     * focus() it or measure it. React 19: a plain prop, no forwardRef needed.
+     */
     ref?: Ref<TextInput>;
 };
 
@@ -30,10 +34,13 @@ function startsRightToLeft(text: string): boolean {
     return STARTS_RIGHT_TO_LEFT.test(text);
 }
 
-// A TextInput with a clear (✕) button that shows only while there's text.
-//
-// The ✕ stays mounted and the padding never changes; the button is only hidden. On
-// Android, adding it while the field was getting focus kept the keyboard from opening.
+/**
+ * A TextInput with a clear (✕) button that shows only while there's text.
+ *
+ * @remarks
+ * The ✕ stays mounted and the padding never changes; the button is only hidden. On Android,
+ * adding it while the field was getting focus kept the keyboard from opening.
+ */
 export default function ClearableTextInput({
     containerClassName,
     className,

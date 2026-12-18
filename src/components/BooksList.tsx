@@ -18,6 +18,7 @@ import BookItem from "./BookItem";
 const SKELETON_TITLE_WIDTHS = ['72%', '58%', '80%', '65%', '75%', '50%', '68%', '78%'] as const;
 const SKELETON_AUTHOR_WIDTHS = ['45%', '38%', '52%', '42%', '48%', '35%', '44%', '50%'] as const;
 
+/** Pulsing placeholder rows, shown while a search is loading. */
 function BookSkeletons() {
     const animStyle = usePulse();
 
@@ -54,6 +55,10 @@ type BooksListProps = {
     listEmptyComponent?: React.ReactElement;
 };
 
+/**
+ * The search results. Loads more while scrolling, and offers to add the book yourself when
+ * nothing was found.
+ */
 export default function BooksList({
     books,
     loading,

@@ -29,6 +29,10 @@ type ReadListItemProps = {
     onChangeStatus: () => void;
 };
 
+/**
+ * One book on the read list: cover, title, reading status, rating and word count. Tapping
+ * the status badge changes it, and ✕ removes the book.
+ */
 export default function ReadListItem({ item, wordCount, onPress, onRemove, onChangeStatus }: ReadListItemProps) {
     const cover = coverUri(item.cover_i, 'S');
 

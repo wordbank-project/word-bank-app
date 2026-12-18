@@ -10,6 +10,7 @@ type ReadStatusSelectorProps = {
     onChange: (status: ReadStatus) => void;
 };
 
+/** Three buttons to pick a reading status: Want to read, Currently reading or Have Read. */
 export default function ReadStatusSelector({ value, onChange }: ReadStatusSelectorProps) {
     return (
         <View className="flex-row gap-2">

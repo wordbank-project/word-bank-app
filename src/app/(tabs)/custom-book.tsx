@@ -33,6 +33,10 @@ import { sanitizeYearInput } from '@/utils/numeric-text-input';
 
 import { useIsFocused } from '@react-navigation/native';
 
+/**
+ * The Custom Book screen: create a book by hand, with an AI-suggested example as the
+ * placeholder.
+ */
 export default function CustomBookScreen() {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -125,6 +129,7 @@ export default function CustomBookScreen() {
         return () => controller.abort();
     }, [matchedSuggestion]);
 
+    /** Lets the user pick a cover image. Keeps the current one if they cancel. */
     async function handlePickImage(): Promise<void> {
         const uri = await pickCoverImage(coverUri !== null);
         if (uri) {
@@ -132,6 +137,13 @@ export default function CustomBookScreen() {
         }
     }
 
+    /**
+     * Saves the new book, opens it and empties the form. Fields left empty get the suggestion
+     * shown as their placeholder.
+     *
+     * @remarks
+     * Goes to the Read List first, so going back from the book ends up there.
+     */
     async function handleCreate(): Promise<void> {
         // if placeholder title is shown use that as the title instead of showing an error for empty title
         const bookTitle = title.trim() || placeHolderTitle;

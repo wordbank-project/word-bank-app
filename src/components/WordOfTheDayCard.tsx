@@ -37,7 +37,12 @@ const FALLBACK_WORDS = [
     'candid', 'perseverance', 'whimsical', 'diligent', 'luminous',
 ];
 
-// Deterministic index for the day, so every visit shows the same word.
+/**
+ * Turns a day into a fixed number, so every visit that day picks the same word.
+ *
+ * @param key - The day, as returned by `dayKey`.
+ * @returns A whole number of 0 or higher.
+ */
 function hashDay(key: string): number {
     let h = 0;
     for (let i = 0; i < key.length; i++) {
@@ -125,6 +130,7 @@ export default function WordOfTheDayCard() {
         return null;
     }
 
+    /** Reveals today's word with a brief glow, and remembers that for the rest of the day. */
     function handleReveal(): void {
         if (revealed || !word) {
             return;

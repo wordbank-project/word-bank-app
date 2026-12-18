@@ -15,6 +15,10 @@ type LanguageModalProps = {
     label?: string;
 };
 
+/**
+ * A row showing the selected language, which opens a bottom sheet to search and pick
+ * another one.
+ */
 export default function LanguageModal({ selected, onSelect, label = "Dictionary language" }: LanguageModalProps) {
     const insets = useSafeAreaInsets();
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -24,6 +28,11 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
     const listRef = useRef<FlatList<Language>>(null);
     const searchInputRef = useRef<TextInput>(null);
 
+    /**
+     * Passes on the chosen language and closes the sheet.
+     *
+     * @param language - The language that was picked.
+     */
     function handleSelect(language: Language): void {
         onSelect(language);
         setVisible(false);

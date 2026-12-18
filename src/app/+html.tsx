@@ -24,6 +24,10 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+/**
+ * The HTML page around every web route. Runs the theme script before the app's own
+ * JavaScript, so the first paint has the right colors.
+ */
 export default function Root({ children }: PropsWithChildren) {
     return (
         <html lang="en">

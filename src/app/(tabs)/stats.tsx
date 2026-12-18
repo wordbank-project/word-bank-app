@@ -28,6 +28,10 @@ type StruggleRow = {
     stat: WordStat;
 };
 
+/**
+ * The Stats screen: totals from the Memory tab's practice rounds, and the words the user
+ * still struggles with. Opened from the Memory or More tab.
+ */
 export default function StatsScreen() {
     const [words, setWords] = useState<WordWithBook[]>([]);
     const [stats, setStats] = useState<WordStat[]>([]);

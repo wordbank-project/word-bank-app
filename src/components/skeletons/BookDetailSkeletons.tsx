@@ -11,7 +11,7 @@ const SKELETON_POS_WIDTHS = ['18%', '14%', '20%'] as const;
 const SKELETON_LINE_WIDTHS = ['92%', '85%', '95%'] as const;
 const SKELETON_LAST_LINE_WIDTHS = ['60%', '74%', '48%'] as const;
 
-// Placeholder word cards shown in the Words section while the book's words load.
+/** Placeholder word cards shown in the Words section while the book's words load. */
 export function WordCardSkeletons() {
     const animStyle = usePulse();
 
@@ -32,9 +32,13 @@ export function WordCardSkeletons() {
     );
 }
 
-// Placeholder for the footer's read-status pills while the read-list entry
-// loads — three equal blocks mirroring ReadStatusSelector's layout, so the
-// status doesn't flash the default "Want to read" before the real one loads.
+/**
+ * Placeholder for the footer's read-status pills while the read-list entry loads.
+ *
+ * @remarks
+ * Three equal blocks mirroring ReadStatusSelector's layout, so the status doesn't flash the
+ * default "Want to read" before the real one loads.
+ */
 export function ReadStatusSkeleton() {
     const animStyle = usePulse();
 
@@ -47,8 +51,10 @@ export function ReadStatusSkeleton() {
     );
 }
 
-// Placeholder for the footer's "Save/Update read list" button while the
-// read-list entry loads (its label depends on inReadList, from the same load).
+/**
+ * Placeholder for the footer's "Save/Update read list" button while the read-list entry
+ * loads (its label depends on `inReadList`, from the same load).
+ */
 export function SaveButtonSkeleton() {
     const animStyle = usePulse();
 
@@ -59,7 +65,7 @@ export function SaveButtonSkeleton() {
     );
 }
 
-// Placeholder for the header's "N words" count line.
+/** Placeholder for the header's "N words" count line. */
 export function WordCountSkeleton() {
     const animStyle = usePulse();
 
@@ -70,9 +76,13 @@ export function WordCountSkeleton() {
     );
 }
 
-// Placeholder for a custom book's header "Edit details" link while the
-// read-list entry loads — the form seeds from the title/author/year that load
-// corrects, so the link isn't offered until then.
+/**
+ * Placeholder for a custom book's "Edit details" link while the read-list entry loads.
+ *
+ * @remarks
+ * The form starts with the title, author and year that this load corrects, so the link isn't
+ * offered until then.
+ */
 export function EditDetailsSkeleton() {
     const animStyle = usePulse();
 
@@ -83,8 +93,10 @@ export function EditDetailsSkeleton() {
     );
 }
 
-// Placeholder for a LanguageModal row until its saved language has loaded. Keeps the
-// border and label, and only pulses the value, so the default language never flashes.
+/**
+ * Placeholder for a LanguageModal row until its saved language has loaded. Keeps the border
+ * and label, and only pulses the value, so the default language never flashes.
+ */
 export function LanguageModalSkeleton({ label = "Dictionary language" }: { label?: string }) {
     const animStyle = usePulse();
 
@@ -98,8 +110,10 @@ export function LanguageModalSkeleton({ label = "Dictionary language" }: { label
     );
 }
 
-// Placeholder text lines shown inside the Book Notes / My Review cards while the
-// read-list entry loads. Content-only: the card chrome (label, Edit link) stays.
+/**
+ * Placeholder text lines inside the Book Notes and My Review cards while the read-list
+ * entry loads. Only replaces the text: the card and its label stay.
+ */
 export function NoteCardSkeleton() {
     const animStyle = usePulse();
 

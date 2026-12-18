@@ -33,6 +33,7 @@ function pickRandomBookTitles(languageCode: string): string[] {
     return randomBooks(languageCode, 50).map((book) => book.title);
 }
 
+/** The book search field with its button. Types out an example title while it's empty. */
 export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
@@ -69,6 +70,7 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // Types out the placeholder text
     const { text: typedPlaceholder, word } = useTypewriterPlaceholder(titles, isSuggesting);
 
+    /** Searches for the typed text, or for the example title if the field is empty. */
     function handleSearch(): void {
         Keyboard.dismiss();
         // if placeholder is shown use that as the search query instead of showing empty results for empty query

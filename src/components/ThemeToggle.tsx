@@ -4,6 +4,7 @@ import { useTheme } from "../context/theme-context";
 
 import IconSymbol from "./ui/IconSymbol";
 
+/** The header button that switches between the light and dark theme. */
 export default function ThemeToggle() {
     const { colorScheme, toggleTheme } = useTheme();
     return (

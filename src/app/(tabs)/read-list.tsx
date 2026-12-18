@@ -29,6 +29,7 @@ const FILTERS: { value: ReadListFilter; label: string }[] = READ_LIST_FILTERS.ma
     label: READ_STATUS_FILTER_LABELS[value],
 }));
 
+/** The Library tab: all saved books, most words first, with a filter per reading status. */
 export default function ReadListScreen() {
     const [readList, setReadList] = useState<ReadListBook[]>([]); // all saved books
     const [readListLoading, setReadListLoading] = useState<boolean>(true); // true until the first load finishes
