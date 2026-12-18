@@ -5,7 +5,7 @@ import { useIsFocused, usePreventRemove } from "@react-navigation/native";
 import { ActivityIndicator, Keyboard, LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardController, KeyboardToolbar } from "react-native-keyboard-controller";
 import Animated from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { type EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { randomWords } from "random-reads";
@@ -38,7 +38,7 @@ import { fetchDefinition } from "@/utils/api/words-api";
 import { postWordToFeed } from "@/utils/api/words-feed-api";
 import { alertDialog } from "@/utils/alert-dialog";
 
-import { HIGHLIGHT_BORDER_STYLE, useHighlightFlash } from "@/hooks/use-highlight-flash";
+import { HIGHLIGHT_BORDER_STYLE, type HighlightFlash, useHighlightFlash } from "@/hooks/use-highlight-flash";
 import { useRateLimitCountdown } from "@/hooks/use-rate-limit-countdown";
 import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
 import { useSavedLanguage } from "@/context/language-context";
@@ -90,10 +90,14 @@ function dismissKeyboard(): Promise<void> {
     return Promise.race([KeyboardController.dismiss(), waitFor(KEYBOARD_CLOSE_MAX_MS)]);
 }
 
+/**
+ * The book screen: add and edit words, set the reading status, rate the book, and write
+ * notes and a review.
+ */
 export default function BookDetail() {
-    const insets = useSafeAreaInsets();
+    const insets: EdgeInsets = useSafeAreaInsets();
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
-    const placeholderColor = Colors[useColorScheme()].textPlaceholder;
+    const placeholderColor: string = Colors[useColorScheme()].textPlaceholder;
 
     const { key, title, author, year, cover_i, focusWord } = useLocalSearchParams<{
         key: string;
@@ -104,7 +108,7 @@ export default function BookDetail() {
         focusWord?: string;
     }>();
 
-    const isCustomBook = key?.startsWith('custom_');
+    const isCustomBook: boolean = key?.startsWith('custom_') ?? false;
 
     const [coverUri, setCoverUri] = useState<string | null>(coverImageUri(cover_i, 'M'));
     const [coverVisible, setCoverVisible] = useState<boolean>(false);
@@ -120,7 +124,7 @@ export default function BookDetail() {
     // Whether this screen's own storage reads (words + read-list entry) are done. Keeps
     // the language rows' skeletons up until then: their own data loads sooner, so they
     // would pop in before the rest of the screen.
-    const screenDataReady = !loadingWords && !loadingEntry;
+    const screenDataReady: boolean = !loadingWords && !loadingEntry;
 
     const [input, setInput] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
@@ -189,7 +193,7 @@ export default function BookDetail() {
     // settle, then commits to them (or random built-in words, if they fail/time
     // out/come back empty) once and for all — see useResolvedSuggestions. `null`
     // while still waiting.
-    const suggestionWords = useResolvedSuggestions(
+    const suggestionWords: string[] | null = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.words),
         () => randomWords(language.code, 50),
         language.code,
@@ -199,7 +203,7 @@ export default function BookDetail() {
     // Types out one example word while the add-word field is empty, the screen is
     // focused, we're not editing, and a suggestion source has been resolved.
     // `suggestedWord` is added on Enter when empty.
-    const isFocused = useIsFocused();
+    const isFocused: boolean = useIsFocused();
     const { text: typedWordPlaceholder, word: suggestedWord } = useTypewriterPlaceholder(
         suggestionWords ?? [],
         isFocused && !input && !editingWord && suggestionWords !== null,
@@ -208,7 +212,7 @@ export default function BookDetail() {
     // As-you-type dictionary suggestions (debounced): real words from Datamuse
     // (English) or the self-hosted wiktapi /search (other languages). Empty on
     // any failure — the chip row simply doesn't render.
-    const suggestions = useWordSuggestions(input, language.code, isFocused && !editingWord && !loading);
+    const suggestions: string[] = useWordSuggestions(input, language.code, isFocused && !editingWord && !loading);
 
     const notesRef = useRef<TextInput>(null);
     const sentenceRef = useRef<TextInput>(null);
@@ -240,10 +244,13 @@ export default function BookDetail() {
     // A word tapped on the Words List: scroll to its card once layout is known, then
     // flash it. Held in a ref so it only ever fires once per visit.
     const pendingFocusWord = useRef<string | null>(focusWord ?? null);
-    const highlight = useHighlightFlash();
+    const highlight: HighlightFlash = useHighlightFlash();
 
     // Global read-list filter state
     const { setFilter } = useReadListFilter();
+
+    // The word whose definition picker is currently open, if any.
+    const definitionPickerEntry: WordEntry | undefined = words.find((w) => w.word === definitionPickerWord);
 
     // On mount, restore the "translate to" language the user picked last time.
     useEffect(() => {
@@ -301,8 +308,13 @@ export default function BookDetail() {
         }).finally(() => setLoadingEntry(false));
     }, [key]);
 
-    // Builds a read-list entry from the current book metadata. `addedAt` is owned by
-    // storage (see upsertReadListBook), so it's intentionally not part of this shape.
+    /**
+     * Builds a read-list entry from the current book metadata. `addedAt` is owned by
+     * storage (see upsertReadListBook), so it's intentionally not part of this shape.
+     *
+     * @param overrides - Optional overrides for the entry's fields.
+     * @returns The read-list entry with the current metadata and any overrides applied.
+     */
     function buildReadListEntry(overrides?: Partial<Omit<ReadListBook, 'addedAt'>>): Omit<ReadListBook, 'addedAt'> {
         return {
             key: key!,
@@ -319,8 +331,13 @@ export default function BookDetail() {
         };
     }
 
-    // Adds the book to the read list with the given status, or just updates the
-    // status if it's already on the list.
+    /**
+     * Adds the book to the read list with the given status, or just updates the
+     * status if it's already on the list.
+     *
+     * @param status - The new read status.
+     * @returns Resolves once the book is added to the read list.
+     */
     async function persistToReadList(status: ReadStatus): Promise<void> {
         if (inReadList) {
             await persistReadStatus(key!, status);
@@ -330,9 +347,13 @@ export default function BookDetail() {
         }
     }
 
-    // When a user marks a book "Have Read", nudge them to rate and/or review it.
-    // The star row sits at the top of the review card, so scrolling it into view
-    // surfaces the rating; the editor only auto-opens when no review exists yet.
+    /**
+     * If the book is marked "Have Read" but is still missing a review or a rating,
+     * scrolls the review card into view and opens the review editor (if no review
+     * exists yet). Only fires once per visit.
+     *
+     * @param status - The new read status.
+     */
     function maybePromptForReviewOrRating(status: ReadStatus): void {
         if (status !== 'read' || (review && rating) || hasPromptedReviewOrRating.current) {
             return;
@@ -349,7 +370,14 @@ export default function BookDetail() {
         }
     }
 
-    // Selecting a status saves immediately — the footer button is just an optional shortcut that also navigates to the read list.
+    /**
+     * Updates the book's read status, saving it to the read list and switching the
+     * global filter so the book shows up there. Prompts for a review/rating if
+     * the status is "Have Read" and the book is still missing one of them.
+     *
+     * @param status - The new read status.
+     * @returns Resolves once the status is saved and the filter is switched.
+     */
     async function handleChangeReadStatus(status: ReadStatus): Promise<void> {
         setReadStatus(status);
         await persistToReadList(status);
@@ -358,12 +386,22 @@ export default function BookDetail() {
         maybePromptForReviewOrRating(status);
     }
 
+    /**
+     * Saves the book to the read list with the current status, then navigates to the read list.
+     *
+     * @returns Resolves once the book is saved and navigation is complete.
+     */
     async function saveToReadList(): Promise<void> {
         await persistToReadList(readStatus);
         setFilter(readStatus);
         router.navigate('/(tabs)/read-list');
     }
 
+    /**
+     * Opens the image picker to select a cover for the book. Saves it to the read list.
+     *
+     * @returns Resolves once the cover is saved, or right away if the user cancels.
+     */
     async function handlePickCover(): Promise<void> {
         const uri = await pickCoverImage(coverUri !== null);
         if (!uri) {
@@ -376,7 +414,7 @@ export default function BookDetail() {
     /**
      * Deletes the book from the read list and removes all words associated with it.
      *
-     * @param key -
+     * @param key - The key of the book to delete.
      * @returns Resolves when the book and its words have been removed.
      */
     async function handleDeleteReadListBook(key: string): Promise<void> {
@@ -449,14 +487,25 @@ export default function BookDetail() {
         setEditingMeta(false);
     }
 
-    // A star tap saves immediately (like selecting a read status). Tapping the
-    // current top star again clears the rating back to 0.
+    /**
+     * Sets the rating for the book.
+     * Saves it to the read list and marks the book as in the read list.
+     *
+     * @param next - The new rating value, or 0 when the current top star is tapped again to clear it.
+     * @returns Resolves once the rating is saved and the book is marked as in the read list.
+     */
     async function handleSetRating(next: number): Promise<void> {
         setRating(next);
         await upsertReadListBook(buildReadListEntry({ rating: next || undefined }));
         setInReadList(true);
     }
 
+    /**
+     * Saves the review to the read list and marks the book as in the read list.
+     * Scrolls the review card into view and flashes it.
+     *
+     * @returns Resolves once the review is saved and the book is marked as in the read list.
+     */
     async function handleSaveReview(): Promise<void> {
         const keyboardClosed = dismissKeyboard();
 
@@ -468,6 +517,12 @@ export default function BookDetail() {
         revealUpdated(bookNotesY.current + reviewY.current, REVIEW_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
     }
 
+    /**
+     * Saves the book notes to the read list and marks the book as in the read list.
+     * Scrolls the book notes card into view and flashes it.
+     *
+     * @returns Resolves once the book notes are saved and the book is marked as in the read list.
+     */
     async function handleSaveBookNotes(): Promise<void> {
         const keyboardClosed = dismissKeyboard();
 
@@ -542,19 +597,33 @@ export default function BookDetail() {
         setInReadList(true);
     }
 
+    /**
+     * Updates the dictionary language, saving it to AsyncStorage so it persists across visits.
+     *
+     * @param language - The new dictionary language.
+     */
     function handleSelectLanguage(language: Language): void {
         setLanguage(language); // saved too — see useSavedLanguage
     }
 
+    /**
+     * Updates the "translate to" language, saving it to AsyncStorage so it persists across visits.
+     *
+     * @param language - The new "translate to" language.
+     */
     function handleSelectTranslateToLanguage(language: Language): void {
         setTranslateToLanguage(language);
         setTranslationLanguageCode(language.code)
             .catch((error) => (console.error(error)));
     }
 
-    // Fetches (or re-fetches) a word's translation and caches it, keyed by the
-    // current "translate to" language so switching targets never shows a stale
-    // result. `fromLang` is the word's own sourceLanguage — see WordEntry.
+    /**
+     * Fetches a word's translation and caches it per "Translate to" language, so switching
+     * languages never shows a stale result.
+     *
+     * @param word - The word to translate.
+     * @param fromLang - The code of the word's own language (see WordEntry's `sourceLanguage`).
+     */
     async function handleTranslate(word: string, fromLang: string): Promise<void> {
         setTranslatingWord(word);
         const result = await translateWord(word, fromLang, translateToLanguage.code);
@@ -562,8 +631,13 @@ export default function BookDetail() {
         setTranslatingWord(null);
     }
 
-    // Switches which of a word's definitions is shown, denormalizing the chosen one
-    // onto the entry's display fields so the card and Words List reflect it.
+    /**
+     * Switches which of a word's definitions is shown. The chosen one is copied onto the
+     * entry's display fields, so the card and the Words List both show it.
+     *
+     * @param word - The word to change.
+     * @param index - The position of the chosen definition in the word's `definitions`.
+     */
     async function handleSelectDefinition(word: string, index: number): Promise<void> {
         const current = words.find((w) => w.word === word);
         // Re-picking the definition that's already shown changes nothing so no save or glow needs to be added.
@@ -587,13 +661,25 @@ export default function BookDetail() {
         revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => (console.error(error)));
     }
 
+    /**
+     * Updates the text of the add-word field.
+     *
+     * @param text - The new text.
+     */
     function handleChangeInput(text: string): void {
         setInput(text);
     }
 
-    // Core add flow with the word passed explicitly — shared by the submit
-    // button and the as-you-type suggestion chips (passing the word avoids
-    // racing a just-set `input` state).
+    /**
+     * Looks up a word, saves it to the book and opens its edit form. Shows an inline error
+     * if the word was already added or the lookup fails.
+     *
+     * @remarks
+     * Shared by the Add button and the suggestion chips. The word is passed in because the
+     * `input` state may not be updated yet when a chip is tapped.
+     *
+     * @param word - The word to add.
+     */
     async function addWord(word: string): Promise<void> {
         if (words.some((w) => w.word === word)) {
             setError("Word already added.");
@@ -636,6 +722,7 @@ export default function BookDetail() {
         }
     }
 
+    /** Adds the typed word, or the suggested word from the placeholder if the field is empty. */
     async function handleAddWord(): Promise<void> {
         // toLowerCase() was not correct here, since words with uppercase should also be searchable.
         let word = input.trim();
@@ -650,6 +737,11 @@ export default function BookDetail() {
         await addWord(word);
     }
 
+    /**
+     * Asks for confirmation, then removes a word from the book.
+     *
+     * @param word - The word to remove.
+     */
     function handleDeleteWord(word: string): void {
         showActionSheet(
             "Remove word?",
@@ -667,9 +759,15 @@ export default function BookDetail() {
         );
     }
 
-    // Scroll a card near the top of the viewport so its inputs sit above the
-    // keyboard immediately on select (the card's own top y is stable as its form
-    // expands below it; KeyboardAwareScrollView's bottomOffset fine-tunes the gap).
+    /**
+     * Scrolls a card near the top of the screen, so its inputs sit above the keyboard.
+     *
+     * @remarks
+     * The card's top stays in place while its form expands below it. KeyboardAwareScrollView's
+     * `bottomOffset` fine-tunes the gap.
+     *
+     * @param y - The card's y in the scroll content.
+     */
     function scrollCardIntoView(y: number): void {
         const top = Math.max(y - 16, 0);
         // Immediate: mid-list cards (word sentence/notes) snap to the top right away.
@@ -680,9 +778,13 @@ export default function BookDetail() {
         setTimeout(() => scrollRef.current?.scrollTo({ y: top, animated: true }), 350);
     }
 
-    // Scrolls to the word tapped on the Words List and flashes an outline around it.
-    // Needs two onLayout values that arrive in no fixed order, so both handlers call
-    // this and the last one does the work.
+    /**
+     * Scrolls to the word tapped on the Words List and flashes an outline around it, once per visit.
+     *
+     * @remarks
+     * Needs two onLayout values that arrive in no fixed order, so both handlers call this and
+     * the last one does the work.
+     */
     function maybeScrollToFocusWord(): void {
         const word = pendingFocusWord.current;
         if (!word || wordsContainerY.current === 0 || cardYs.current[word] === undefined) {
@@ -694,8 +796,12 @@ export default function BookDetail() {
         highlight.trigger(word);
     }
 
-    // Keeps a growing multiline input above the keyboard: on each size change, re-scroll
-    // by just the overlap. Shrinking gives no overlap, so it never jumps back.
+    /**
+     * Keeps a growing multiline input above the keyboard by scrolling just the part that
+     * overlaps. A shrinking input has no overlap, so it never jumps back.
+     *
+     * @param ref - The input to keep visible.
+     */
     function keepInputAboveKeyboard(ref: React.RefObject<TextInput | null>): void {
         // Native-only: react-native-web has no Keyboard.metrics (and no floating
         // keyboard to avoid), so this whole helper is a no-op on web.
@@ -715,10 +821,16 @@ export default function BookDetail() {
         });
     }
 
-    // Open a word's inline edit form, seeding the draft from its current values.
-    // `field` decides which input gets focus (tapping the Sentence vs Notes text).
-    // Falls back to the dictionary's own example sentence when there's no saved
-    // one yet, so accepting it is a tap away instead of retyping it from the placeholder.
+    /**
+     * Opens a word's edit form, filled with its current sentence and notes.
+     *
+     * @remarks
+     * Without a saved sentence it starts with the dictionary's example, so the user can accept
+     * it instead of retyping it.
+     *
+     * @param item - The word to edit.
+     * @param field - The input that gets the focus. Defaults to the sentence.
+     */
     function openWordEdit(item: WordEntry, field: 'sentence' | 'notes' = 'sentence'): void {
         setFocusField(field);
         setEditingWord(item.word);
@@ -726,6 +838,11 @@ export default function BookDetail() {
         scrollCardIntoView(wordsContainerY.current + (cardYs.current[item.word] ?? 0));
     }
 
+    /**
+     * Saves the edited sentence and notes of a word, closes the form and flashes its card.
+     *
+     * @param word - The word being edited.
+     */
     async function handleSaveEdit(word: string): Promise<void> {
         const keyboardClosed = dismissKeyboard();
         const updated = words.map((w) =>
@@ -766,10 +883,16 @@ export default function BookDetail() {
      * @returns The card's y.
      */
     function wordCardY(word: string): number | undefined {
-        const cardY = cardYs.current[word];
+        const cardY: number | undefined = cardYs.current[word];
         return cardY === undefined ? undefined : wordsContainerY.current + cardY;
     }
 
+    /**
+     * Shows and saves the book's words. Also puts the book on the read list if it isn't there
+     * yet, so its words always belong to a saved book.
+     *
+     * @param updated - The full new list of words.
+     */
     async function persistWords(updated: WordEntry[]): Promise<void> {
         setWordsState(updated);
         await setWords(key!, updated);
@@ -779,9 +902,6 @@ export default function BookDetail() {
             setInReadList(true);
         }
     }
-
-    // The word whose definition picker is currently open, if any.
-    const definitionPickerEntry = words.find((w) => w.word === definitionPickerWord);
 
     return (
         <React.Fragment>
@@ -1042,8 +1162,8 @@ export default function BookDetail() {
                                         ) : null}
 
                                         {!isEditing && (item.sourceLanguage ?? language.code) !== translateToLanguage.code ? (() => {
-                                            const cacheKey = `${item.word}:${translateToLanguage.code}`;
-                                            const cached = translations[cacheKey];
+                                            const cacheKey: string = `${item.word}:${translateToLanguage.code}`;
+                                            const cached: string | null | undefined = translations[cacheKey];
                                             if (cached !== undefined) {
                                                 return cached ? (
                                                     <Text className="mt-1 text-[13px] leading-5 text-muted">
@@ -1056,7 +1176,7 @@ export default function BookDetail() {
                                                     </Text>
                                                 );
                                             }
-                                            const isTranslating = translatingWord === item.word;
+                                            const isTranslating: boolean = translatingWord === item.word;
                                             return (
                                                 <Pressable
                                                     hitSlop={8}
