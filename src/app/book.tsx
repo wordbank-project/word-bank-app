@@ -332,6 +332,17 @@ export default function BookDetail() {
     }
 
     /**
+     * Saves the book to the read list, adding it if it isn't there yet.
+     *
+     * @param overrides - Fields to use instead of the current ones, e.g. a value that was just edited.
+     * @returns Resolves once the book is saved.
+     */
+    async function saveReadListEntry(overrides?: Partial<Omit<ReadListBook, 'addedAt'>>): Promise<void> {
+        await upsertReadListBook(buildReadListEntry(overrides));
+        setInReadList(true);
+    }
+
+    /**
      * Adds the book to the read list with the given status, or just updates the
      * status if it's already on the list.
      *
@@ -342,8 +353,7 @@ export default function BookDetail() {
         if (inReadList) {
             await persistReadStatus(key!, status);
         } else {
-            await upsertReadListBook(buildReadListEntry({ status }));
-            setInReadList(true);
+            await saveReadListEntry({ status });
         }
     }
 
@@ -408,7 +418,7 @@ export default function BookDetail() {
             return;
         }
         setCoverUri(uri);
-        await upsertReadListBook(buildReadListEntry({ cover_i: uri }));
+        await saveReadListEntry({ cover_i: uri });
     }
 
     /**
@@ -473,11 +483,11 @@ export default function BookDetail() {
             );
             return;
         }
-        await upsertReadListBook(buildReadListEntry({
+        await saveReadListEntry({
             title: trimmedTitle,
             author: trimmedAuthor,
             year: trimmedYear,
-        }));
+        });
         // Commit the draft as the new current value immediately — a cleared
         // Author/Year needs to actually read as cleared (an empty string), not
         // fall back to whatever the old value was.
@@ -496,8 +506,7 @@ export default function BookDetail() {
      */
     async function handleSetRating(next: number): Promise<void> {
         setRating(next);
-        await upsertReadListBook(buildReadListEntry({ rating: next || undefined }));
-        setInReadList(true);
+        await saveReadListEntry({ rating: next || undefined });
     }
 
     /**
@@ -511,8 +520,7 @@ export default function BookDetail() {
 
         const trimmedReview = reviewDraft.trim();
         setReview(trimmedReview);
-        await upsertReadListBook(buildReadListEntry({ review: trimmedReview || undefined }));
-        setInReadList(true);
+        await saveReadListEntry({ review: trimmedReview || undefined });
         setEditingReview(false);
         revealUpdated(bookNotesY.current + reviewY.current, REVIEW_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
     }
@@ -533,8 +541,7 @@ export default function BookDetail() {
         // Clearing the notes also drops their analysis — there's nothing left for it to explain.
         const keptAnalysis = trimmedNotes ? bookNotesAnalysis : undefined;
         setBookNotesAnalysis(keptAnalysis);
-        await upsertReadListBook(buildReadListEntry({ bookNotes: trimmedNotes || undefined, bookNotesAnalysis: keptAnalysis }));
-        setInReadList(true);
+        await saveReadListEntry({ bookNotes: trimmedNotes || undefined, bookNotesAnalysis: keptAnalysis });
         setEditingBookNotes(false);
         revealUpdated(bookNotesY.current, BOOK_NOTES_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
     }
@@ -593,8 +600,7 @@ export default function BookDetail() {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         setBookNotesAnalysis(analysis);
         setInsightExpanded(true);
-        await upsertReadListBook(buildReadListEntry({ bookNotesAnalysis: analysis }));
-        setInReadList(true);
+        await saveReadListEntry({ bookNotesAnalysis: analysis });
     }
 
     /**
@@ -898,8 +904,7 @@ export default function BookDetail() {
         await setWords(key!, updated);
         // Single collection: ensure the book is on the read list so its words aren't orphaned.
         if (!inReadList) {
-            await upsertReadListBook(buildReadListEntry());
-            setInReadList(true);
+            await saveReadListEntry();
         }
     }
 
