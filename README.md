@@ -138,7 +138,7 @@ Issues and pull requests are welcome. Run `npm run lint` before submitting, and 
 
 ## Support
 
-Word Bank is free, open source, and ad-free. If it's useful to you, you can support development via [GitHub Sponsors](https://github.com/sponsors/jensrot), [Liberapay](https://liberapay.com/jensrot), [Ko-fi](https://ko-fi.com/jensrot) or [Buy Me a Coffee](https://buymeacoffee.com/jensrot)
+Word Bank is free, open source, and ad-free. If it's useful to you, you can support development via [Liberapay](https://liberapay.com/jensrot) or [Ko-fi](https://ko-fi.com/jensrot)
 
 ## License
 
