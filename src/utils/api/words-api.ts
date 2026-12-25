@@ -6,7 +6,7 @@ import { isAbortError } from '@/utils/is-abort-error';
  * Our own wiktapi.dev instance, used for every word lookup.
  *
  * @remarks
- * It carries the `en`, `nl` and `fr` editions. Any other language gives a 404, just like
+ * It carries the `en`, `nl`, `fr` and `el` editions. Any other language gives a 404, just like
  * an unknown word. Set EXPO_PUBLIC_DICT_API_URL to use another server; see
  * docs/dictionary-api.md.
  */

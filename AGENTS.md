@@ -158,7 +158,7 @@ The pass is **idempotent and self-erasing**: it only writes back when something 
 - `language.ts` — `Language` + the full `LANGUAGES` list used by the dictionary picker.
 - `sentence-analysis.ts` — `SentenceAnalysis` (currently just `{ meaning: string }` — the server only ever returns a plain-language meaning, see `analyze-api.ts`), `AnalysisHistoryEntry` (`text`/`lang`/`analysis`/`createdAt`, as kept by `analysis-storage.ts`), and `MAX_ANALYSES_ENTRIES` (20).
 
-The built-in suggestions come from our own npm package [`random-reads`](https://github.com/wordbank-project/random-reads) (English, Dutch and French; any other language gives English). They're used when the AI suggestions fail or come back empty: `randomWords` in `book.tsx`, `randomSentences` in `analyze.tsx` and `randomBooks` in `SearchBar` and `custom-book.tsx`. To add words, release a new version of the package and update it here.
+The built-in suggestions come from our own npm package [`random-reads`](https://github.com/wordbank-project/random-reads) (English, Dutch, French and Greek; any other language gives English). They're used when the AI suggestions fail or come back empty: `randomWords` in `book.tsx`, `randomSentences` in `analyze.tsx` and `randomBooks` in `SearchBar` and `custom-book.tsx`. To add words, release a new version of the package and update it here.
 
 ## Utils (`src/utils/`)
 

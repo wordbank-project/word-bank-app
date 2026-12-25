@@ -59,7 +59,7 @@
     "expo-updates": "~55.0.24",
     "expo-web-browser": "~55.0.16",
     "nativewind": "^5.0.0-preview.4",
-    "random-reads": "^1.0.0",
+    "random-reads": "^1.1.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-native": "0.83.6",
