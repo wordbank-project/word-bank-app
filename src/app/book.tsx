@@ -47,7 +47,17 @@ import { useWordSuggestions } from "@/hooks/use-word-suggestions";
 
 import { ACCENT, Colors, Fonts } from "@/styles/global";
 
-import { EditDetailsSkeleton, LanguageModalSkeleton, NoteCardSkeleton, ReadStatusSkeleton, SaveButtonSkeleton, WordCardSkeletons, WordCountSkeleton } from "@/components/skeletons/BookDetailSkeletons";
+import {
+    EditDetailsSkeleton,
+    LanguageModalSkeleton,
+    NoteCardSkeleton,
+    ReadStatusSkeleton,
+    WordCardSkeletons,
+    WordCountSkeleton,
+    SaveButtonSkeleton,
+    AddButtonSkeleton,
+    AddWordInputSkeleton,
+} from "@/components/skeletons/BookDetailSkeletons";
 import BookNotesInsight from "@/components/BookNotesInsight";
 import ClearableTextInput from "@/components/ClearableTextInput";
 import CoverImage from "@/components/CoverImage";
@@ -925,29 +935,38 @@ export default function BookDetail() {
             <View className="flex-1 bg-background">
                 {!editingWord && (
                     <View className="flex-row gap-2 p-3 pb-1">
-                        <ClearableTextInput
-                            containerClassName="flex-1"
-                            className="rounded-lg border border-border-input bg-input p-3 text-[14px] android:leading-[21px] text-fg"
-                            placeholder={typedWordPlaceholder || "Add a word..."}
-                            placeholderTextColor={placeholderColor}
-                            value={input}
-                            onChangeText={(t) => { handleChangeInput(t); setError(""); }}
-                            onSubmitEditing={handleAddWord}
-                            returnKeyType="done"
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                        />
-                        <Pressable
-                            className={`min-w-14 items-center justify-center rounded-lg bg-accent px-4 ${loading ? "opacity-60" : ""}`}
-                            onPress={handleAddWord}
-                            disabled={loading}
-                        >
-                            {loading ? (
-                                <ActivityIndicator color="#fff" size="small" />
-                            ) : (
-                                <Text className="text-base font-semibold text-white">Add</Text>
-                            )}
-                        </Pressable>
+                        {screenDataReady ? (
+                            <React.Fragment>
+                                <ClearableTextInput
+                                    containerClassName="flex-1"
+                                    className="rounded-lg border border-border-input bg-input p-3 text-[14px] android:leading-[21px] text-fg"
+                                    placeholder={typedWordPlaceholder || "Add a word..."}
+                                    placeholderTextColor={placeholderColor}
+                                    value={input}
+                                    onChangeText={(t) => { handleChangeInput(t); setError(""); }}
+                                    onSubmitEditing={handleAddWord}
+                                    returnKeyType="done"
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                />
+                                <Pressable
+                                    className={`min-w-14 items-center justify-center rounded-lg bg-accent px-4 ${loading ? "opacity-60" : ""}`}
+                                    onPress={handleAddWord}
+                                    disabled={loading}
+                                >
+                                    {loading ? (
+                                        <ActivityIndicator color="#fff" size="small" />
+                                    ) : (
+                                        <Text className="text-base font-semibold text-white">Add</Text>
+                                    )}
+                                </Pressable>
+                            </React.Fragment>
+                        ) : (
+                            <React.Fragment>
+                                <AddWordInputSkeleton />
+                                <AddButtonSkeleton />
+                            </React.Fragment>
+                        )}
                     </View>
                 )}
 

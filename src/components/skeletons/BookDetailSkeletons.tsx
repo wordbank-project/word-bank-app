@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import Reanimated from "react-native-reanimated";
 
 import { usePulse } from "@/hooks/use-pulse";
@@ -10,6 +10,37 @@ const SKELETON_WORD_WIDTHS = ['35%', '28%', '42%'] as const;
 const SKELETON_POS_WIDTHS = ['18%', '14%', '20%'] as const;
 const SKELETON_LINE_WIDTHS = ['92%', '85%', '95%'] as const;
 const SKELETON_LAST_LINE_WIDTHS = ['60%', '74%', '48%'] as const;
+
+/**
+ * Placeholder for the "Add a word" input while the screen's data loads. Keeps the input's
+ * box and only pulses the text, so nothing shifts when the real input appears.
+ */
+export function AddWordInputSkeleton() {
+    const animStyle = usePulse();
+
+    return (
+        <View className="flex-1 rounded-lg border border-border-input bg-input p-3">
+            {/* As tall as the input's line of text, which has a taller line-height on Android. */}
+            <Reanimated.View style={[animStyle, { height: Platform.OS === 'android' ? 21 : 17 }]} className="justify-center">
+                <View className="rounded bg-cover-placeholder" style={{ width: '45%', height: 14 }} />
+            </Reanimated.View>
+        </View>
+    );
+}
+
+/**
+ * Placeholder for the "Add" button next to the word input while the screen's data loads.
+ * Has no height of its own: the row stretches it to match the input.
+ */
+export function AddButtonSkeleton() {
+    const animStyle = usePulse();
+
+    return (
+        <Reanimated.View style={animStyle}>
+            <View className="flex-1 rounded-lg bg-cover-placeholder" style={{ width: 56 }} />
+        </Reanimated.View>
+    );
+}
 
 /** Placeholder word cards shown in the Words section while the book's words load. */
 export function WordCardSkeletons() {
