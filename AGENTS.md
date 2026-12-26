@@ -42,7 +42,7 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 
 - `app/_layout.tsx` wraps everything in `SafeAreaProvider > ActionSheetProvider > KeyboardProvider > AppThemeProvider > AppLanguageProvider > ReadListFilterProvider`, then renders `ActionSheetBridge`, `AlertDialogBridge`, a `ThemedStack` (the root `Stack` — headers hidden, wrapped in `@react-navigation/native`'s light/dark `ThemeProvider` + `StatusBar` — rendering the `(tabs)` group), and `NotificationResponseBridge` (after the `Stack`, so its effect fires once the navigator has mounted).
 - `app/(tabs)/_layout.tsx` defines five visible tabs — Search (`index`) / Words (`words-list`) / Read (`read-list`) / Memory (`memory-words`) / More (`more`) — plus the per-tab header (with `ThemeToggle`). `custom-book`, `about`, `support`, `analyze`, and `stats` are registered with `href: null` so they're routable but not shown as tabs. The whole tab area is wrapped in `ScrollProvider` and overlaid with one shared `FloatingActionButton`.
-- `book.tsx` is a stack route opened via `openBook(...)` ([utils/open-book.ts](src/utils/open-book.ts)), passing `key/title/author/year/cover_i` plus an optional `focusWord` (scroll-to/highlight a specific word) as params. A module-level 800ms cooldown swallows rapid duplicate taps so it can't stack the screen twice.
+- `book.tsx` is a stack route opened via `openBook(...)` ([utils/open-book.ts](src/utils/open-book.ts)), passing `key/title/author/year/cover_i` plus an optional `focusWord` (scroll-to/highlight a specific word) or `focusSection: 'review' | 'notes'` (scroll-to/highlight that card) as params. A module-level 800ms cooldown swallows rapid duplicate taps so it can't stack the screen twice.
 
 ## Screens (`app/`)
 
@@ -65,7 +65,7 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 | `BooksList` | `FlatList` of search results: pulsing skeletons while loading, infinite scroll, empty/retry states |
 | `BookItem` | One search-result row (cover + title/author/year); opens the book |
 | `CoverImage` | Cover with a pulsing skeleton, loading spinner, and graceful fallback on error |
-| `ReadListItem` | `React.memo` card for a saved book: cover, status badge, word count, `StarRating` (read-only, when the book has a rating), remove |
+| `ReadListItem` | `React.memo` card for a saved book: cover, status badge, word count, `StarRating` (read-only, when the book has a rating; opens the book at the review), notes icon (when it has notes; opens the book at them), remove |
 | `ReadStatusSelector` | Three-pill selector for Want / Currently reading / Have Read |
 | `WordListItem` | `React.memo` card on the Words List: word + phonetic + part of speech + definition + the saved sentence (when present) + source-book label |
 | `ClearableTextInput` | `TextInput` wrapper with a ✕ button that appears while there's text, clears the field and focuses it again; reused by all search/add inputs. Applies `SELECTION_PROPS` (brand-blue selection) by default. On web it sets `dir="rtl"` while empty with a right-to-left placeholder (Persian, Arabic, …), since the browser's `dir="auto"` only looks at typed text |
@@ -167,7 +167,7 @@ The built-in suggestions come from our own npm package [`random-reads`](https://
 - `part-of-speech.ts` — part-of-speech helpers shared by the Words List filter and `DefinitionModal` so colours/labels stay consistent: `POS_COLORS`, `normalizePos` (folds source variants — `adj`→`adjective`, `adv`→`adverb`, …), `posColor`, `posLabel`, `POS_ORDER`.
 - `dict-utils.ts` — `timedFetch` (8s timeout with friendly errors).
 - `cover-uri.ts` — `coverUri(coverI, size)`: local image as-is, otherwise an OpenLibrary cover URL. `largeCoverUri(uri)`: swaps an OpenLibrary URL for its large version, for `CoverModal`.
-- `open-book.ts` — `openBook(params)`: the single place that navigates to `/book`, with an 800ms re-tap cooldown to avoid stacking the screen. `params` includes an optional `focusWord` for scroll-to/highlight.
+- `open-book.ts` — `openBook(params)`: the single place that navigates to `/book`, with an 800ms re-tap cooldown to avoid stacking the screen. `params` includes an optional `focusWord` (a word) or `focusSection` (`'review'` or `'notes'`) for scroll-to/highlight. For a saved `ReadListBook` (Library) use `openSavedBook(book, section?)`; it passes only the needed fields, so notes and reviews stay out of the URL on web.
 - `random.ts` — `randomInt(min, max)`, `pick(items)`, `shuffle(items)` (Fisher-Yates, non-mutating): small randomization helpers used by `memory-words.tsx` (deck shuffling) and `seed-test-data.ts`.
 - `date.ts` — `dateFromTime(hour, minute)` (today's date stamped at that hour/minute, seconds/ms zeroed — for handing a time-of-day to a native time picker), `formatTime(hour, minute)` (short local string, e.g. "9:00 AM"), `waitFor(ms)` (a promise that resolves after `ms`). Used by `memory-words.tsx`'s reminder time picker and `book.tsx`'s `revealUpdated`.
 - `star-rating.ts` — `roundToQuarter`, `clampRating` (0.25–5), `ratingAtPosition(x, rowWidth)` (a slide's position as a rating), `starFill(rating, starPosition)` (how much of one star is filled, 0–1): the maths behind `StarRating`; `roundToQuarter` also cleans imported ratings.

@@ -15,7 +15,7 @@ import { showActionSheet } from "@/utils/show-action-sheet";
 
 import { ACCENT } from "@/styles/global";
 
-import { openBook } from "@/utils/open-book";
+import { openSavedBook } from "@/utils/open-book";
 import { openAddBookMenu } from "@/utils/open-add-book-menu";
 
 import FitText from "@/components/FitText";
@@ -182,7 +182,9 @@ export default function ReadListScreen() {
                     <ReadListItem
                         item={item}
                         wordCount={wordCounts[item.key] ?? 0}
-                        onPress={() => openBook(item)}
+                        onPressRating={() => openSavedBook(item, 'review')}
+                        onPressNotes={() => openSavedBook(item, 'notes')}
+                        onPress={() => openSavedBook(item)}
                         onRemove={() => handleRemove(item)}
                         onChangeStatus={() => handleChangeStatus(item)}
                     />

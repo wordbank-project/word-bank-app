@@ -13,6 +13,7 @@ import { randomWords } from "random-reads";
 import { useColorScheme } from "@/context/theme-context";
 import { useReadListFilter } from "@/context/read-list-filter-context";
 
+import type { BookTextKind } from "@/models/book-text-kind";
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
 import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
@@ -109,13 +110,14 @@ export default function BookDetail() {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor: string = Colors[useColorScheme()].textPlaceholder;
 
-    const { key, title, author, year, cover_i, focusWord } = useLocalSearchParams<{
+    const { key, title, author, year, cover_i, focusWord, focusSection } = useLocalSearchParams<{
         key: string;
         title: string;
         author: string;
         year: string;
         cover_i: string;
         focusWord?: string;
+        focusSection?: BookTextKind;
     }>();
 
     const isCustomBook: boolean = key?.startsWith('custom_') ?? false;
@@ -232,7 +234,7 @@ export default function BookDetail() {
     // because it's read while rendering the form.
     const [focusField, setFocusField] = useState<'sentence' | 'notes'>('sentence');
     // Scroll-to-notes: the scroll view ref + the Book Notes section's y offset
-    // (captured on layout), so the "Jump to notes" link can scroll straight there.
+    // (captured on layout), so the "Jump to notes & review" button can scroll straight there.
     const scrollRef = useRef<React.ComponentRef<typeof KeyboardAwareScrollView>>(null);
     const bookNotesInputRef = useRef<TextInput>(null);
     // Current scroll position, tracked via onScroll so keepInputAboveKeyboard can
@@ -254,6 +256,8 @@ export default function BookDetail() {
     // A word tapped on the Words List: scroll to its card once layout is known, then
     // flash it. Held in a ref so it only ever fires once per visit.
     const pendingFocusWord = useRef<string | null>(focusWord ?? null);
+    // A rating or notes icon tapped in the Library: scroll to that card and flash it, once per visit.
+    const pendingFocusSection = useRef<BookTextKind | null>(focusSection ?? null);
     const highlight: HighlightFlash = useHighlightFlash();
 
     // Global read-list filter state
@@ -317,6 +321,23 @@ export default function BookDetail() {
             }
         }).finally(() => setLoadingEntry(false));
     }, [key]);
+
+    // Opened from a rating or notes icon in the Library: reveal that card. The content above
+    // it pushes it down once it replaces its skeletons, so wait for that layout to settle.
+    useEffect(() => {
+        const section = pendingFocusSection.current;
+        if (!screenDataReady || (section !== 'review' && section !== 'notes')) {
+            return;
+        }
+        const timer = setTimeout(() => {
+            pendingFocusSection.current = null; // consume: only once per visit
+            const y = section === 'review' ? bookNotesY.current + reviewY.current : bookNotesY.current;
+            const highlightKey = section === 'review' ? REVIEW_HIGHLIGHT_KEY : BOOK_NOTES_HIGHLIGHT_KEY;
+            revealUpdated(y, highlightKey, Promise.resolve()).catch((error) => (console.error(error)));
+        }, SCROLL_SETTLE_MS);
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when loading finishes, not on every render
+    }, [screenDataReady]);
 
     /**
      * Builds a read-list entry from the current book metadata. `addedAt` is owned by
@@ -1113,7 +1134,7 @@ export default function BookDetail() {
                                             hitSlop={8}
                                             className="mt-2 self-start rounded-2xl border border-accent bg-card px-3 py-1.5"
                                         >
-                                            <Text className="text-xs font-semibold text-accent">Jump to notes ↓</Text>
+                                            <Text className="text-xs font-semibold text-accent">Jump to notes & review ↓</Text>
                                         </Pressable>
                                     )}
                                 </React.Fragment>
@@ -1296,9 +1317,9 @@ export default function BookDetail() {
                         className="gap-2.5 p-3"
                         onLayout={(e) => { bookNotesY.current = e.nativeEvent.layout.y; }}
                     >
-                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
+                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Notes & review</Text>
                         <View className="gap-1 rounded-[10px] bg-card p-3.5">
-                            {/* Brief accent outline after saving the book notes (see revealUpdated). */}
+                            {/* Brief accent outline after saving the book notes, or when opened from the notes icon (see revealUpdated). */}
                             {highlight.activeKey === BOOK_NOTES_HIGHLIGHT_KEY ? (
                                 <Animated.View
                                     pointerEvents="none"
@@ -1400,7 +1421,7 @@ export default function BookDetail() {
                             className="gap-1 rounded-[10px] bg-card p-3.5"
                             onLayout={(e) => { reviewY.current = e.nativeEvent.layout.y; }}
                         >
-                            {/* Brief accent outline after saving the review (see revealUpdated). */}
+                            {/* Brief accent outline after saving the review, or when opened from a rating (see revealUpdated). */}
                             {highlight.activeKey === REVIEW_HIGHLIGHT_KEY ? (
                                 <Animated.View
                                     pointerEvents="none"

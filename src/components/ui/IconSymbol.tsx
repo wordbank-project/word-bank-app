@@ -29,6 +29,7 @@ const MAPPING = {
     'star.fill': 'star',
     'star': 'star-border',
     'sparkles': 'auto-awesome',
+    'note.text': 'sticky-note-2',
     'square.and.arrow.up': 'ios-share',
     'square.and.arrow.down': 'file-download',
     'trash.fill': 'delete',

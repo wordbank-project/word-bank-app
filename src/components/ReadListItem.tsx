@@ -1,13 +1,15 @@
 import type { ReadListBook, ReadStatus } from "@/models/read-list-book";
 import { READ_STATUS_LABELS } from "@/models/read-list-book";
 
-import { Fonts } from "@/styles/global";
+import { useColorScheme } from "@/context/theme-context";
+import { Colors, Fonts } from "@/styles/global";
 import { coverUri } from "@/utils/cover-uri";
 import { Pressable, Text, View } from "react-native";
 
 import CoverImage from "@/components/CoverImage";
 import CoverPlaceholder from "@/components/CoverPlaceholder";
 import StarRating from "@/components/StarRating";
+import IconSymbol from "@/components/ui/IconSymbol";
 
 // Per-status badge styling (border/fill) and label color.
 const STATUS_BADGE: Record<ReadStatus, string> = {
@@ -25,15 +27,18 @@ type ReadListItemProps = {
     item: ReadListBook;
     wordCount: number;
     onPress: () => void;
+    onPressRating: () => void;
+    onPressNotes: () => void;
     onRemove: () => void;
     onChangeStatus: () => void;
 };
 
 /**
- * One book on the read list: cover, title, reading status, rating and word count. Tapping
- * the status badge changes it, and ✕ removes the book.
+ * One book on the read list: cover, title, reading status, rating, notes icon and word
+ * count. Tapping the status badge changes it, the stars and notes icon open that part of the book, and ✕ removes the book.
  */
-export default function ReadListItem({ item, wordCount, onPress, onRemove, onChangeStatus }: ReadListItemProps) {
+export default function ReadListItem({ item, wordCount, onPress, onPressRating, onPressNotes, onRemove, onChangeStatus }: ReadListItemProps) {
+    const colors = Colors[useColorScheme()];
     const cover = coverUri(item.cover_i, 'S');
 
     return (
@@ -59,9 +64,29 @@ export default function ReadListItem({ item, wordCount, onPress, onRemove, onCha
                             {READ_STATUS_LABELS[item.status]}
                         </Text>
                     </Pressable>
-                    {item.rating ? (
-                        <View className="mt-1">
-                            <StarRating rating={item.rating} size={12} />
+                    {item.rating || item.bookNotes ? (
+                        // Wide gap, so the two tap areas (with their hitSlop) don't overlap.
+                        <View className="mt-1 min-h-7 flex-row items-center gap-4 self-start">
+                            {item.rating ? (
+                                <Pressable
+                                    onPress={onPressRating}
+                                    hitSlop={6}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Rating: ${item.rating}. Tap to see your review.`}
+                                >
+                                    <StarRating rating={item.rating} size={12} />
+                                </Pressable>
+                            ) : null}
+                            {item.bookNotes ? (
+                                <Pressable
+                                    onPress={onPressNotes}
+                                    hitSlop={8}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Has notes. Tap to see your notes."
+                                >
+                                    <IconSymbol name="note.text" size={16} color={colors.textMuted} />
+                                </Pressable>
+                            ) : null}
                         </View>
                     ) : null}
                 </View>
