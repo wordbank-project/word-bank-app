@@ -511,7 +511,7 @@ export default function BookDetail() {
      * Sets the rating for the book.
      * Saves it to the read list and marks the book as in the read list.
      *
-     * @param next - The new rating value, or 0 when the current top star is tapped again to clear it.
+     * @param next - The new rating (0.25–5, in quarter steps), or 0 when the current rating is tapped again to clear it.
      * @returns Resolves once the rating is saved and the book is marked as in the read list.
      */
     async function handleSetRating(next: number): Promise<void> {
@@ -1428,9 +1428,9 @@ export default function BookDetail() {
                                 )}
                             </View>
                             <View className="flex-row items-center gap-2 pb-1">
-                                <StarRating value={rating} onChange={handleSetRating} size={28} />
+                                <StarRating rating={rating} onChange={handleSetRating} size={32} />
                                 {rating === 0 && !loadingEntry && (
-                                    <Text className="text-[12px] text-muted">Tap to rate</Text>
+                                    <Text className="text-[12px] text-muted">Tap or slide to rate</Text>
                                 )}
                             </View>
                             {loadingEntry ? (

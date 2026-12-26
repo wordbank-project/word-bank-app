@@ -61,7 +61,7 @@ export default function ReadListItem({ item, wordCount, onPress, onRemove, onCha
                     </Pressable>
                     {item.status === 'read' && item.rating ? (
                         <View className="mt-1">
-                            <StarRating value={item.rating} size={12} />
+                            <StarRating rating={item.rating} size={12} />
                         </View>
                     ) : null}
                 </View>

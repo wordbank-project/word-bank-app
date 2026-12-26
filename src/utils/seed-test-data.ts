@@ -192,7 +192,7 @@ function buildSeedBook(index: number): ReadListBook {
     };
 
     if (status === "read") {
-        book.rating = randomInt(0, 5);
+        book.rating = randomInt(0, 20) / 4; // 0–5 in quarter steps
         // Only some read books get a review/notes — most real books don't.
         if (Math.random() < 0.5) {
             book.review = "A memorable read — worth revisiting.";

@@ -11,6 +11,7 @@ import type {
     WordMergeResult,
 } from "@/models/export-import";
 import type { WordStat } from "@/models/word-stat";
+import { roundToQuarter } from "@/utils/star-rating";
 
 /**
  * Thrown by parseImportFile for a file-level problem (not valid JSON, wrong
@@ -170,7 +171,8 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
         addedAt: optionalNumber(raw.addedAt) ?? Date.now(),
         review: optionalString(raw.review),
         bookNotes: optionalString(raw.bookNotes),
-        rating: rating !== undefined && rating >= 0 && rating <= 5 ? rating : undefined,
+        // Ratings go in quarter steps, so anything in between is rounded to the nearest one.
+        rating: rating !== undefined && rating >= 0 && rating <= 5 ? roundToQuarter(rating) : undefined,
         bookNotesAnalysis: sanitizeBookNotesAnalysis(raw.bookNotesAnalysis),
     };
 }
