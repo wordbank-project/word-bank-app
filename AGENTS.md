@@ -65,7 +65,7 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 | `BooksList` | `FlatList` of search results: pulsing skeletons while loading, infinite scroll, empty/retry states |
 | `BookItem` | One search-result row (cover + title/author/year); opens the book |
 | `CoverImage` | Cover with a pulsing skeleton, loading spinner, and graceful fallback on error |
-| `ReadListItem` | `React.memo` card for a saved book: cover, status badge, word count, `StarRating` (read-only, when a "read" book has a rating), remove |
+| `ReadListItem` | `React.memo` card for a saved book: cover, status badge, word count, `StarRating` (read-only, when the book has a rating), remove |
 | `ReadStatusSelector` | Three-pill selector for Want / Currently reading / Have Read |
 | `WordListItem` | `React.memo` card on the Words List: word + phonetic + part of speech + definition + the saved sentence (when present) + source-book label |
 | `ClearableTextInput` | `TextInput` wrapper with a ✕ button that appears while there's text, clears the field and focuses it again; reused by all search/add inputs. Applies `SELECTION_PROPS` (brand-blue selection) by default. On web it sets `dir="rtl"` while empty with a right-to-left placeholder (Persian, Arabic, …), since the browser's `dir="auto"` only looks at typed text |
