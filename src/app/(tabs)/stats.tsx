@@ -12,7 +12,7 @@ import { getAllWords } from "@/storage/read-list-storage";
 
 import { ACCENT } from "@/styles/global";
 
-import { openBook } from "@/utils/open-book";
+import { openWord } from "@/utils/open-book";
 import { showActionSheet } from "@/utils/show-action-sheet";
 
 import WordStatRow from "@/components/WordStatRow";
@@ -190,16 +190,7 @@ export default function StatsScreen() {
                                 key={`${row.word.bookKey}-${row.word.word}`}
                                 word={row.word}
                                 stat={row.stat}
-                                onPress={() =>
-                                    openBook({
-                                        key: row.word.bookKey,
-                                        title: row.word.bookTitle,
-                                        author: row.word.bookAuthor,
-                                        year: row.word.bookYear,
-                                        cover_i: row.word.bookCover,
-                                        focusWord: row.word.word,
-                                    })
-                                }
+                                onPress={() => openWord(row.word)}
                                 onLongPress={() => handleRemoveHistory(row.word.word)}
                             />
                         ))}

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { openBook } from "@/utils/open-book";
+import { openWord } from "@/utils/open-book";
 
 import { Fonts } from "@/styles/global";
 
@@ -38,21 +38,6 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
         const next = !flipped;
         setFlipped(next);
         rotation.value = withTiming(next ? 180 : 0, { duration: 350, reduceMotion: ReduceMotion.Never });
-    }
-
-    /**
-     * Opens the word's source book,
-     * scrolled to and highlighting that word.
-     */
-    function handleVisitBook(): void {
-        openBook({
-            key: word.bookKey,
-            title: word.bookTitle,
-            author: word.bookAuthor,
-            year: word.bookYear,
-            cover_i: word.bookCover,
-            focusWord: word.word,
-        });
     }
 
     // If a word sentence exist that the user added. Use that, otherwise the example sentence
@@ -101,7 +86,7 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
                 </Animated.View>
             </Pressable>
 
-            <Text className="mt-4 text-center text-xs text-accent" numberOfLines={1} onPress={handleVisitBook}>
+            <Text className="mt-4 text-center text-xs text-accent" numberOfLines={1} onPress={() => openWord(word)}>
                 From: {word.bookTitle} ›
             </Text>
             <Text className="mb-4 text-center text-[11px] text-faded">

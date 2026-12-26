@@ -12,7 +12,7 @@ import { getSortMode, setSortMode as saveSortMode } from "@/storage/words-list-s
 
 import { ACCENT, Colors } from "@/styles/global";
 
-import { openBook } from "@/utils/open-book";
+import { openWord } from "@/utils/open-book";
 import { normalizePos, POS_ORDER, posColor, capitalizePosLabel } from "@/utils/part-of-speech";
 import { showActionSheet } from "@/utils/show-action-sheet";
 
@@ -173,22 +173,6 @@ export default function WordsListScreen() {
             { text: 'Cancel', style: 'cancel' as const },
         ]);
     }
-
-    /**
-     * Opens the book a word belongs to, scrolled straight to the word's card.
-     *
-     * @param item - The word to open.
-     */
-    const openWord = useCallback((item: WordWithBook): void => {
-        openBook({
-            key: item.bookKey,
-            title: item.bookTitle,
-            author: item.bookAuthor,
-            year: item.bookYear,
-            cover_i: item.bookCover,
-            focusWord: item.word,
-        });
-    }, []);
 
     if (loading) {
         return (

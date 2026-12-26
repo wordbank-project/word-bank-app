@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import type { BookNavParams } from "@/models/book-nav";
 import type { BookTextKind } from "@/models/book-text-kind";
 import type { ReadListBook } from "@/models/read-list-book";
+import type { WordWithBook } from "@/models/word-entry";
 
 // Ignore re-taps while a push is still transitioning — rapid taps on a list
 // item would otherwise stack the book screen once per tap.
@@ -44,5 +45,21 @@ export function openSavedBook(book: ReadListBook, section?: BookTextKind): void 
         year: book.year,
         cover_i: book.cover_i,
         focusSection: section,
+    });
+}
+
+/**
+ * Opens the book a word belongs to, scrolled straight to the word's card.
+ *
+ * @param word - The word to open.
+ */
+export function openWord(word: WordWithBook): void {
+    openBook({
+        key: word.bookKey,
+        title: word.bookTitle,
+        author: word.bookAuthor,
+        year: word.bookYear,
+        cover_i: word.bookCover,
+        focusWord: word.word,
     });
 }
