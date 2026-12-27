@@ -32,6 +32,15 @@ export type BookNotesAnalysis = {
     createdAt: number;   // when it was generated (ms since epoch)
 };
 
+// The AI's comparison of a review with how the book was generally received (see
+// analyzeBookReview in analyze-api.ts), saved for the same reason.
+export type BookReviewAnalysis = {
+    meaning: string;     // the AI's comparison
+    review: string;      // the review it compared — differs from the book's review once that's edited
+    lang: string;        // the language code the comparison is in
+    createdAt: number;   // when it was generated (ms since epoch)
+};
+
 export type ReadListBook = {
     key: string;
     title: string;
@@ -44,4 +53,5 @@ export type ReadListBook = {
     bookNotes?: string;  // general notes about the book (optional)
     rating?: number;     // 0–5 star rating of the book, in steps of 0.25 (optional)
     bookNotesAnalysis?: BookNotesAnalysis; // latest AI explanation of bookNotes (optional)
+    bookReviewAnalysis?: BookReviewAnalysis; // latest AI comparison of review (optional)
 };

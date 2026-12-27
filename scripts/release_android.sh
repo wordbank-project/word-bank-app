@@ -59,7 +59,7 @@ npx tsc --noEmit
 
 say "Checking that the production server is ready for this app..."
 # An empty body is rejected with 400 before any AI call: the route exists. 404 = old server.
-for route in /analyze/sentences /analyze/book-notes; do
+for route in /analyze/sentences /analyze/book-notes /analyze/book-review; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' "$PUBLIC_API$route" || echo 000)"
   [[ "$code" == "400" ]] || fail "POST $PUBLIC_API$route gave $code (expected 400). Deploy the server first: word-bank-server/scripts/deploy_production_server.sh"
 done

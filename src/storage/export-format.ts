@@ -1,6 +1,7 @@
+import type { BookTextKind } from "@/models/book-text-kind";
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
 import { MAX_ANALYSES_ENTRIES } from "@/models/sentence-analysis";
-import type { BookNotesAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
+import type { ReadListBook, ReadStatus } from "@/models/read-list-book";
 import { READ_STATUS_ORDER } from "@/models/read-list-book";
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
 import type {
@@ -123,24 +124,28 @@ function sanitizeWordEntry(raw: unknown): WordEntry | null {
 }
 
 /**
- * Rebuilds a book's saved AI notes analysis from untrusted JSON, or drops it
- * when any of its fields is missing or the wrong type.
+ * Rebuilds a book's saved AI analysis from untrusted JSON, or drops it when any of its
+ * fields is missing or the wrong type.
  *
- * @param raw - The `bookNotesAnalysis` value from one book in the import file.
+ * @param raw - The `bookNotesAnalysis` or `bookReviewAnalysis` value from one book in the import file.
+ * @param textField - The field with the analyzed text: `notes` or `review`.
  * @returns The sanitized analysis, or undefined if unusable.
  */
-function sanitizeBookNotesAnalysis(raw: unknown): BookNotesAnalysis | undefined {
+function sanitizeBookAnalysis<Field extends BookTextKind>(
+    raw: unknown,
+    textField: Field,
+): (Record<Field | "meaning" | "lang", string> & { createdAt: number }) | undefined {
     if (!isRecord(raw)) {
         return undefined;
     }
     const meaning: string | undefined = optionalString(raw.meaning);
-    const notes: string | undefined = optionalString(raw.notes);
+    const text: string | undefined = optionalString(raw[textField]);
     const lang: string | undefined = optionalString(raw.lang);
     const createdAt: number | undefined = optionalNumber(raw.createdAt);
-    if (!meaning || !notes || !lang || createdAt === undefined) {
+    if (!meaning || !text || !lang || createdAt === undefined) {
         return undefined;
     }
-    return { meaning, notes, lang, createdAt };
+    return { meaning, [textField]: text, lang, createdAt } as Record<Field | "meaning" | "lang", string> & { createdAt: number };
 }
 
 /**
@@ -173,7 +178,8 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
         bookNotes: optionalString(raw.bookNotes),
         // Ratings go in quarter steps, so anything in between is rounded to the nearest one.
         rating: rating !== undefined && rating >= 0 && rating <= 5 ? roundToQuarter(rating) : undefined,
-        bookNotesAnalysis: sanitizeBookNotesAnalysis(raw.bookNotesAnalysis),
+        bookNotesAnalysis: sanitizeBookAnalysis(raw.bookNotesAnalysis, "notes"),
+        bookReviewAnalysis: sanitizeBookAnalysis(raw.bookReviewAnalysis, "review"),
     };
 }
 

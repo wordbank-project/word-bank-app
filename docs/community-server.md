@@ -34,6 +34,11 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   in memory per `(language, title, author, notes)` and never stores it on disk. The result is
   saved on the device with the book (`bookNotesAnalysis` on the read-list entry), included in
   backups, and wiped by More → "Delete all data".
+- **Privacy — `POST /analyze/book-review` is the third exception.** Tapping "Compare with other
+  readers" sends that book's review (up to 2000 chars) plus its title and author, not the star
+  rating. The rest works as for book notes: its own heads-up, an in-memory cache on the server, and
+  the result saved on the device (`bookReviewAnalysis`). The comparison comes from what the AI
+  model learned, not from a lookup of real reviews.
 - **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL`, the server's URL
   including `/v1`. Unset, it falls back to a local dev server: `http://localhost:4000/v1` on the
   iOS simulator and web, `http://10.0.2.2:4000/v1` on the Android emulator. A physical device

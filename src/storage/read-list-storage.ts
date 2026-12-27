@@ -110,6 +110,21 @@ export async function setReadBookStatus(bookKey: string, status: ReadStatus): Pr
 }
 
 /**
+ * Saves an AI analysis on a book, leaving its other fields as they are in storage. The
+ * request can take a while, so the book may have been edited or removed in the meantime.
+ *
+ * @param bookKey - The book the analysis belongs to. Nothing is saved if it's no longer on the list.
+ * @param analysis - The notes or review analysis to save.
+ */
+export async function setBookAnalysis(
+    bookKey: string,
+    analysis: Pick<ReadListBook, 'bookNotesAnalysis'> | Pick<ReadListBook, 'bookReviewAnalysis'>,
+): Promise<void> {
+    const books = await getReadList();
+    await setReadList(books.map((book) => (book.key === bookKey ? { ...book, ...analysis } : book)));
+}
+
+/**
  * Delete all book data, including the read list, words, analysis history, and
  * Memory-tab practice stats.
  */

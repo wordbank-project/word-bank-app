@@ -23,7 +23,7 @@ _[iOS](https://www.apple.com/app-store/) — coming soon · [F-Droid](https://f-
 - **Word of the day** — a face-down card on the Words List reveals one word each day, drawn from what the community saves most (with an offline fallback list). It resets at midnight, local time, and is never added to your word bank automatically.
 - **Read in your language** — definitions come from Wiktionary data via [wiktapi.dev](https://github.com/wordbank-project/wiktapi.dev). The picker offers 58 languages; the hosted instance currently serves **English, Dutch, French, and Greek**, and self-hosting unlocks the rest (see below).
 - **Private & offline** · **Dark mode** included.
-- **Analyze a sentence with AI** — paste any sentence and get a plain-language explanation of what it means; user-initiated per sentence, and it's the only feature that sends text you wrote.
+- **Analyze a sentence with AI** — paste any sentence and get a plain-language explanation of what it means; only runs when you ask for it.
 - **AI-generated suggestions** — placeholder book titles, words, and example sentences you can accept with one tap, so search and add fields never start blank.
 - **Practice with flashcards, track your progress** — flip-to-reveal Memory cards over every saved word, self-rated "Still learning" / "Knew it", plus a Stats screen showing your knew-it rate and which words still need work. An optional daily reminder nudges you to practice.
 - **Back up and restore your data** — export everything to a file and bring it back later or on another device, merging with what's already there or replacing it entirely.
@@ -97,7 +97,7 @@ See [`AGENTS.md`](./AGENTS.md) for the full architecture, data model, and dev/bu
 
 ## Privacy
 
-No account, no cloud, no tracking — your reading list, words, sentences, and notes are stored on your device and work offline.
+No account, no cloud, no tracking — your reading list, words, sentences, notes, and reviews are stored on your device and work offline. The three AI features below that send text you wrote only run when you tap their button.
 
 The app talks to the network only for the features you use, and sends only what the feature needs:
 
@@ -108,7 +108,9 @@ The app talks to the network only for the features you use, and sends only what 
 | As-you-type suggestions | api.datamuse.com (English) · wiktapi search | the typed prefix |
 | Translate (tap-to-reveal) | translate.googleapis.com (unofficial, keyless) | the word + two language codes — only when you tap |
 | Word of the day | your [word-bank-server](https://github.com/wordbank-project/word-bank-server) instance | nothing — it only reads the most-saved word list |
-| Analyze a sentence (AI) | your word-bank-server instance | the sentence you type — only when you tap "Analyze"; this is the one call in the app that sends text you wrote |
+| Analyze a sentence (AI) | your word-bank-server instance | the sentence you type — only when you tap "Analyze" |
+| Analyze book notes (AI) | your word-bank-server instance | your notes on that book + its title and author — only when you tap "Analyze notes" |
+| Compare a review (AI) | your word-bank-server instance | your review of that book + its title and author — only when you tap "Compare with other readers" |
 | AI suggestions (titles/words/example sentences) | your word-bank-server instance | nothing personal — just your dictionary language, to fetch placeholder suggestions |
 | Community word feed (**opt-in**) | your word-bank-server instance | the saved word + its public dictionary data — never your sentences, notes, books, or identity |
 
