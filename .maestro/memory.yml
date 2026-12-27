@@ -1,0 +1,43 @@
+# Play a round of two flashcards to the summary, and check that the ratings were saved.
+appId: com.jensrot.wordbank.preview
+---
+- runFlow: subflows/launch-clean.yml
+- runFlow:
+    file: subflows/create-book.yml
+    env:
+      TITLE: "The Memory Book"
+- runFlow:
+    file: subflows/add-word.yml
+    env:
+      WORD: "lantern"
+      SENTENCE: "She carried a lantern."
+- runFlow:
+    file: subflows/add-word.yml
+    env:
+      WORD: "harbor"
+      SENTENCE: "The harbor was quiet."
+- runFlow: subflows/go-back.yml
+- runFlow: subflows/assert-on-library.yml
+
+- tapOn:
+    id: "tab-memory"
+- assertVisible: "2 of 2 words this round"
+- tapOn: "Practice"
+
+- assertVisible: "Card 1 of 2"
+- assertNotVisible: "Knew it"
+- tapOn:
+    id: "flash-card"
+- tapOn: "Knew it"
+
+- assertVisible: "Card 2 of 2"
+- assertNotVisible: "Knew it" # the next card starts unflipped
+- tapOn:
+    id: "flash-card"
+- tapOn: "Still learning"
+
+- assertVisible: "Round complete!"
+- assertVisible: "You knew 1/2 words"
+- tapOn: "View your stats.*"
+- assertVisible: "50%"
+- assertVisible: "Still struggling with \\(1\\)"

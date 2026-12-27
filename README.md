@@ -61,8 +61,9 @@ EXPO_PUBLIC_WORDS_FEED_API_URL=http://192.168.x.x:4000/v1  # word bank API — m
 ```
 
 These are inlined into the bundle at build time, not read live, so restart Metro with
-`--clear` after editing (`npm run dev` already does). A release APK blocks cleartext HTTP,
-so `http://` values only work in a dev/debug build; EAS preview and production builds read
+`--clear` after editing (`npm run dev` already does). A production APK blocks cleartext HTTP,
+so `http://` values only work in a dev, debug or preview build (`app.config.js` allows it for
+`preview`, to test against a server on your LAN). EAS preview and production builds read
 `eas.json`'s `env` block instead.
 
 Running your own wiktapi instance is also how you get the languages the hosted one doesn't
