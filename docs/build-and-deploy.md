@@ -86,10 +86,10 @@ The `netlify.toml` file only controls *how* Netlify builds once it's already wat
 
 ## The API URL, per context
 - **Dev** → `.env.local` LAN IP (run the server with `HOST=0.0.0.0`, same Wi-Fi).
-- **Local preview APK** → pass HTTPS inline at build time.
+- **Local preview APK** → pass the URL inline at build time. A LAN `http://` address works too.
 - **EAS builds** → `eas.json` `env` (deployed HTTPS URL).
 - **Web build (Netlify)** → `netlify.toml` `build.environment` (deployed HTTPS URL).
-- Release/standalone builds **block cleartext HTTP** — anything non-dev must be HTTPS.
+- Production builds **block cleartext HTTP**, so they need HTTPS. `app.config.js` allows it for `preview` only.
 
 # NPM Scripts
 
@@ -138,9 +138,9 @@ Or copy the `.apk` to a phone and tap it (enable "install from unknown sources")
 
 **Signing:** the Expo/RN template signs release with the debug keystore by default, so `app-release.apk` installs on any device for personal/tester use. A real keystore is only needed for the Play Store.
 
-⚠️ **API URL gotcha:** `EXPO_PUBLIC_DICT_API_URL` is inlined into the JS bundle at Gradle build time (read from `.env`/env). A **release** APK blocks cleartext HTTP, so a `localhost`/LAN URL won't work — pass an HTTPS URL for the preview build:
+⚠️ **API URL gotcha:** `EXPO_PUBLIC_DICT_API_URL` is inlined into the JS bundle at Gradle build time (read from `.env`/env). Values passed inline win over `.env.local`. The preview build allows plain HTTP, so it can also use a server on your LAN, such as the test server from `word-bank-server/scripts/deploy_test_server.sh`:
 ```bash
-EXPO_PUBLIC_DICT_API_URL=https://your-api npm run build:apk:local:preview
+EXPO_PUBLIC_WORDS_FEED_API_URL=http://<pi-ip>:4001/v1 npm run build:apk:local:preview
 ```
 
 **vs. EAS:** `npm run build:apk` (cloud, 10–20 min, managed keystore, downloadable artifact) is still the path for distributing to testers. The local scripts are for fast, offline, throwaway builds. `eas build --local --platform android --profile preview` is a middle ground — runs on your machine but honours `eas.json` profiles/env.

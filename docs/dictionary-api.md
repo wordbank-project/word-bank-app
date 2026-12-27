@@ -144,7 +144,7 @@ EXPO_PUBLIC_DICT_API_URL=http://192.168.0.205:3000
 ```bash
 HOST=0.0.0.0 pnpm --filter @wiktapi/api run dev
 ```
-Cleartext HTTP is fine for dev-client (debug) builds; production must use HTTPS (iOS ATS / Android block cleartext in release).
+Cleartext HTTP is fine for dev-client (debug) and Android preview builds; production must use HTTPS (iOS ATS / Android block cleartext in release).
 
 ## Production hosting
 
