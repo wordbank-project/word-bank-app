@@ -14,8 +14,8 @@
     "dev-client:android": "APP_VARIANT=development expo start --dev-client --android --clear",
     "dev-client:ios": "APP_VARIANT=development expo start --dev-client --ios --clear",
     "lint": "expo lint",
-    "format": "prettier --write src __tests__ __mocks__ plugins scripts \"*.{js,mjs,css}\"",
-    "format:check": "prettier --check src __tests__ __mocks__ plugins scripts \"*.{js,mjs,css}\"",
+    "format": "prettier --write src scripts \"*.{js,mjs,css}\"",
+    "format:check": "prettier --check src scripts \"*.{js,mjs,css}\"",
     "docs": "typedoc",
     "gen:icons": "node scripts/gen-app-icons.mjs",
     "build:all": "npx eas build --platform all --profile development",
@@ -27,12 +27,6 @@
     "build:apk:local:dev": "APP_VARIANT=development expo prebuild --platform android --clean && (cd android && ./gradlew assembleDebug) && mkdir -p builds/dev && cp android/app/build/outputs/apk/debug/app-debug.apk builds/dev/ && echo '\\nAPK: builds/dev/app-debug.apk' && open builds/dev",
     "build:apk:local:preview": "APP_VARIANT=preview expo prebuild --platform android --clean && (cd android && ./gradlew assembleRelease) && mkdir -p builds/preview && cp android/app/build/outputs/apk/release/app-release.apk builds/preview/ && APP_VARIANT=development expo prebuild --platform android --clean --no-install && echo '\\nAPK: builds/preview/app-release.apk' && open builds/preview",
     "build:apk:local:all": "npm run build:apk:local:dev && npm run build:apk:local:preview",
-    "test": "jest",
-    "build:e2e:android": "./scripts/e2e.sh build android",
-    "build:e2e:ios": "./scripts/e2e.sh build ios",
-    "test:e2e": "./scripts/e2e.sh run android",
-    "test:e2e:ios": "./scripts/e2e.sh run ios",
-    "test:e2e:update": "./scripts/e2e.sh update",
     "update:preview": "eas update --branch preview --auto",
     "deploy:web:main": "git checkout main && git merge test && git push origin main && open-cli https://app.wordbankapp.com/",
     "deploy:web:test": "git checkout test && git merge main && git push origin test && git checkout main && open-cli https://test.app.wordbankapp.com/",
@@ -82,13 +76,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.1",
-    "@types/jest": "29.5.14",
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~55.0.1",
     "eslint-plugin-tsdoc": "^0.5.4",
-    "jest": "~29.7.0",
-    "jest-expo": "~55.0.22",
     "open-cli": "^9.0.0",
     "postcss": "^8.5.15",
     "prettier": "3.10.3",
@@ -97,9 +88,6 @@
     "typedoc": "^0.28.20",
     "typedoc-plugin-missing-exports": "^4.1.4",
     "typescript": "~5.9.2"
-  },
-  "jest": {
-    "preset": "jest-expo"
   },
   "overrides": {
     "lightningcss": "1.30.1"

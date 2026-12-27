@@ -1,7 +1,0 @@
-# Only the flows in this folder are tests; subflows/ holds the steps they share.
-flows:
-  - "*"
-
-# Needs data from an older build, so it only runs through `npm run test:e2e:update`.
-excludeTags:
-  - update

@@ -62,7 +62,7 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
 
     return (
         <View className="gap-4">
-            <Pressable testID="flash-card" onPress={handleFlip} className="min-h-56 justify-center rounded-2xl border border-accent bg-card p-6">
+            <Pressable onPress={handleFlip} className="min-h-56 justify-center rounded-2xl border border-accent bg-card p-6">
                 <Animated.View style={frontStyle} className="px-2">
                     <Text className="text-center text-3xl font-bold text-fg">{word.word}</Text>
                     {word.phonetic ? (

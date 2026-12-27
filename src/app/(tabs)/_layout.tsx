@@ -96,7 +96,6 @@ export default function TabLayout() {
                         options={{
                             title: "Search",
                             tabBarIcon: renderTabIcon('search'),
-                            tabBarButtonTestID: 'tab-search',
                         }}
                     />
                     <Tabs.Screen
@@ -104,7 +103,6 @@ export default function TabLayout() {
                         options={{
                             title: "Words",
                             tabBarIcon: renderTabIcon('list'),
-                            tabBarButtonTestID: 'tab-words',
                         }}
                     />
                     <Tabs.Screen
@@ -112,7 +110,6 @@ export default function TabLayout() {
                         options={{
                             title: "Library",
                             tabBarIcon: renderTabIcon('list-circle'),
-                            tabBarButtonTestID: 'tab-library',
                         }}
                     />
                     <Tabs.Screen
@@ -120,7 +117,6 @@ export default function TabLayout() {
                         options={{
                             title: "Memory",
                             tabBarIcon: renderTabIcon('alarm'),
-                            tabBarButtonTestID: 'tab-memory',
                         }}
                     />
                     <Tabs.Screen
@@ -128,7 +124,6 @@ export default function TabLayout() {
                         options={{
                             title: "More",
                             tabBarIcon: renderTabIcon('ellipsis-horizontal'),
-                            tabBarButtonTestID: 'tab-more',
                         }}
                     />
                     <Tabs.Screen

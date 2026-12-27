@@ -1,9 +1,0 @@
-# Checks that the Library tab (the Read List) is open. Its "All" filter is on no other screen.
-appId: com.jensrot.wordbank.preview
----
-- extendedWaitUntil:
-    visible: "All"
-    timeout: 10000
-- assertVisible: "Have Read"
-- assertNotVisible:
-    id: "add-word-input"

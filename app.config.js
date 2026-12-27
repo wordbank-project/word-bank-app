@@ -7,10 +7,6 @@ const IS_PREVIEW = process.env.APP_VARIANT === 'preview';
 // requirement. EAS/Play builds leave FDROID unset and keep OTA. See live.md.
 const FDROID = process.env.FDROID === '1';
 
-// The lowest iOS version the app runs on, for the app and every pod. Xcode 27 needs at
-// least 16: expo-router (SDK 55) uses an iOS 16 API without checking the version.
-const IOS_DEPLOYMENT_TARGET = '16.0';
-
 const appName = IS_DEV ? 'Word Bank (Dev)' : IS_PREVIEW ? 'Word Bank (Preview)' : 'Word Bank';
 const packageName = IS_DEV
     ? 'com.jensrot.wordbank.dev'
@@ -72,16 +68,10 @@ module.exports = {
                     cameraPermission: "Take a photo to use as your book cover."
                 }
             ],
-            [
-                "expo-build-properties",
-                {
-                    ios: { deploymentTarget: IOS_DEPLOYMENT_TARGET },
-                    // Android release builds block plain HTTP, and Expo only exempts the debug
-                    // variant. Allowed for `preview` only, to test against a server on the LAN;
-                    // `production` always uses HTTPS.
-                    ...(IS_PREVIEW ? { android: { usesCleartextTraffic: true } } : {}),
-                }
-            ],
+            // Android release builds block plain HTTP, and Expo only exempts the debug variant.
+            // Allowed for `preview` only, to test against a server on the LAN; `production`
+            // always uses HTTPS.
+            ...(IS_PREVIEW ? [["expo-build-properties", { android: { usesCleartextTraffic: true } }]] : []),
             [
                 "expo-splash-screen",
                 {
@@ -101,9 +91,7 @@ module.exports = {
             "expo-notifications",
             // No options needed — the plugin only customizes optional Android
             // picker-dialog theming; default OS styling is fine.
-            "@react-native-community/datetimepicker",
-            // Xcode 27 refuses pods that target iOS below 15. See the plugin's comment.
-            ["./plugins/with-pods-deployment-target", { minimum: IOS_DEPLOYMENT_TARGET }]
+            "@react-native-community/datetimepicker"
         ],
         experiments: {
             typedRoutes: true,
