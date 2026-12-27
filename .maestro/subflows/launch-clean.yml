@@ -1,0 +1,19 @@
+# Opens the app with no saved data, in the light theme.
+appId: com.jensrot.wordbank.preview
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tab-search"
+    timeout: 30000
+# Without a saved choice the app follows the phone's theme.
+- runFlow:
+    when:
+      visible:
+        id: "theme-toggle-dark"
+    commands:
+      - tapOn:
+          id: "theme-toggle-dark"
+- assertVisible:
+    id: "theme-toggle-light"

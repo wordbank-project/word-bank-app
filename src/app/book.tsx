@@ -973,6 +973,7 @@ export default function BookDetail() {
                                 <ClearableTextInput
                                     containerClassName="flex-1"
                                     className="rounded-lg border border-border-input bg-input p-3 text-[14px] android:leading-[21px] text-fg"
+                                    testID="add-word-input"
                                     placeholder={typedWordPlaceholder || "Add a word..."}
                                     placeholderTextColor={placeholderColor}
                                     value={input}
@@ -1288,6 +1289,7 @@ export default function BookDetail() {
                                                     multiline
                                                     autoCorrect
                                                     ref={sentenceRef}
+                                                    testID="word-sentence-input"
                                                     returnKeyType="next"
                                                     submitBehavior="submit"
                                                     // Close the keyboard and jump to the notes input after submitting the sentence
@@ -1364,6 +1366,7 @@ export default function BookDetail() {
                                 <React.Fragment>
                                     <ClearableTextInput
                                         ref={bookNotesInputRef}
+                                        testID="book-notes-input"
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                         style={{ textAlignVertical: 'top' }}
                                         placeholder="General notes about this book…"
@@ -1449,6 +1452,7 @@ export default function BookDetail() {
                                 <React.Fragment>
                                     <ClearableTextInput
                                         ref={reviewInputRef}
+                                        testID="review-input"
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
                                         style={{ textAlignVertical: 'top' }}
                                         placeholder="What did you think of this book?"

@@ -1,0 +1,7 @@
+# Run persistence.yml on the old build, install the new one over it, then run this.
+# `npm run test:e2e:update -- <old.apk> <new.apk>` does all three.
+appId: com.jensrot.wordbank.preview
+tags:
+  - update
+---
+- runFlow: subflows/check-saved-data.yml

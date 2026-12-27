@@ -1,0 +1,24 @@
+# Opens the app without clearing it and checks what persistence.yml saved.
+appId: com.jensrot.wordbank.preview
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: "tab-library"
+    timeout: 30000
+- assertVisible:
+    id: "theme-toggle-dark"
+- tapOn:
+    id: "tab-library"
+- tapOn: ".*The Saved Book.*"
+- extendedWaitUntil:
+    visible: "1 word"
+    timeout: 10000
+- assertVisible: "Test Author"
+- assertVisible: "1999"
+- scrollUntilVisible:
+    element: ".*The keepsake was still there\\." # iOS reads it as "SENTENCE, <sentence>"
+    direction: DOWN
+- assertVisible: "keepsake"
+- assertVisible: "Test definition of keepsake\\."

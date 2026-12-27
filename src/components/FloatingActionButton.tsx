@@ -49,6 +49,7 @@ export default function FloatingActionButton() {
                 // Native shadow/elevation kept inline (not expressible as classes reliably).
                 style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 4.65, elevation: 6 }}
                 onPress={handlePress}
+                testID="add-book-button"
                 hitSlop={8}
             >
                 <Text className="text-2xl font-bold leading-7 text-white">{showScrollTop ? '↑' : '+'}</Text>

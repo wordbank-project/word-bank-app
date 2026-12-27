@@ -1,0 +1,60 @@
+# Save book notes, a review and a rating, then reopen the book and check them.
+appId: com.jensrot.wordbank.preview
+---
+- runFlow: subflows/launch-clean.yml
+- runFlow:
+    file: subflows/create-book.yml
+    env:
+      TITLE: "The Reviewed Book"
+
+- scrollUntilVisible:
+    element: "Add book notes.*"
+    direction: DOWN
+- tapOn: "Add book notes.*"
+- tapOn:
+    id: "book-notes-input"
+- inputText: "The keeper hides the map."
+- tapOn: "Save"
+- extendedWaitUntil:
+    notVisible:
+      id: "book-notes-input"
+    timeout: 10000
+- assertVisible: "The keeper hides the map."
+
+- scrollUntilVisible:
+    element: "Add a review of the book.*"
+    direction: DOWN
+- tapOn: "Add a review of the book.*"
+- tapOn:
+    id: "review-input"
+- inputText: "Slow start, great ending."
+- tapOn: "Save"
+- extendedWaitUntil:
+    notVisible:
+      id: "review-input"
+    timeout: 10000
+- assertVisible: "Slow start, great ending."
+- tapOn: "3.5 stars"
+- assertVisible:
+    text: "3.5 stars"
+    selected: true
+- assertVisible:
+    text: "4 stars"
+    selected: false
+
+- runFlow: subflows/go-back.yml
+- runFlow: subflows/assert-on-library.yml
+- tapOn: ".*The Reviewed Book.*"
+- extendedWaitUntil:
+    visible: "Update read list"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Slow start, great ending."
+    direction: DOWN
+- assertVisible: "The keeper hides the map."
+- assertVisible:
+    text: "3.5 stars"
+    selected: true
+- assertVisible:
+    text: "4 stars"
+    selected: false

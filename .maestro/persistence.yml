@@ -1,0 +1,20 @@
+# The book, word and theme are still there after a restart. Leaves its data on the device:
+# data-survives-update.yml checks the same data after an update.
+appId: com.jensrot.wordbank.preview
+---
+- runFlow: subflows/launch-clean.yml
+- tapOn:
+    id: "theme-toggle-light"
+- assertVisible:
+    id: "theme-toggle-dark"
+- runFlow:
+    file: subflows/create-book.yml
+    env:
+      TITLE: "The Saved Book"
+- runFlow:
+    file: subflows/add-word.yml
+    env:
+      WORD: "keepsake"
+      SENTENCE: "The keepsake was still there."
+- stopApp
+- runFlow: subflows/check-saved-data.yml

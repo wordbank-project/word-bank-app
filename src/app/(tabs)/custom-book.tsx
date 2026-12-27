@@ -223,6 +223,7 @@ export default function CustomBookScreen() {
                     <View className="gap-1.5">
                         <Text className="text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Title</Text>
                         <ClearableTextInput
+                            testID="custom-book-title"
                             className="rounded-lg border bg-input pt-3 pr-3.5 pb-3 pl-3.5 text-[14px] android:leading-[21px] text-fg border-border-input"
                             placeholder={typedPlaceholder || "Loading..."}
                             placeholderTextColor={placeholderColor}
@@ -236,6 +237,7 @@ export default function CustomBookScreen() {
                         <Text className="text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Author</Text>
                         <ClearableTextInput
                             className="rounded-lg border border-border-input bg-input pt-3 pr-3.5 pb-3 pl-3.5 text-[14px] android:leading-[21px] text-fg"
+                            testID="custom-book-author"
                             placeholder={authorPlaceholder || (title ? "Author" : "Loading...")}
                             placeholderTextColor={placeholderColor}
                             value={author}
@@ -248,6 +250,7 @@ export default function CustomBookScreen() {
                         <Text className="text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Year</Text>
                         <ClearableTextInput
                             className="rounded-lg border border-border-input bg-input pt-3 pr-3.5 pb-3 pl-3.5 text-[14px] android:leading-[21px] text-fg"
+                            testID="custom-book-year"
                             placeholder={yearPlaceholder || (title ? "Year" : "Loading...")}
                             placeholderTextColor={placeholderColor}
                             value={year}
