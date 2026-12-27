@@ -82,11 +82,23 @@ function renderInline(line: string): React.ReactNode[] {
         }
         const key = pieces.length;
         if (boldItalic !== undefined) {
-            pieces.push(<Text key={key} className="font-semibold italic"><UprightEmojis text={boldItalic} /></Text>);
+            pieces.push(
+                <Text key={key} className="font-semibold italic">
+                    <UprightEmojis text={boldItalic} />
+                </Text>,
+            );
         } else if (bold !== undefined || underscoreBold !== undefined) {
-            pieces.push(<Text key={key} className="font-semibold"><UprightEmojis text={bold ?? underscoreBold} /></Text>);
+            pieces.push(
+                <Text key={key} className="font-semibold">
+                    <UprightEmojis text={bold ?? underscoreBold} />
+                </Text>,
+            );
         } else if (italic !== undefined || underscoreItalic !== undefined) {
-            pieces.push(<Text key={key} className="italic"><UprightEmojis text={italic ?? underscoreItalic} /></Text>);
+            pieces.push(
+                <Text key={key} className="italic">
+                    <UprightEmojis text={italic ?? underscoreItalic} />
+                </Text>,
+            );
         } else {
             pieces.push(<UprightEmojis key={key} text={code} />);
         }

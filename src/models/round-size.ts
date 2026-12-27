@@ -1,4 +1,4 @@
-// How many words a Memory round can be — any positive count, or "all" for every word in the pool. 
+// How many words a Memory round can be — any positive count, or "all" for every word in the pool.
 export type RoundSize = number | "all";
 export const ROUND_SIZE_OPTIONS: { value: RoundSize; label: string }[] = [
     { value: 5, label: "5" },

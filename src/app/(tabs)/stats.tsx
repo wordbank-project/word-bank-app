@@ -55,33 +55,37 @@ export default function StatsScreen() {
                 setStats(allStats);
                 setLoading(false);
             });
-        }, [])
+        }, []),
     );
 
     // An array of words with at least one rating (stillLearning or knewIt) (means it has been rated)
     // useMemo is used because we only redo the rated words count if it changes
     const allRatedWords: StruggleRow[] = useMemo((): StruggleRow[] => {
-        return words
-            // map() loops through the array and does the same action for each entry and returns a new array.
-            // Here it checks for each saved word if it has a stat, by scanning stats for a matching word using find().
-            .map((word: WordWithBook): StruggleRow | null => {
-                const stat = stats.find((s: WordStat) => s.word === word.word.trim().toLowerCase());
-                // Word with stat exists? We return the object with word and statm, otherwise return null
-                return stat ? { word, stat } : null;
-            })
-            // filter() runs a test on each entry and keeps only the ones where it returns true — here, "not null"
-            .filter((row: StruggleRow | null): row is StruggleRow => row !== null);
+        return (
+            words
+                // map() loops through the array and does the same action for each entry and returns a new array.
+                // Here it checks for each saved word if it has a stat, by scanning stats for a matching word using find().
+                .map((word: WordWithBook): StruggleRow | null => {
+                    const stat = stats.find((s: WordStat) => s.word === word.word.trim().toLowerCase());
+                    // Word with stat exists? We return the object with word and statm, otherwise return null
+                    return stat ? { word, stat } : null;
+                })
+                // filter() runs a test on each entry and keeps only the ones where it returns true — here, "not null"
+                .filter((row: StruggleRow | null): row is StruggleRow => row !== null)
+        );
     }, [words, stats]);
 
     // useMemo is used because we only redo the struggling count if it changes
     const strugglingWords: StruggleRow[] = useMemo(() => {
-        return allRatedWords
-            // filter() runs a test on each entry and keeps only the ones where it returns true — here, bigger than 0
-            .filter((row: StruggleRow) => row.stat.stillLearning > 0)
-            // sort() reorders the array() - here in descending order.
-            // b - a = decending (biggest first)
-            // a - b = ascending (smallest first)
-            .sort((a: StruggleRow, b: StruggleRow) => b.stat.stillLearning - a.stat.stillLearning);
+        return (
+            allRatedWords
+                // filter() runs a test on each entry and keeps only the ones where it returns true — here, bigger than 0
+                .filter((row: StruggleRow) => row.stat.stillLearning > 0)
+                // sort() reorders the array() - here in descending order.
+                // b - a = decending (biggest first)
+                // a - b = ascending (smallest first)
+                .sort((a: StruggleRow, b: StruggleRow) => b.stat.stillLearning - a.stat.stillLearning)
+        );
     }, [allRatedWords]);
 
     // useMemo is used because we only redo the total stats count if it changes
@@ -92,9 +96,12 @@ export default function StatsScreen() {
         // Same as: let sum = 0; for (const row of allRatedWords) { sum += row.stat.knewIt; }
         const knewItCount = allRatedWords.reduce((sum: number, row: StruggleRow) => sum + row.stat.knewIt, 0);
         // Same but for still learning
-        const stillLearningCount = allRatedWords.reduce((sum: number, row: StruggleRow) => sum + row.stat.stillLearning, 0);
+        const stillLearningCount = allRatedWords.reduce(
+            (sum: number, row: StruggleRow) => sum + row.stat.stillLearning,
+            0,
+        );
         const totalRatingsCount = knewItCount + stillLearningCount; // Just the total
-        const knewItRatePercentage = totalRatingsCount > 0 ? Math.round((knewItCount / totalRatingsCount) * 100) : 0; // e.g. (5/10) * 100 = 50% 
+        const knewItRatePercentage = totalRatingsCount > 0 ? Math.round((knewItCount / totalRatingsCount) * 100) : 0; // e.g. (5/10) * 100 = 50%
 
         // Returns an object with everything
         return { wordsTracked: allRatedWords.length, knewItCount, stillLearningCount, knewItRatePercentage };

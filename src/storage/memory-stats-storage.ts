@@ -45,7 +45,8 @@ export async function recordRating(word: string, knew: boolean): Promise<void> {
     const index = memoryStats.findIndex((stat) => stat.word === key);
 
     // existing word stat entry, we check if it exists already otherwise start at 0 everything
-    const existingWordStat: WordStat = index === -1 ? { word: key, stillLearning: 0, knewIt: 0, lastReviewedAt: 0 } : memoryStats[index];
+    const existingWordStat: WordStat =
+        index === -1 ? { word: key, stillLearning: 0, knewIt: 0, lastReviewedAt: 0 } : memoryStats[index];
 
     // Each call raises exactly one counter by 1, and neither ever goes down:
     //   knew = true  -> knewIt +1
@@ -73,7 +74,10 @@ export async function recordRating(word: string, knew: boolean): Promise<void> {
 export async function removeMemoryStat(word: string): Promise<void> {
     const key = word.trim().toLowerCase();
     const memoryStats = await getMemoryStats();
-    await setJSON(MEMORY_STATS_KEY, memoryStats.filter((stat) => stat.word !== key));
+    await setJSON(
+        MEMORY_STATS_KEY,
+        memoryStats.filter((stat) => stat.word !== key),
+    );
 }
 
 /**

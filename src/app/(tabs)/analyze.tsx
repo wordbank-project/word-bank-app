@@ -93,7 +93,6 @@ export default function AnalyzeScreen() {
     // Scroll to top button
     const { ref: scrollRef, onScroll, scrollEventThrottle } = useScrollViewScroll<KeyboardAwareScrollViewRef>();
 
-
     /** Scroll to top and highlight */
     function triggerHighlight(): void {
         scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -136,7 +135,7 @@ export default function AnalyzeScreen() {
         }
 
         setLoading(false);
-        if (result === 'rate-limited') {
+        if (result === "rate-limited") {
             console.warn("Analyze rate-limited — either this app's own limit or Groq's upstream limit.");
             startRateLimitCountdown();
             return false;
@@ -219,7 +218,8 @@ export default function AnalyzeScreen() {
                     />
                     <View className="flex-row items-center justify-between">
                         <Text className="flex-1 text-[11px] leading-3.75 text-faded">
-                            The language you type in is the language that gets analyzed; definitions are returned in your dictionary&apos;s language.{"\n\n"}
+                            The language you type in is the language that gets analyzed; definitions are returned in
+                            your dictionary&apos;s language.{"\n\n"}
                             Analysis is performed on the Word Bank server.
                         </Text>
                         <Text className="text-[11px] text-faded">
@@ -288,7 +288,9 @@ export default function AnalyzeScreen() {
                                     }
                                 }}
                             >
-                                <Text className="text-[13px] italic leading-4.5 text-secondary"><UprightEmojis text={exampleSentence} /></Text>
+                                <Text className="text-[13px] italic leading-4.5 text-secondary">
+                                    <UprightEmojis text={exampleSentence} />
+                                </Text>
                             </Pressable>
                         ))}
                     </View>

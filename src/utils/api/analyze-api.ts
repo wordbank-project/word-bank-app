@@ -1,12 +1,12 @@
-import type { BookTextKind } from '@/models/book-text-kind';
-import type { SentenceAnalysis } from '@/models/sentence-analysis';
+import type { BookTextKind } from "@/models/book-text-kind";
+import type { SentenceAnalysis } from "@/models/sentence-analysis";
 
-import { FEED_API_BASE_URL } from '@/utils/api/feed-api-base';
-import { isAbortError } from '@/utils/is-abort-error';
+import { FEED_API_BASE_URL } from "@/utils/api/feed-api-base";
+import { isAbortError } from "@/utils/is-abort-error";
 
 // Asks the Word Bank server to analyze a sentence, or a book's notes or review, returning the AI's explanation.
 
-// Waits up to 25 seconds for a response, then aborts. The server itself has a 20-second timeout, 
+// Waits up to 25 seconds for a response, then aborts. The server itself has a 20-second timeout,
 // so this is just a bit longer to allow for network latency.
 const ANALYZE_TIMEOUT_MS = 25_000;
 
@@ -31,25 +31,25 @@ const MAX_BOOK_TEXT_MEANING_LENGTH = 3000;
  * @returns The cleaned string, or `''` if the input was not a string.
  */
 function cleanString(value: unknown, max: number, keepParagraphs: boolean = false): string {
-    if (typeof value !== 'string') {
-        return '';
+    if (typeof value !== "string") {
+        return "";
     }
     if (!keepParagraphs) {
-        return value.replace(/\s+/g, ' ').trim().slice(0, max);
+        return value.replace(/\s+/g, " ").trim().slice(0, max);
     }
     // Per line: keep the leading indent (tabs as 2 spaces — FormattedText reads it
     // for nested bullets), collapse the rest of the spaces/tabs, drop trailing ones;
     // then cap blank-line runs at one (a paragraph break).
     return value
-        .replace(/\r\n?/g, '\n')
-        .split('\n')
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
         .map((line) => {
-            const indent = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '  ');
-            const content = line.trim().replace(/[ \t]+/g, ' ');
-            return content ? indent + content : '';
+            const indent = (/^[ \t]*/.exec(line)?.[0] ?? "").replace(/\t/g, "  ");
+            const content = line.trim().replace(/[ \t]+/g, " ");
+            return content ? indent + content : "";
         })
-        .join('\n')
-        .replace(/\n{3,}/g, '\n\n')
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
         .trim()
         .slice(0, max);
 }
@@ -64,7 +64,7 @@ function cleanString(value: unknown, max: number, keepParagraphs: boolean = fals
  * @returns The parsed analysis, or `null` if the response was malformed.
  */
 function parseAnalysis(data: unknown, maxLength: number, keepParagraphs: boolean): SentenceAnalysis | null {
-    if (typeof data !== 'object' || data === null) {
+    if (typeof data !== "object" || data === null) {
         return null;
     }
     const meaning = cleanString((data as Record<string, unknown>).meaning, maxLength, keepParagraphs);
@@ -91,21 +91,21 @@ async function postAnalyze(
     maxLength: number,
     keepParagraphs: boolean,
     signal?: AbortSignal,
-): Promise<SentenceAnalysis | null | 'rate-limited'> {
+): Promise<SentenceAnalysis | null | "rate-limited"> {
     try {
         const controller = new AbortController();
         const onAbort = () => controller.abort();
-        signal?.addEventListener('abort', onAbort);
+        signal?.addEventListener("abort", onAbort);
         const timeout = setTimeout(() => controller.abort(), ANALYZE_TIMEOUT_MS);
         try {
             const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
                 signal: controller.signal,
             });
             if (res.status === 429) {
-                return 'rate-limited';
+                return "rate-limited";
             }
             if (!res.ok) {
                 return null;
@@ -114,7 +114,7 @@ async function postAnalyze(
             return parseAnalysis(data, maxLength, keepParagraphs);
         } finally {
             clearTimeout(timeout);
-            signal?.removeEventListener('abort', onAbort);
+            signal?.removeEventListener("abort", onAbort);
         }
     } catch (error) {
         if (!isAbortError(error)) {
@@ -137,8 +137,8 @@ export async function analyzeSentence(
     text: string,
     lang: string,
     signal?: AbortSignal,
-): Promise<SentenceAnalysis | null | 'rate-limited'> {
-    const sentence = text.replace(/\s+/g, ' ').trim();
+): Promise<SentenceAnalysis | null | "rate-limited"> {
+    const sentence = text.replace(/\s+/g, " ").trim();
     if (!sentence || sentence.length > MAX_SENTENCE_LENGTH) {
         return null;
     }
@@ -168,8 +168,8 @@ async function analyzeBookText(
     lang: string,
     book: { title: string; author: string },
     signal?: AbortSignal,
-): Promise<SentenceAnalysis | null | 'rate-limited'> {
-    const trimmedText = text.replace(/\s+/g, ' ').trim().slice(0, MAX_BOOK_TEXT_LENGTH);
+): Promise<SentenceAnalysis | null | "rate-limited"> {
+    const trimmedText = text.replace(/\s+/g, " ").trim().slice(0, MAX_BOOK_TEXT_LENGTH);
     if (!trimmedText) {
         return null;
     }
@@ -198,8 +198,8 @@ export async function analyzeBookNotes(
     lang: string,
     book: { title: string; author: string },
     signal?: AbortSignal,
-): Promise<SentenceAnalysis | null | 'rate-limited'> {
-    return analyzeBookText('notes', notes, lang, book, signal);
+): Promise<SentenceAnalysis | null | "rate-limited"> {
+    return analyzeBookText("notes", notes, lang, book, signal);
 }
 
 /**
@@ -217,6 +217,6 @@ export async function analyzeBookReview(
     lang: string,
     book: { title: string; author: string },
     signal?: AbortSignal,
-): Promise<SentenceAnalysis | null | 'rate-limited'> {
-    return analyzeBookText('review', review, lang, book, signal);
+): Promise<SentenceAnalysis | null | "rate-limited"> {
+    return analyzeBookText("review", review, lang, book, signal);
 }

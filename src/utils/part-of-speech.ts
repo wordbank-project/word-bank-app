@@ -7,27 +7,27 @@ import { ACCENT } from "@/styles/global";
 // Distinct colours per part of speech. Mid-tone hues that read on both light and
 // dark surfaces; anything not listed falls back to ACCENT via `posColor`.
 export const POS_COLORS: Record<string, string> = {
-    noun: '#3b82f6',       // blue
-    verb: '#10b981',       // green
-    adjective: '#f59e0b',  // amber
-    adverb: '#8b5cf6',     // purple
+    noun: "#3b82f6", // blue
+    verb: "#10b981", // green
+    adjective: "#f59e0b", // amber
+    adverb: "#8b5cf6", // purple
 };
 
 // Abbreviations / variants → canonical key.
 const POS_ALIASES: Record<string, string> = {
-    adj: 'adjective',
-    adv: 'adverb',
-    intj: 'interjection',
-    prep: 'preposition',
-    conj: 'conjunction',
-    pron: 'pronoun',
-    num: 'numeral',
-    art: 'article',
+    adj: "adjective",
+    adv: "adverb",
+    intj: "interjection",
+    prep: "preposition",
+    conj: "conjunction",
+    pron: "pronoun",
+    num: "numeral",
+    art: "article",
 };
 
 // The four main parts of speech, in the order chips/headers should appear;
 // anything else sorts after these (alphabetically).
-export const POS_ORDER = ['noun', 'verb', 'adjective', 'adverb'];
+export const POS_ORDER = ["noun", "verb", "adjective", "adverb"];
 
 /**
  * Lowercase, trim, and fold known abbreviations to a single canonical key.
@@ -36,7 +36,7 @@ export const POS_ORDER = ['noun', 'verb', 'adjective', 'adverb'];
  * @returns The canonical, lowercase part-of-speech key.
  */
 export function normalizePos(raw: string): string {
-    const pos = (raw ?? '').trim().toLowerCase();
+    const pos = (raw ?? "").trim().toLowerCase();
     return POS_ALIASES[pos] ?? pos;
 }
 

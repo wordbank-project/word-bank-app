@@ -1,6 +1,6 @@
-import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback } from 'react';
-import { BackHandler } from 'react-native';
+import { router, useFocusEffect, type Href } from "expo-router";
+import { useCallback } from "react";
+import { BackHandler } from "react-native";
 
 /**
  * Sends the Android back press to a specific route while this screen is focused.
@@ -11,11 +11,11 @@ import { BackHandler } from 'react-native';
 export function useBackTo(href: Href): void {
     useFocusEffect(
         useCallback(() => {
-            const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            const sub = BackHandler.addEventListener("hardwareBackPress", () => {
                 router.navigate(href);
                 return true; // handled — don't let the navigator/system also act
             });
             return () => sub.remove();
-        }, [href])
+        }, [href]),
     );
 }

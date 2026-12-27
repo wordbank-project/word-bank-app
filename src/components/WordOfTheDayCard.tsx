@@ -1,21 +1,21 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
 
-import { useColorScheme } from '@/context/theme-context';
+import { useColorScheme } from "@/context/theme-context";
 
-import { HIGHLIGHT_BORDER_STYLE, useHighlightFlash } from '@/hooks/use-highlight-flash';
+import { HIGHLIGHT_BORDER_STYLE, useHighlightFlash } from "@/hooks/use-highlight-flash";
 
-import type { WordEntry } from '@/models/word-entry';
-import { getWordOfTheDay, setWordOfTheDay } from '@/storage/engagement-storage';
-import { ACCENT, Colors, Fonts } from '@/styles/global';
+import type { WordEntry } from "@/models/word-entry";
+import { getWordOfTheDay, setWordOfTheDay } from "@/storage/engagement-storage";
+import { ACCENT, Colors, Fonts } from "@/styles/global";
 
-import { alertDialog } from '@/utils/alert-dialog';
-import { capitalizePosLabel } from '@/utils/part-of-speech';
-import { dayKey } from '@/utils/streak';
-import { fetchDefinition } from '@/utils/api/words-api';
-import { fetchMostSavedWords } from '@/utils/api/words-feed-api';
+import { alertDialog } from "@/utils/alert-dialog";
+import { capitalizePosLabel } from "@/utils/part-of-speech";
+import { dayKey } from "@/utils/streak";
+import { fetchDefinition } from "@/utils/api/words-api";
+import { fetchMostSavedWords } from "@/utils/api/words-feed-api";
 
 /**
  * Explains the feature in a one-time notice. Also shown before revealing, so the user
@@ -32,9 +32,21 @@ function handleInfoPress(): void {
 // Offline fallback pool — the deterministic daily pick works even without the
 // feed server (mirrors the curated suggestion list used elsewhere).
 const FALLBACK_WORDS = [
-    'serendipity', 'ephemeral', 'melancholy', 'resilience', 'eloquent',
-    'ambiguous', 'tenacious', 'vivid', 'profound', 'meticulous',
-    'candid', 'perseverance', 'whimsical', 'diligent', 'luminous',
+    "serendipity",
+    "ephemeral",
+    "melancholy",
+    "resilience",
+    "eloquent",
+    "ambiguous",
+    "tenacious",
+    "vivid",
+    "profound",
+    "meticulous",
+    "candid",
+    "perseverance",
+    "whimsical",
+    "diligent",
+    "luminous",
 ];
 
 /**
@@ -105,7 +117,7 @@ export default function WordOfTheDayCard() {
         }
         let cancelled = false;
         setLoadingDef(true);
-        fetchDefinition(word, 'en')
+        fetchDefinition(word, "en")
             .then((e) => {
                 if (!cancelled) {
                     setEntry(e);
@@ -143,9 +155,7 @@ export default function WordOfTheDayCard() {
     return (
         <View className="relative mb-2 rounded-[10px] bg-card p-3.5">
             <View className="flex-row items-center justify-between">
-                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
-                    Word of the day
-                </Text>
+                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Word of the day</Text>
                 <Pressable
                     onPress={handleInfoPress}
                     hitSlop={8}

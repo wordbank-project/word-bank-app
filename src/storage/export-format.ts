@@ -54,7 +54,8 @@ export function stripLocalCoverUri(coverI: string): string {
     if (!coverI) {
         return coverI;
     }
-    const isPortable: boolean = !coverI.includes("://") || coverI.startsWith("http://") || coverI.startsWith("https://");
+    const isPortable: boolean =
+        !coverI.includes("://") || coverI.startsWith("http://") || coverI.startsWith("https://");
     if (isPortable) {
         return coverI;
     }
@@ -115,7 +116,8 @@ function sanitizeWordEntry(raw: unknown): WordEntry | null {
         definition: optionalString(raw.definition) ?? "",
         exampleSentence: optionalString(raw.exampleSentence),
         definitions: definitions.length > 0 ? definitions : undefined,
-        selectedDefinition: selectedDefinition !== undefined && definitions[selectedDefinition] ? selectedDefinition : undefined,
+        selectedDefinition:
+            selectedDefinition !== undefined && definitions[selectedDefinition] ? selectedDefinition : undefined,
         sentence: optionalString(raw.sentence),
         notes: optionalString(raw.notes),
         addedAt: optionalNumber(raw.addedAt),
@@ -145,7 +147,9 @@ function sanitizeBookAnalysis<Field extends BookTextKind>(
     if (!meaning || !text || !lang || createdAt === undefined) {
         return undefined;
     }
-    return { meaning, [textField]: text, lang, createdAt } as Record<Field | "meaning" | "lang", string> & { createdAt: number };
+    return { meaning, [textField]: text, lang, createdAt } as Record<Field | "meaning" | "lang", string> & {
+        createdAt: number;
+    };
 }
 
 /**
@@ -157,13 +161,20 @@ function sanitizeBookAnalysis<Field extends BookTextKind>(
  * @returns The sanitized book, or null if unusable.
  */
 function sanitizeReadListBook(raw: unknown): ReadListBook | null {
-    if (!isRecord(raw) || typeof raw.key !== "string" || raw.key.trim() === "" || typeof raw.title !== "string" || raw.title.trim() === "") {
+    if (
+        !isRecord(raw) ||
+        typeof raw.key !== "string" ||
+        raw.key.trim() === "" ||
+        typeof raw.title !== "string" ||
+        raw.title.trim() === ""
+    ) {
         return null;
     }
 
-    const status: ReadStatus = typeof raw.status === "string" && READ_STATUS_ORDER.includes(raw.status as ReadStatus)
-        ? (raw.status as ReadStatus)
-        : "want";
+    const status: ReadStatus =
+        typeof raw.status === "string" && READ_STATUS_ORDER.includes(raw.status as ReadStatus)
+            ? (raw.status as ReadStatus)
+            : "want";
     const rating: number | undefined = optionalNumber(raw.rating);
 
     return {
@@ -190,7 +201,13 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
  * @returns The sanitized entry, or null if unusable.
  */
 function sanitizeAnalysisEntry(raw: unknown): AnalysisHistoryEntry | null {
-    if (!isRecord(raw) || typeof raw.text !== "string" || raw.text.trim() === "" || typeof raw.lang !== "string" || raw.lang.trim() === "") {
+    if (
+        !isRecord(raw) ||
+        typeof raw.text !== "string" ||
+        raw.text.trim() === "" ||
+        typeof raw.lang !== "string" ||
+        raw.lang.trim() === ""
+    ) {
         return null;
     }
     const analysis: unknown = raw.analysis;
@@ -253,7 +270,9 @@ export function parseImportFile(raw: string): SanitizedImport {
         throw new ImportFormatError("This file doesn't look like a Word Bank backup.");
     }
     if (formatVersion > CURRENT_FORMAT_VERSION) {
-        throw new ImportFormatError("This backup was made by a newer version of Word Bank — update the app to import it.");
+        throw new ImportFormatError(
+            "This backup was made by a newer version of Word Bank — update the app to import it.",
+        );
     }
 
     // We sanitize each part of the file
@@ -304,7 +323,7 @@ export function parseImportFile(raw: string): SanitizedImport {
         }
     }
 
-    // Return the sanitized data object plus how many entries were dropped from each array. 
+    // Return the sanitized data object plus how many entries were dropped from each array.
     return {
         data: {
             formatName: EXPORT_FORMAT_NAME,
@@ -360,9 +379,18 @@ export function mergeWords(existing: WordEntry[], incoming: WordEntry[]): WordMe
  * @returns The merged, re-capped list (newest first) and how many were newly added.
  */
 export function mergeAnalyses(existing: AnalysisHistoryEntry[], incoming: AnalysisHistoryEntry[]): AnalysesMergeResult {
-    const { merged, added } = mergeByKey(existing, incoming, (e: AnalysisHistoryEntry) => `${e.lang}:${e.text.trim().toLowerCase()}`);
+    const { merged, added } = mergeByKey(
+        existing,
+        incoming,
+        (e: AnalysisHistoryEntry) => `${e.lang}:${e.text.trim().toLowerCase()}`,
+    );
     // sort decending by createdAt, then slice to the max number of entries allowed
-    return { merged: merged.sort((a: AnalysisHistoryEntry, b: AnalysisHistoryEntry) => b.createdAt - a.createdAt).slice(0, MAX_ANALYSES_ENTRIES), added };
+    return {
+        merged: merged
+            .sort((a: AnalysisHistoryEntry, b: AnalysisHistoryEntry) => b.createdAt - a.createdAt)
+            .slice(0, MAX_ANALYSES_ENTRIES),
+        added,
+    };
 }
 
 /**

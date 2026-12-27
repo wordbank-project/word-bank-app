@@ -1,6 +1,6 @@
 /* Utility functions for working with dictionaries and APIs. */
 
-import { isAbortError } from '@/utils/is-abort-error';
+import { isAbortError } from "@/utils/is-abort-error";
 
 /**
  * Fetches a URL with a timeout.
@@ -14,9 +14,9 @@ export async function timedFetch(url: string, init?: RequestInit): Promise<Respo
         return await fetch(url, { ...init, signal: abort.signal });
     } catch (e) {
         if (isAbortError(e)) {
-            throw new Error('Dictionary request timed out. Try again.');
+            throw new Error("Dictionary request timed out. Try again.");
         }
-        throw new Error('Could not reach dictionary. Check your connection.');
+        throw new Error("Could not reach dictionary. Check your connection.");
     } finally {
         clearTimeout(timer);
     }

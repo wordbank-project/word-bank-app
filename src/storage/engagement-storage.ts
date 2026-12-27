@@ -1,11 +1,11 @@
-import { getJSON, setJSON } from '@/storage/storage';
+import { getJSON, setJSON } from "@/storage/storage";
 
 // Engagement state: the daily word goal and the word-of-the-day reveal.
 // Both are small, local-only values (AsyncStorage), in line with the app's
 // no-account, no-tracking design.
 
-const GOAL_KEY = 'daily_word_goal';
-const WOTD_KEY = 'word_of_the_day';
+const GOAL_KEY = "daily_word_goal";
+const WOTD_KEY = "word_of_the_day";
 
 const DEFAULT_GOAL = 3;
 

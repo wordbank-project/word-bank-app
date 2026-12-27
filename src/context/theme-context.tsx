@@ -1,10 +1,4 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-    type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Appearance, Platform, useColorScheme as useSystemColorScheme } from "react-native";
 
 import { getTheme, setTheme } from "@/storage/theme-storage";
@@ -18,7 +12,7 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType>({
     colorScheme: "light",
-    toggleTheme: () => { },
+    toggleTheme: () => {},
 });
 
 /**
@@ -33,15 +27,15 @@ const ThemeContext = createContext<ThemeContextType>({
  * @returns The color scheme to seed `useState` with.
  */
 function getInitialColorScheme(system: ColorScheme): ColorScheme {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    if (Platform.OS !== "web" || typeof document === "undefined") {
         return system;
     }
     const fromHtml = document.documentElement.dataset.theme;
-    return fromHtml === 'light' || fromHtml === 'dark' ? fromHtml : system;
+    return fromHtml === "light" || fromHtml === "dark" ? fromHtml : system;
 }
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-    const system: ColorScheme = useSystemColorScheme() === 'dark' ? 'dark' : 'light';
+    const system: ColorScheme = useSystemColorScheme() === "dark" ? "dark" : "light";
     const [colorScheme, setColorScheme] = useState<ColorScheme>(() => getInitialColorScheme(system));
     useEffect(() => {
         // Restore the saved theme on launch; keep the system default if none saved.
@@ -57,7 +51,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     // - Web: set `<html data-theme>`, which global.css puts above the media query.
     useEffect(() => {
         Appearance.setColorScheme?.(colorScheme);
-        if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        if (Platform.OS === "web" && typeof document !== "undefined") {
             document.documentElement.dataset.theme = colorScheme;
         }
     }, [colorScheme]);
@@ -66,15 +60,10 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
         const next: ColorScheme = colorScheme === "light" ? "dark" : "light";
         setColorScheme(next);
         // persist the choice to device storage
-        setTheme(next)
-            .catch((error) => (console.error(error)));
+        setTheme(next).catch((error) => console.error(error));
     }
 
-    return (
-        <ThemeContext.Provider value={{ colorScheme, toggleTheme }}>
-            {children}
-        </ThemeContext.Provider>
-    );
+    return <ThemeContext.Provider value={{ colorScheme, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeContextType {

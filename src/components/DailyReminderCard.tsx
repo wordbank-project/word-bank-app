@@ -65,14 +65,16 @@ export default function DailyReminderCard({
                 <View className="gap-3 border-t border-border pt-3">
                     <Pressable onPress={onOpenTimePicker} className="flex-row items-center justify-between">
                         <Text className="text-sm text-muted">Remind me at:</Text>
-                        <Text className="text-sm font-semibold text-accent">
-                            {formatTime(hour, minute)} ›
-                        </Text>
+                        <Text className="text-sm font-semibold text-accent">{formatTime(hour, minute)} ›</Text>
                     </Pressable>
 
                     <View className="gap-2">
                         <Text className="text-sm text-muted">Words to practice</Text>
-                        <SizeChipRow value={wordCountTarget} onChange={onWordCountChange} maxAllowedInputValue={maxAllowedInputValue} />
+                        <SizeChipRow
+                            value={wordCountTarget}
+                            onChange={onWordCountChange}
+                            maxAllowedInputValue={maxAllowedInputValue}
+                        />
                     </View>
 
                     {Platform.OS === "ios" && showIosTimePicker ? (

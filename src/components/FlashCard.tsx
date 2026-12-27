@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 
 import { Pressable, Text, View } from "react-native";
-import Animated, { interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, {
+    interpolate,
+    ReduceMotion,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from "react-native-reanimated";
 
 import { openWord } from "@/utils/open-book";
 
@@ -62,7 +68,10 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
 
     return (
         <View className="gap-4">
-            <Pressable onPress={handleFlip} className="min-h-56 justify-center rounded-2xl border border-accent bg-card p-6">
+            <Pressable
+                onPress={handleFlip}
+                className="min-h-56 justify-center rounded-2xl border border-accent bg-card p-6"
+            >
                 <Animated.View style={frontStyle} className="px-2">
                     <Text className="text-center text-3xl font-bold text-fg">{word.word}</Text>
                     {word.phonetic ? (
@@ -81,7 +90,9 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
                     <Text className="mt-2 text-center text-xs italic capitalize text-accent">{word.partOfSpeech}</Text>
                     <Text className="mt-2 text-center text-base leading-6 text-body">{word.definition}</Text>
                     {backSentence ? (
-                        <Text className="mt-4 text-center text-sm italic leading-5 text-muted">“<UprightEmojis text={backSentence} />”</Text>
+                        <Text className="mt-4 text-center text-sm italic leading-5 text-muted">
+                            “<UprightEmojis text={backSentence} />”
+                        </Text>
                     ) : null}
                 </Animated.View>
             </Pressable>
@@ -101,10 +112,7 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
                     >
                         <Text className="font-semibold text-fg">Still learning</Text>
                     </Pressable>
-                    <Pressable
-                        onPress={() => onRate(true)}
-                        className="flex-1 items-center rounded-xl bg-accent p-3.5"
-                    >
+                    <Pressable onPress={() => onRate(true)} className="flex-1 items-center rounded-xl bg-accent p-3.5">
                         <Text className="font-semibold text-white">Knew it</Text>
                     </Pressable>
                 </View>

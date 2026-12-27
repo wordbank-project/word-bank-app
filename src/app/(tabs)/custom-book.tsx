@@ -1,37 +1,37 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 
-import { router, useLocalSearchParams } from 'expo-router';
-import { randomBooks } from 'random-reads';
-import { Platform, Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-controller';
+import { router, useLocalSearchParams } from "expo-router";
+import { randomBooks } from "random-reads";
+import { Platform, Pressable, Text, View } from "react-native";
+import { KeyboardAwareScrollView, KeyboardToolbar } from "react-native-keyboard-controller";
 
-import ClearableTextInput from '@/components/ClearableTextInput';
-import CoverImage from '@/components/CoverImage';
-import CoverPlaceholder from '@/components/CoverPlaceholder';
-import CoverModal from '@/components/modal/CoverModal';
-import ReadStatusSelector from '@/components/ReadStatusSelector';
+import ClearableTextInput from "@/components/ClearableTextInput";
+import CoverImage from "@/components/CoverImage";
+import CoverPlaceholder from "@/components/CoverPlaceholder";
+import CoverModal from "@/components/modal/CoverModal";
+import ReadStatusSelector from "@/components/ReadStatusSelector";
 
-import { useColorScheme } from '@/context/theme-context';
-import { useReadListFilter } from '@/context/read-list-filter-context';
+import { useColorScheme } from "@/context/theme-context";
+import { useReadListFilter } from "@/context/read-list-filter-context";
 
-import { useResolvedSuggestions } from '@/hooks/use-resolved-suggestions';
-import { useSavedLanguage } from '@/context/language-context';
-import { useTypewriterPlaceholder } from '@/hooks/use-typewriter-placeholder';
+import { useResolvedSuggestions } from "@/hooks/use-resolved-suggestions";
+import { useSavedLanguage } from "@/context/language-context";
+import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 
-import type { ReadStatus } from '@/models/read-list-book';
+import type { ReadStatus } from "@/models/read-list-book";
 
-import { upsertReadListBook } from '@/storage/read-list-storage';
+import { upsertReadListBook } from "@/storage/read-list-storage";
 
-import { Colors } from '@/styles/global';
+import { Colors } from "@/styles/global";
 
-import { coverUri as toCoverUri } from '@/utils/cover-uri';
-import { openBook } from '@/utils/open-book';
-import { pickCoverImage } from '@/utils/pick-cover-image';
-import { fetchCoverId } from '@/utils/api/book-cover-api';
-import { fetchSuggestions } from '@/utils/api/suggestions-api';
-import { sanitizeYearInput } from '@/utils/numeric-text-input';
+import { coverUri as toCoverUri } from "@/utils/cover-uri";
+import { openBook } from "@/utils/open-book";
+import { pickCoverImage } from "@/utils/pick-cover-image";
+import { fetchCoverId } from "@/utils/api/book-cover-api";
+import { fetchSuggestions } from "@/utils/api/suggestions-api";
+import { sanitizeYearInput } from "@/utils/numeric-text-input";
 
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused } from "@react-navigation/native";
 
 /**
  * The Custom Book screen: create a book by hand, with an AI-suggested example as the
@@ -41,12 +41,12 @@ export default function CustomBookScreen() {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
-    const [title, setTitle] = useState<string>('');
-    const [author, setAuthor] = useState<string>('');
-    const [year, setYear] = useState<string>('');
+    const [title, setTitle] = useState<string>("");
+    const [author, setAuthor] = useState<string>("");
+    const [year, setYear] = useState<string>("");
     const [coverUri, setCoverUri] = useState<string | null>(null);
     const [coverVisible, setCoverVisible] = useState<boolean>(false);
-    const [readStatus, setReadStatus] = useState<ReadStatus>('want');
+    const [readStatus, setReadStatus] = useState<ReadStatus>("want");
 
     // Restores the saved dictionary language from AsyncStorage on mount.
     const { language, languageReady } = useSavedLanguage();
@@ -77,19 +77,19 @@ export default function CustomBookScreen() {
     // We find the author and year that is linked to the suggested title
     const matchedSuggestion = (suggestions ?? []).find((suggestion) => suggestion.title === placeHolderTitle);
 
-    // When the matched suggestion changes, 
-    // we update the author and year placeholders to match the new suggestion 
+    // When the matched suggestion changes,
+    // we update the author and year placeholders to match the new suggestion
     // from the AI or fallback list array of objects.
-    const [authorPlaceholder, setAuthorPlaceholder] = useState<string>('');
-    const [yearPlaceholder, setYearPlaceholder] = useState<string>('');
+    const [authorPlaceholder, setAuthorPlaceholder] = useState<string>("");
+    const [yearPlaceholder, setYearPlaceholder] = useState<string>("");
 
     // The suggested book's OpenLibrary cover id, '' while loading or if there's none.
-    const [suggestedCoverId, setSuggestedCoverId] = useState<string>('');
+    const [suggestedCoverId, setSuggestedCoverId] = useState<string>("");
 
     // A picked image always wins. The suggested cover only counts while the title and
     // author are untouched, since it may not match the user's own.
-    const bookCover: string = coverUri ?? (title.trim() || author.trim() ? '' : suggestedCoverId);
-    const bookCoverUri: string | null = toCoverUri(bookCover, 'M');
+    const bookCover: string = coverUri ?? (title.trim() || author.trim() ? "" : suggestedCoverId);
+    const bookCoverUri: string | null = toCoverUri(bookCover, "M");
 
     // If the user navigates to this screen with a title query param, prefill the title input with it.
     const { title: titleQueryParam } = useLocalSearchParams<{ title?: string }>();
@@ -100,8 +100,8 @@ export default function CustomBookScreen() {
     useEffect(() => {
         if (titleQueryParam) {
             setTitle(titleQueryParam);
-            setAuthorPlaceholder('');
-            setYearPlaceholder('');
+            setAuthorPlaceholder("");
+            setYearPlaceholder("");
             router.setParams({ title: undefined });
         }
     }, [titleQueryParam]);
@@ -116,7 +116,7 @@ export default function CustomBookScreen() {
 
     // Looks up the suggested book's cover.
     useEffect(() => {
-        setSuggestedCoverId('');
+        setSuggestedCoverId("");
         if (!matchedSuggestion) {
             return;
         }
@@ -164,13 +164,13 @@ export default function CustomBookScreen() {
 
         setFilter(readStatus);
 
-        router.navigate('/(tabs)/read-list');
+        router.navigate("/(tabs)/read-list");
         openBook({ key, title: bookTitle, author: bookAuthor, year: bookYear, cover_i: bookCover });
-        setTitle('');
-        setAuthor('');
-        setYear('');
+        setTitle("");
+        setAuthor("");
+        setYear("");
         setCoverUri(null);
-        setReadStatus('want');
+        setReadStatus("want");
     }
 
     /**
@@ -206,7 +206,7 @@ export default function CustomBookScreen() {
                         >
                             <CoverImage
                                 // Remounts per cover, so each one gets its own loading state.
-                                key={bookCoverUri ?? 'none'}
+                                key={bookCoverUri ?? "none"}
                                 uri={bookCoverUri}
                                 className="h-32 w-24 rounded-lg"
                                 placeholder={<CoverPlaceholder size={32} />}
@@ -215,7 +215,7 @@ export default function CustomBookScreen() {
                         <CoverModal uri={bookCoverUri} visible={coverVisible} onClose={() => setCoverVisible(false)} />
                         <Pressable className="rounded-lg border border-accent px-4 py-2" onPress={handlePickImage}>
                             <Text className="text-sm font-medium text-accent">
-                                {coverUri ? 'Change image' : 'Pick cover image'}
+                                {coverUri ? "Change image" : "Pick cover image"}
                             </Text>
                         </Pressable>
                     </View>
@@ -256,7 +256,7 @@ export default function CustomBookScreen() {
                             // (e.g. "-400") needs a keyboard that actually offers one.
                             // "numbers-and-punctuation" is iOS-only; RN silently falls back to
                             // the default keyboard elsewhere, which still has a "-" key.
-                            keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'}
+                            keyboardType={Platform.OS === "ios" ? "numbers-and-punctuation" : "default"}
                             maxLength={5}
                             returnKeyType="done"
                             onSubmitEditing={handleCreate}
@@ -264,7 +264,9 @@ export default function CustomBookScreen() {
                     </View>
 
                     <View className="gap-1.5">
-                        <Text className="text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Reading status</Text>
+                        <Text className="text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">
+                            Reading status
+                        </Text>
                         <ReadStatusSelector value={readStatus} onChange={setReadStatus} />
                     </View>
 

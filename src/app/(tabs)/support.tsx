@@ -23,8 +23,7 @@ const DONATE_LINKS: { name: string; description: string; href: string }[] = [
 
 const REPO_URL = "https://github.com/wordbank-project/word-bank";
 const SITE_URL = "https://wordbankapp.com";
-const SHARE_MESSAGE =
-    "Word Bank — turn the books you read into vocabulary you keep. Free, open source, offline.";
+const SHARE_MESSAGE = "Word Bank — turn the books you read into vocabulary you keep. Free, open source, offline.";
 
 type LinkRowProps = {
     label: string;
@@ -108,12 +107,11 @@ export default function SupportScreen() {
 
             <View className="bg-card rounded-[10px] p-4">
                 <Text className="text-[15px] leading-6 text-body">
-                    Word Bank is free, open source, and ad-free — and it&apos;s staying that way.
-                    There&apos;s no company behind it, just one developer and a few servers. Every
-                    donation goes to infrastructure: the server running the dictionary and
-                    word-feed APIs, and the domain behind them — currently about $6 a month and
-                    $10 a year. The AI features run on free tiers for now; that&apos;s the part
-                    most likely to grow.
+                    Word Bank is free, open source, and ad-free — and it&apos;s staying that way. There&apos;s no
+                    company behind it, just one developer and a few servers. Every donation goes to infrastructure: the
+                    server running the dictionary and word-feed APIs, and the domain behind them — currently about $6 a
+                    month and $10 a year. The AI features run on free tiers for now; that&apos;s the part most likely to
+                    grow.
                 </Text>
             </View>
 
@@ -155,8 +153,7 @@ export default function SupportScreen() {
             </Section>
 
             <Text className="px-1 text-[13px] leading-4.5 text-muted">
-                Every contribution — money, code, or a kind word — keeps Word Bank free for
-                everyone. Thank you. ❤️
+                Every contribution — money, code, or a kind word — keeps Word Bank free for everyone. Thank you. ❤️
             </Text>
         </ScrollView>
     );

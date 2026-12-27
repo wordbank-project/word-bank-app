@@ -2,5 +2,5 @@
 export type ActionSheetButton = {
     text: string;
     onPress?: () => void;
-    style?: 'default' | 'cancel' | 'destructive';
+    style?: "default" | "cancel" | "destructive";
 };

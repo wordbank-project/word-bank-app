@@ -1,20 +1,20 @@
-import '../../global.css';
+import "../../global.css";
 
-import ActionSheetBridge from '@/components/ActionSheetBridge';
-import AlertDialogBridge from '@/components/AlertDialogBridge';
-import NotificationResponseBridge from '@/components/NotificationResponseBridge';
-import { AppLanguageProvider } from '@/context/language-context';
-import { AppThemeProvider, useTheme } from '@/context/theme-context';
-import { ReadListFilterProvider } from '@/context/read-list-filter-context';
-import { ActionSheetProvider } from '@expo/react-native-action-sheet';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import Head from 'expo-router/head';
-import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { enableScreens } from 'react-native-screens';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import ActionSheetBridge from "@/components/ActionSheetBridge";
+import AlertDialogBridge from "@/components/AlertDialogBridge";
+import NotificationResponseBridge from "@/components/NotificationResponseBridge";
+import { AppLanguageProvider } from "@/context/language-context";
+import { AppThemeProvider, useTheme } from "@/context/theme-context";
+import { ReadListFilterProvider } from "@/context/read-list-filter-context";
+import { ActionSheetProvider } from "@expo/react-native-action-sheet";
+import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
+import { Stack } from "expo-router";
+import Head from "expo-router/head";
+import { StatusBar } from "expo-status-bar";
+import { View } from "react-native";
+import { KeyboardProvider } from "react-native-keyboard-controller";
+import { enableScreens } from "react-native-screens";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // react-native-screens is off by default on web, where every visited tab then stays
 // visible behind the active one, header included. Turning it on hides inactive tabs.
@@ -23,14 +23,14 @@ enableScreens(true);
 
 // Transparent, so the bg-background View below provides the color: on web, the static
 // export would bake in the light theme's background. See docs/web-theming.md.
-const TRANSPARENT_LIGHT_NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
-const TRANSPARENT_DARK_NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent' } };
+const TRANSPARENT_LIGHT_NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: "transparent" } };
+const TRANSPARENT_DARK_NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: "transparent" } };
 
 /** The root navigator in the current light or dark theme, with the matching status bar. */
 function ThemedStack() {
     const { colorScheme } = useTheme();
     return (
-        <ThemeProvider value={colorScheme === 'dark' ? TRANSPARENT_DARK_NAV_THEME : TRANSPARENT_LIGHT_NAV_THEME}>
+        <ThemeProvider value={colorScheme === "dark" ? TRANSPARENT_DARK_NAV_THEME : TRANSPARENT_LIGHT_NAV_THEME}>
             {/* Web only (no-op on native) — sets the browser tab title, which the
                 static export otherwise leaves empty (React Navigation's own
                 document-title sync isn't wired up for this tab navigator). */}
@@ -42,7 +42,7 @@ function ThemedStack() {
                     <Stack.Screen name="(tabs)" />
                 </Stack>
             </View>
-            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+            <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
         </ThemeProvider>
     );
 }

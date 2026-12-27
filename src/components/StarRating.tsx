@@ -105,7 +105,9 @@ function InteractiveStarRating({ rating, onChange, size }: Required<StarRatingPr
         setSlideRating(null);
         // On web a short slide still ends in a click on the star, so handlePress has to be
         // able to see the slide until that click has passed.
-        setTimeout(() => { isSliding.current = false; }, 0);
+        setTimeout(() => {
+            isSliding.current = false;
+        }, 0);
     }
 
     /** Sets the tapped rating, or clears it when it's the current one. */
@@ -140,9 +142,13 @@ function InteractiveStarRating({ rating, onChange, size }: Required<StarRatingPr
                         {AMOUNT_OF_STARS.map((starPosition) => (
                             // Spacing is padding inside each star, so the tap targets cover it. A hitSlop
                             // wouldn't do: the two halves' would overlap, and Android clips it to the parent.
-                            <View key={starPosition} style={{ paddingHorizontal: STAR_PADDING_X, paddingVertical: STAR_PADDING_Y }}>
+                            <View
+                                key={starPosition}
+                                style={{ paddingHorizontal: STAR_PADDING_X, paddingVertical: STAR_PADDING_Y }}
+                            >
                                 <Star fill={starFill(shownRating, starPosition)} size={size} />
-                                {[starPosition - 0.5, starPosition].map((tapRating) => ( // Two halves of the star, each a separate tap target.
+                                {[starPosition - 0.5, starPosition].map((tapRating) => (
+                                    // Two halves of the star, each a separate tap target.
                                     <Pressable
                                         key={tapRating}
                                         className={`absolute bottom-0 top-0 w-1/2 ${tapRating === starPosition ? "right-0" : "left-0"}`}

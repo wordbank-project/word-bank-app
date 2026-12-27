@@ -20,9 +20,7 @@ type SizeChipRowProps = {
 };
 
 // Either a preset round size or a custom value that gets validated.
-type SizeOption =
-    | { kind: "preset"; value: RoundSize; label: string }
-    | { kind: "custom" };
+type SizeOption = { kind: "preset"; value: RoundSize; label: string } | { kind: "custom" };
 
 /**
  * A row of "5 / 10 / 20 / All / Custom" chips, shared by the round-size and reminder
@@ -68,8 +66,7 @@ export default function SizeChipRow({ value, onChange, maxAllowedInputValue }: S
 
     // The presets plus the "Custom" action chip, as one array
     const chipOptions: SizeOption[] = [
-        ...ROUND_SIZE_OPTIONS.map((option): SizeOption =>
-            ({ kind: "preset", ...option })),
+        ...ROUND_SIZE_OPTIONS.map((option): SizeOption => ({ kind: "preset", ...option })),
         { kind: "custom" },
     ];
 

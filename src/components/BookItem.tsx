@@ -23,17 +23,25 @@ export default function BookItem({ book }: { book: Book }) {
                 })
             }
         >
-            <CoverImage uri={coverUri(cover_i, 'S')} className="h-16 w-12 rounded" placeholder={<CoverPlaceholder size={20} />} />
+            <CoverImage
+                uri={coverUri(cover_i, "S")}
+                className="h-16 w-12 rounded"
+                placeholder={<CoverPlaceholder size={20} />}
+            />
             <View className="flex-1 justify-center gap-1">
-                <Text className="text-[15px] font-semibold text-fg" style={{ fontFamily: Fonts.serif }} numberOfLines={2}>{title}</Text>
+                <Text
+                    className="text-[15px] font-semibold text-fg"
+                    style={{ fontFamily: Fonts.serif }}
+                    numberOfLines={2}
+                >
+                    {title}
+                </Text>
                 {author_name && (
                     <Text className="text-[13px] text-secondary" numberOfLines={1}>
                         {author_name.slice(0, 2).join(", ")}
                     </Text>
                 )}
-                {first_publish_year && (
-                    <Text className="text-xs text-muted">{first_publish_year}</Text>
-                )}
+                {first_publish_year && <Text className="text-xs text-muted">{first_publish_year}</Text>}
             </View>
         </Pressable>
     );

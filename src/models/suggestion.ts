@@ -4,4 +4,4 @@
  */
 export type SuggestedBook = { title: string; author: string; year: string };
 
-export type Suggestions = { words: string[]; books: SuggestedBook[], sentences: string[] };
+export type Suggestions = { words: string[]; books: SuggestedBook[]; sentences: string[] };

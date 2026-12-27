@@ -54,7 +54,13 @@ type BookTextInsightProps = {
  * section: a header that opens or closes the text, a hint if the notes or review changed
  * since, and a "Re-analyze" link. Shows a request error below either one.
  */
-export default function BookTextInsight({ kind, meaning, stale, analysis, onAnalyze }: BookTextInsightProps): React.JSX.Element {
+export default function BookTextInsight({
+    kind,
+    meaning,
+    stale,
+    analysis,
+    onAnalyze,
+}: BookTextInsightProps): React.JSX.Element {
     const mutedColor = Colors[useColorScheme()].textMuted;
     const texts = TEXTS[kind];
     const { analyzing, error, expanded, toggleExpanded } = analysis;
@@ -78,7 +84,9 @@ export default function BookTextInsight({ kind, meaning, stale, analysis, onAnal
                         accessibilityState={{ expanded }}
                     >
                         <IconSymbol name="sparkles" size={14} color={ACCENT} />
-                        <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">AI insight</Text>
+                        <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                            AI insight
+                        </Text>
                         {stale && !expanded ? (
                             <Text className="text-[11px] text-muted">{texts.changedShort}</Text>
                         ) : null}
@@ -92,9 +100,7 @@ export default function BookTextInsight({ kind, meaning, stale, analysis, onAnal
 
                     {expanded ? (
                         <React.Fragment>
-                            {stale ? (
-                                <Text className="text-[12px] text-muted">{texts.changed}</Text>
-                            ) : null}
+                            {stale ? <Text className="text-[12px] text-muted">{texts.changed}</Text> : null}
                             <FormattedText text={meaning} className="text-sm leading-5 text-fg" />
                             {texts.disclaimer ? (
                                 <Text className="text-[12px] text-muted">{texts.disclaimer}</Text>
@@ -105,7 +111,9 @@ export default function BookTextInsight({ kind, meaning, stale, analysis, onAnal
                                 hitSlop={8}
                                 className={`flex-row items-center self-start ${analyzing ? "opacity-60" : ""}`}
                             >
-                                <Text className="text-[13px] font-medium text-accent">{analyzing ? "Analyzing" : "Re-analyze"}</Text>
+                                <Text className="text-[13px] font-medium text-accent">
+                                    {analyzing ? "Analyzing" : "Re-analyze"}
+                                </Text>
                                 {analyzing ? <LoadingDots className="text-[13px] font-medium text-accent" /> : null}
                             </Pressable>
                         </React.Fragment>
@@ -129,9 +137,7 @@ export default function BookTextInsight({ kind, meaning, stale, analysis, onAnal
                     )}
                 </Pressable>
             )}
-            {error ? (
-                <Text className="mt-2 text-[12px] text-error">{error}</Text>
-            ) : null}
+            {error ? <Text className="mt-2 text-[12px] text-error">{error}</Text> : null}
         </React.Fragment>
     );
 }

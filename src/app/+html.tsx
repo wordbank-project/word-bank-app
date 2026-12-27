@@ -1,5 +1,5 @@
-import { ScrollViewStyleReset } from 'expo-router/html';
-import { type PropsWithChildren } from 'react';
+import { ScrollViewStyleReset } from "expo-router/html";
+import { type PropsWithChildren } from "react";
 
 // Root HTML shell for web. This file only runs in Node, but the inline script below
 // runs in the browser before the app's JS, so the first paint has the right theme.

@@ -13,8 +13,7 @@ type UprightEmojisProps = {
 // One or more emojis in a row: a keycap ("1️⃣"), or an emoji plus what belongs to it
 // (variation selector, joiner, flag tags). Skin tones and flag letters are in the main
 // range. Explicit ranges, because not every Hermes version supports \p{…}.
-const EMOJI_PATTERN =
-    /(?:[0-9#*]️?⃣|[\u{1F000}-\u{1FAFF}⌀-⏿☀-➿⬀-⯿](?:️|‍|[\u{E0020}-\u{E007F}])*)+/gu;
+const EMOJI_PATTERN = /(?:[0-9#*]️?⃣|[\u{1F000}-\u{1FAFF}⌀-⏿☀-➿⬀-⯿](?:️|‍|[\u{E0020}-\u{E007F}])*)+/gu;
 
 /** Renders text with its emojis upright, for use inside an italic `<Text>`. */
 export default function UprightEmojis({ text }: UprightEmojisProps): React.JSX.Element {
@@ -26,7 +25,11 @@ export default function UprightEmojis({ text }: UprightEmojisProps): React.JSX.E
         if (start > lastIndex) {
             pieces.push(text.slice(lastIndex, start));
         }
-        pieces.push(<Text key={start} className="not-italic">{match[0]}</Text>);
+        pieces.push(
+            <Text key={start} className="not-italic">
+                {match[0]}
+            </Text>,
+        );
         lastIndex = start + match[0].length;
     }
 

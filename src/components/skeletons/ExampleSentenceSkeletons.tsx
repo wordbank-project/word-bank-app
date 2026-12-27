@@ -9,16 +9,22 @@ import { usePulse } from "@/hooks/use-pulse";
 // sentences rather than three identical bars. Matches suggestions-api.ts's
 // MAX_SENTENCES (3).
 const SENTENCE_SKELETON_WIDTHS: readonly [`${number}%`, `${number}%`][] = [
-    ['92%', '58%'],
-    ['85%', '70%'],
-    ['95%', '40%'],
+    ["92%", "58%"],
+    ["85%", "70%"],
+    ["95%", "40%"],
 ];
 
 /**
  * One pulsing skeleton card, mirroring one "Try one sentence" card's shape
  * (rounded border, two lines of text).
  */
-function ExampleSentenceSkeletonCard({ firstLineWidth, secondLineWidth }: { firstLineWidth: `${number}%`; secondLineWidth: `${number}%` }) {
+function ExampleSentenceSkeletonCard({
+    firstLineWidth,
+    secondLineWidth,
+}: {
+    firstLineWidth: `${number}%`;
+    secondLineWidth: `${number}%`;
+}) {
     const animStyle = usePulse();
 
     return (
@@ -40,7 +46,11 @@ export default function ExampleSentenceSkeletons() {
     return (
         <React.Fragment>
             {SENTENCE_SKELETON_WIDTHS.map(([firstLineWidth, secondLineWidth], i) => (
-                <ExampleSentenceSkeletonCard key={i} firstLineWidth={firstLineWidth} secondLineWidth={secondLineWidth} />
+                <ExampleSentenceSkeletonCard
+                    key={i}
+                    firstLineWidth={firstLineWidth}
+                    secondLineWidth={secondLineWidth}
+                />
             ))}
         </React.Fragment>
     );

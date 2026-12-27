@@ -29,10 +29,10 @@ import { SortMode, SORT_MODES } from "@/models/sort-mode";
 
 // Labels for the sort modes (saved choice lives in @/storage/words-list-storage).
 const SORT_LABELS: Record<SortMode, string> = {
-    az: 'A–Z',
-    za: 'Z–A',
-    book: 'By book',
-    recent: 'Recently added',
+    az: "A–Z",
+    za: "Z–A",
+    book: "By book",
+    recent: "Recently added",
 };
 
 /**
@@ -45,11 +45,11 @@ export default function WordsListScreen() {
 
     const [allWords, setAllWords] = useState<WordWithBook[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
-    const [search, setSearch] = useState<string>('');
+    const [search, setSearch] = useState<string>("");
 
     // Selected parts of speech (canonical keys)
     const [posSelected, setPosSelected] = useState<Set<string>>(new Set());
-    const [sortMode, setSortMode] = useState<SortMode>('az'); // default sort mode is A-Z
+    const [sortMode, setSortMode] = useState<SortMode>("az"); // default sort mode is A-Z
 
     // Restore the previously chosen sort order on launch.
     useEffect(() => {
@@ -73,16 +73,13 @@ export default function WordsListScreen() {
                 setAllWords(flat);
                 setLoading(false);
             });
-        }, [])
+        }, []),
     );
 
     // Unique saved words; the typewriter picks a random one to show as a hint.
     // Build the deduped word list, but only rebuild it when allWords changes.
     // Is why we use useMemo here
-    const wordSuggestions = useMemo(
-        () => Array.from(new Set(allWords.map((w) => w.word))),
-        [allWords],
-    );
+    const wordSuggestions = useMemo(() => Array.from(new Set(allWords.map((w) => w.word))), [allWords]);
 
     // Types out one of your saved words while the search box is empty; Enter accepts it.
     const { text: typedPlaceholder, word } = useTypewriterPlaceholder(wordSuggestions, isFocused && !search);
@@ -91,16 +88,21 @@ export default function WordsListScreen() {
     // chosen sort mode. `.filter` returns a fresh array, so sorting it doesn't mutate allWords.
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
-        const result = allWords.filter((w) =>
-            (posSelected.size === 0 || posSelected.has(normalizePos(w.partOfSpeech)))
-            && (!query || w.word.toLowerCase().includes(query))
+        const result = allWords.filter(
+            (w) =>
+                (posSelected.size === 0 || posSelected.has(normalizePos(w.partOfSpeech))) &&
+                (!query || w.word.toLowerCase().includes(query)),
         );
         result.sort((a, b) => {
             switch (sortMode) {
-                case 'za': return b.word.localeCompare(a.word);
-                case 'book': return a.bookTitle.localeCompare(b.bookTitle) || a.word.localeCompare(b.word);
-                case 'recent': return (b.addedAt ?? 0) - (a.addedAt ?? 0) || a.word.localeCompare(b.word);
-                default: return a.word.localeCompare(b.word); // 'az'
+                case "za":
+                    return b.word.localeCompare(a.word);
+                case "book":
+                    return a.bookTitle.localeCompare(b.bookTitle) || a.word.localeCompare(b.word);
+                case "recent":
+                    return (b.addedAt ?? 0) - (a.addedAt ?? 0) || a.word.localeCompare(b.word);
+                default:
+                    return a.word.localeCompare(b.word); // 'az'
             }
         });
         return result;
@@ -161,16 +163,15 @@ export default function WordsListScreen() {
 
     /** Opens a menu to pick how the list is ordered, and saves the choice. */
     function handleChooseSort(): void {
-        showActionSheet('Sort words:', undefined, [
+        showActionSheet("Sort words:", undefined, [
             ...SORT_MODES.map((mode) => ({
-                text: `${sortMode === mode ? '✓ ' : ''}${SORT_LABELS[mode]}`,
+                text: `${sortMode === mode ? "✓ " : ""}${SORT_LABELS[mode]}`,
                 onPress: () => {
                     setSortMode(mode);
-                    saveSortMode(mode)
-                        .catch((error) => (console.error(error)));
+                    saveSortMode(mode).catch((error) => console.error(error));
                 },
             })),
-            { text: 'Cancel', style: 'cancel' as const },
+            { text: "Cancel", style: "cancel" as const },
         ]);
     }
 
@@ -185,7 +186,9 @@ export default function WordsListScreen() {
     return (
         <View className="flex-1 bg-background">
             <View className="pt-3">
-                <StreakBar timestamps={allWords.map((w) => w.addedAt).filter((ts): ts is number => typeof ts === 'number')} />
+                <StreakBar
+                    timestamps={allWords.map((w) => w.addedAt).filter((ts): ts is number => typeof ts === "number")}
+                />
             </View>
             <View className="px-4 pb-2">
                 <ClearableTextInput
@@ -213,7 +216,9 @@ export default function WordsListScreen() {
                         accessibilityRole="button"
                         accessibilityState={{ selected: posSelected.size === 0 }}
                     >
-                        <Text className={`text-xs font-semibold ${posSelected.size === 0 ? "text-white" : "text-muted"}`}>
+                        <Text
+                            className={`text-xs font-semibold ${posSelected.size === 0 ? "text-white" : "text-muted"}`}
+                        >
                             All {allWords.length}
                         </Text>
                     </Pressable>
@@ -235,9 +240,7 @@ export default function WordsListScreen() {
                                 <Text className={`text-xs font-semibold ${selected ? "text-white" : "text-fg"}`}>
                                     {capitalizePosLabel(pos)}
                                 </Text>
-                                <Text className={`text-xs ${selected ? "text-white" : "text-muted"}`}>
-                                    {count}
-                                </Text>
+                                <Text className={`text-xs ${selected ? "text-white" : "text-muted"}`}>{count}</Text>
                             </Pressable>
                         );
                     })}
@@ -276,9 +279,7 @@ export default function WordsListScreen() {
                         </View>
                     )
                 }
-                renderItem={({ item }) => (
-                    <WordListItem item={item} onPress={() => openWord(item)} />
-                )}
+                renderItem={({ item }) => <WordListItem item={item} onPress={() => openWord(item)} />}
             />
         </View>
     );

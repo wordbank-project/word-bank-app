@@ -43,15 +43,21 @@ export default function FloatingActionButton() {
 
     return (
         // Animated opacity + computed bottom stay inline; FAB sits 16dp above the tab bar.
-        <Animated.View style={{ position: 'absolute', right: 16, zIndex: 100, opacity, bottom: tabBar.height + 16 }}>
+        <Animated.View style={{ position: "absolute", right: 16, zIndex: 100, opacity, bottom: tabBar.height + 16 }}>
             <Pressable
                 className="h-14 w-14 items-center justify-center rounded-full bg-accent"
                 // Native shadow/elevation kept inline (not expressible as classes reliably).
-                style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 4.65, elevation: 6 }}
+                style={{
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4.65,
+                    elevation: 6,
+                }}
                 onPress={handlePress}
                 hitSlop={8}
             >
-                <Text className="text-2xl font-bold leading-7 text-white">{showScrollTop ? '↑' : '+'}</Text>
+                <Text className="text-2xl font-bold leading-7 text-white">{showScrollTop ? "↑" : "+"}</Text>
             </Pressable>
         </Animated.View>
     );

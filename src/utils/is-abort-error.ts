@@ -8,5 +8,5 @@
  * @returns `true` if it's an AbortError.
  */
 export function isAbortError(error: unknown): boolean {
-    return error instanceof Error && error.name === 'AbortError';
+    return error instanceof Error && error.name === "AbortError";
 }

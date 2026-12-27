@@ -19,7 +19,9 @@ export type BookTextAnalysis = {
     /** Stops a running request, so its result is ignored. */
     cancel: () => void;
     /** Runs a request. Gives the AI's text, or `null` when it failed or was cancelled. */
-    run: (request: (signal: AbortSignal) => Promise<SentenceAnalysis | null | "rate-limited">) => Promise<string | null>;
+    run: (
+        request: (signal: AbortSignal) => Promise<SentenceAnalysis | null | "rate-limited">,
+    ) => Promise<string | null>;
 };
 
 /**
@@ -56,7 +58,9 @@ export function useBookTextAnalysis(failedMessage: string): BookTextAnalysis {
         setAnalyzing(false);
     }
 
-    async function run(request: (signal: AbortSignal) => Promise<SentenceAnalysis | null | "rate-limited">): Promise<string | null> {
+    async function run(
+        request: (signal: AbortSignal) => Promise<SentenceAnalysis | null | "rate-limited">,
+    ): Promise<string | null> {
         abortRef.current?.abort();
         const controller = new AbortController();
         abortRef.current = controller;

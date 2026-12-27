@@ -1,18 +1,18 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps } from "react";
 
-import FloatingActionButton from '@/components/FloatingActionButton';
-import ThemeToggle from '@/components/ThemeToggle';
+import FloatingActionButton from "@/components/FloatingActionButton";
+import ThemeToggle from "@/components/ThemeToggle";
 
-import { ScrollProvider } from '@/context/scroll-context';
-import { useColorScheme } from '@/context/theme-context';
+import { ScrollProvider } from "@/context/scroll-context";
+import { useColorScheme } from "@/context/theme-context";
 
-import { useTabBarHeight } from '@/hooks/use-tab-bar-height';
+import { useTabBarHeight } from "@/hooks/use-tab-bar-height";
 
-import { Colors } from '@/styles/global';
-import { Ionicons } from '@expo/vector-icons';
+import { Colors } from "@/styles/global";
+import { Ionicons } from "@expo/vector-icons";
 
-import { Tabs } from 'expo-router';
-import { Platform, Text, View } from 'react-native';
+import { Tabs } from "expo-router";
+import { Platform, Text, View } from "react-native";
 
 /**
  * Builds the `tabBarIcon` render function for a tab.
@@ -24,14 +24,14 @@ import { Platform, Text, View } from 'react-native';
  * @param name - The Ionicons glyph name.
  * @returns A `tabBarIcon` render function for a `Tabs.Screen`.
  */
-function renderTabIcon(name: ComponentProps<typeof Ionicons>['name']) {
+function renderTabIcon(name: ComponentProps<typeof Ionicons>["name"]) {
     /** The icon itself: colored through a class on web, and through `color` on iOS and Android. */
     function TabIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
-        if (Platform.OS !== 'web') {
+        if (Platform.OS !== "web") {
             return <Ionicons name={name} size={size} color={color} />;
         }
         return (
-            <View className={focused ? 'text-tab-active' : 'text-tab-inactive'}>
+            <View className={focused ? "text-tab-active" : "text-tab-inactive"}>
                 <Ionicons name={name} size={size} color="currentColor" />
             </View>
         );
@@ -60,19 +60,22 @@ export default function TabLayout() {
                     screenOptions={{
                         headerShown: true,
                         headerStyle: {
-                            backgroundColor: Platform.OS === 'web' ? 'transparent' : C.background,
+                            backgroundColor: Platform.OS === "web" ? "transparent" : C.background,
                         },
                         // A className instead of headerTitleStyle, so the color comes from CSS and
                         // is right on web from the first frame. See docs/web-theming.md.
                         headerTitle: ({ children }: { children: string }) => (
-                            <Text className="text-fg" style={{ fontWeight: 'bold', fontVariant: ['small-caps'], fontSize: 20 }}>
+                            <Text
+                                className="text-fg"
+                                style={{ fontWeight: "bold", fontVariant: ["small-caps"], fontSize: 20 }}
+                            >
                                 {children}
                             </Text>
                         ),
-                        headerTitleAlign: 'center',
+                        headerTitleAlign: "center",
                         headerRight: () => <ThemeToggle />,
                         tabBarStyle: {
-                            backgroundColor: Platform.OS === 'web' ? 'transparent' : C.background,
+                            backgroundColor: Platform.OS === "web" ? "transparent" : C.background,
                             borderTopColor: C.border,
                             paddingBottom: tabBar.paddingBottom,
                             height: tabBar.height,
@@ -84,68 +87,56 @@ export default function TabLayout() {
                         // the literal tabBarActiveTintColor/tabBarInactiveTintColor values,
                         // which have the identical stuck-on-the-wrong-color problem on web.
                         tabBarLabel: ({ focused, children }: { focused: boolean; children: string }) => (
-                            <Text className={focused ? 'text-tab-active' : 'text-tab-inactive'} style={{ fontSize: 10 }}>
+                            <Text
+                                className={focused ? "text-tab-active" : "text-tab-inactive"}
+                                style={{ fontSize: 10 }}
+                            >
                                 {children}
                             </Text>
                         ),
-                        tabBarLabelPosition: 'below-icon', // On every width the icon and text should always be below eachother
+                        tabBarLabelPosition: "below-icon", // On every width the icon and text should always be below eachother
                     }}
                 >
                     <Tabs.Screen
                         name="index"
                         options={{
                             title: "Search",
-                            tabBarIcon: renderTabIcon('search'),
+                            tabBarIcon: renderTabIcon("search"),
                         }}
                     />
                     <Tabs.Screen
                         name="words-list"
                         options={{
                             title: "Words",
-                            tabBarIcon: renderTabIcon('list'),
+                            tabBarIcon: renderTabIcon("list"),
                         }}
                     />
                     <Tabs.Screen
                         name="read-list"
                         options={{
                             title: "Library",
-                            tabBarIcon: renderTabIcon('list-circle'),
+                            tabBarIcon: renderTabIcon("list-circle"),
                         }}
                     />
                     <Tabs.Screen
                         name="memory-words"
                         options={{
                             title: "Memory",
-                            tabBarIcon: renderTabIcon('alarm'),
+                            tabBarIcon: renderTabIcon("alarm"),
                         }}
                     />
                     <Tabs.Screen
                         name="more"
                         options={{
                             title: "More",
-                            tabBarIcon: renderTabIcon('ellipsis-horizontal'),
+                            tabBarIcon: renderTabIcon("ellipsis-horizontal"),
                         }}
                     />
-                    <Tabs.Screen
-                        name="custom-book"
-                        options={{ href: null, title: "Custom Book" }}
-                    />
-                    <Tabs.Screen
-                        name="about"
-                        options={{ href: null, title: "About" }}
-                    />
-                    <Tabs.Screen
-                        name="support"
-                        options={{ href: null, title: "Support" }}
-                    />
-                    <Tabs.Screen
-                        name="analyze"
-                        options={{ href: null, title: "Analyze" }}
-                    />
-                    <Tabs.Screen
-                        name="stats"
-                        options={{ href: null, title: "Stats" }}
-                    />
+                    <Tabs.Screen name="custom-book" options={{ href: null, title: "Custom Book" }} />
+                    <Tabs.Screen name="about" options={{ href: null, title: "About" }} />
+                    <Tabs.Screen name="support" options={{ href: null, title: "Support" }} />
+                    <Tabs.Screen name="analyze" options={{ href: null, title: "Analyze" }} />
+                    <Tabs.Screen name="stats" options={{ href: null, title: "Stats" }} />
                 </Tabs>
                 <FloatingActionButton />
             </View>

@@ -20,7 +20,7 @@ type SourceProvider = { name: string; future?: boolean };
 type BookSource = {
     category: string;
     description: string;
-    active: string;              // currently-used provider (free)
+    active: string; // currently-used provider (free)
     providers: SourceProvider[]; // options shown in the chooser
 };
 
@@ -30,28 +30,29 @@ type ApiLink = { label: string; href: string };
 
 const SOURCES: BookSource[] = [
     {
-        category: 'Books:',
-        description: 'Where Word Bank finds books and their covers.',
-        active: 'Open Library',
-        providers: [{ name: 'Open Library' }, { name: 'Google Books', future: true }],
+        category: "Books:",
+        description: "Where Word Bank finds books and their covers.",
+        active: "Open Library",
+        providers: [{ name: "Open Library" }, { name: "Google Books", future: true }],
     },
     {
-        category: 'Definitions:',
-        description: 'Where word meanings and example sentences come from.',
-        active: 'Wiktionary',
-        providers: [{ name: 'Wiktionary' }, { name: 'Urban Dictionary', future: true }],
+        category: "Definitions:",
+        description: "Where word meanings and example sentences come from.",
+        active: "Wiktionary",
+        providers: [{ name: "Wiktionary" }, { name: "Urban Dictionary", future: true }],
     },
     {
-        category: 'Suggestions:',
-        description: 'Where the app gets word suggestions.',
-        active: 'Datamuse',
-        providers: [{ name: 'Datamuse' }, { name: 'Typesense', future: true }],
+        category: "Suggestions:",
+        description: "Where the app gets word suggestions.",
+        active: "Datamuse",
+        providers: [{ name: "Datamuse" }, { name: "Typesense", future: true }],
     },
     {
-        category: 'Translation:',
-        description: 'The unofficial Google Translate endpoint used for the book screen\'s optional "Translate to" word lookup — free and keyless, but undocumented.',
-        active: 'Google Translate',
-        providers: [{ name: 'Google Translate' }, { name: 'Google Cloud Translation API', future: true }],
+        category: "Translation:",
+        description:
+            'The unofficial Google Translate endpoint used for the book screen\'s optional "Translate to" word lookup — free and keyless, but undocumented.',
+        active: "Google Translate",
+        providers: [{ name: "Google Translate" }, { name: "Google Cloud Translation API", future: true }],
     },
 ];
 
@@ -59,10 +60,13 @@ const SOURCES: BookSource[] = [
 // has no docs for the endpoint we use, so that one links to the source instead
 // (see translate-api.ts).
 const API_LINKS: ApiLink[] = [
-    { label: 'Open Library API (visit documentation)', href: 'https://openlibrary.org/developers/api' },
-    { label: 'Wiktionary API (visit documentation)', href: 'https://github.com/wordbank-project/wiktapi.dev' },
-    { label: 'Datamuse API (visit documentation)', href: 'https://www.datamuse.com/api/' },
-    { label: 'Google Translate (unofficial — see source code)', href: 'https://github.com/wordbank-project/word-bank-app/blob/main/src/utils/api/translate-api.ts' },
+    { label: "Open Library API (visit documentation)", href: "https://openlibrary.org/developers/api" },
+    { label: "Wiktionary API (visit documentation)", href: "https://github.com/wordbank-project/wiktapi.dev" },
+    { label: "Datamuse API (visit documentation)", href: "https://www.datamuse.com/api/" },
+    {
+        label: "Google Translate (unofficial — see source code)",
+        href: "https://github.com/wordbank-project/word-bank-app/blob/main/src/utils/api/translate-api.ts",
+    },
 ];
 
 type RowProps = {
@@ -74,7 +78,7 @@ type RowProps = {
     first?: boolean;
     danger?: boolean;
     /** Leading icon, e.g. an AI-powered feature's "sparkles". */
-    icon?: React.ComponentProps<typeof IconSymbol>['name'];
+    icon?: React.ComponentProps<typeof IconSymbol>["name"];
     /** Opens href in a new tab on web; native already opens external URLs in the system browser regardless. */
     external?: boolean;
 };
@@ -132,7 +136,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  */
 function SourceRow({ source, first, onPress }: { source: BookSource; first?: boolean; onPress: () => void }) {
     return (
-        <Pressable className={`flex-row items-center gap-2 px-3.5 py-3 ${!first ? "border-t border-border" : ""}`} onPress={onPress}>
+        <Pressable
+            className={`flex-row items-center gap-2 px-3.5 py-3 ${!first ? "border-t border-border" : ""}`}
+            onPress={onPress}
+        >
             <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-semibold uppercase tracking-[0.5px] text-muted">{source.category}</Text>
                 <Text className="text-[15px] font-medium text-fg">{source.active}</Text>
@@ -153,16 +160,16 @@ function SourceRow({ source, first, onPress }: { source: BookSource; first?: boo
  * @param source - The source to pick a provider for.
  */
 function handleChooseSource(source: BookSource): void {
-    showActionSheet(source.category, 'Choose where this comes from', [
+    showActionSheet(source.category, "Choose where this comes from", [
         ...source.providers.map((p) => ({
-            text: `${p.name === source.active ? '✓ ' : ''}${p.name}${p.future ? '  (Coming soon)' : ''}`,
+            text: `${p.name === source.active ? "✓ " : ""}${p.name}${p.future ? "  (Coming soon)" : ""}`,
             onPress: () => {
                 if (p.future) {
-                    alertDialog('Coming soon', `${p.name} will be available in a future version.`);
+                    alertDialog("Coming soon", `${p.name} will be available in a future version.`);
                 }
             },
         })),
-        { text: 'Cancel', style: 'cancel' as const },
+        { text: "Cancel", style: "cancel" as const },
     ]);
 }
 
@@ -176,7 +183,7 @@ function handleExportData(): void {
         "This saves your books, words, and analyses to a JSON file on your device, which you can then share or save anywhere you like.",
         {
             dontShowAgain: { id: "export-data", checkboxLabel: "Don't show this again" },
-            onAcknowledge: exportData
+            onAcknowledge: exportData,
         },
     );
 }
@@ -191,7 +198,7 @@ function handleImportData(): void {
         "This opens your device's file picker so you can choose a Word Bank backup file (.json) to import.",
         {
             dontShowAgain: { id: "import-data", checkboxLabel: "Don't show this again" },
-            onAcknowledge: importData
+            onAcknowledge: importData,
         },
     );
 }
@@ -205,9 +212,9 @@ async function handleDeleteAll(): Promise<void> {
     if (!(await hasExistingData())) {
         alertDialog(
             "No data to delete",
-            "You haven't saved any books or analyzed any sentences yet, so there's nothing to delete."
+            "You haven't saved any books or analyzed any sentences yet, so there's nothing to delete.",
         );
-        return
+        return;
     }
 
     showActionSheet(
@@ -221,7 +228,7 @@ async function handleDeleteAll(): Promise<void> {
                     // Clear all book data, then navigate to the read list screen (which will be empty).
                     try {
                         await clearAllBookData();
-                        router.navigate('/(tabs)/read-list');
+                        router.navigate("/(tabs)/read-list");
                     } catch (error) {
                         console.error(error);
                         alertDialog("Something went wrong", "Could not delete your data. Please try again.");
@@ -248,7 +255,7 @@ async function runSeed(size: SeedSize): Promise<void> {
             "Test data seeded",
             `${result.books} books, ${result.words} words, ${result.analyses} analyses, ${result.wordsWithStats} with practice stats.`,
         );
-        router.navigate('/(tabs)/read-list');
+        router.navigate("/(tabs)/read-list");
     } catch (error) {
         console.error(error);
         alertDialog("Something went wrong", "Could not seed test data. Please try again.");
@@ -257,7 +264,7 @@ async function runSeed(size: SeedSize): Promise<void> {
 
 // True in native dev builds, and on the `test` branch's web deploy (set through
 // EXPO_PUBLIC_DEPLOY_CONTEXT in netlify.toml). Never true in production.
-const SEED_DATA_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DEPLOY_CONTEXT === 'test';
+const SEED_DATA_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DEPLOY_CONTEXT === "test";
 
 /**
  * Asks for a seed size, then replaces all book data with generated test data.
@@ -290,7 +297,12 @@ export default function MoreScreen() {
         >
             <Section title="Tools">
                 <Row label="Analyze a sentence" icon="sparkles" chevron first href="/analyze" />
-                <Row label="Practice history" icon="chart.bar.fill" chevron href={{ pathname: "/stats", params: { from: "more" } }} />
+                <Row
+                    label="Practice history"
+                    icon="chart.bar.fill"
+                    chevron
+                    href={{ pathname: "/stats", params: { from: "more" } }}
+                />
             </Section>
 
             <Section title="Your data">

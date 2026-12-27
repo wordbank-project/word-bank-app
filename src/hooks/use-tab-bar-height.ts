@@ -1,4 +1,4 @@
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // The tab bar's size, shared by the tab layout and the FAB that floats above it.
 // Content height + the device's bottom safe area (home indicator / gesture bar),

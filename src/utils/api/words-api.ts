@@ -1,6 +1,6 @@
-import type { WordDefinition, WordEntry } from '@/models/word-entry';
-import { timedFetch } from '@/utils/dict-utils';
-import { isAbortError } from '@/utils/is-abort-error';
+import type { WordDefinition, WordEntry } from "@/models/word-entry";
+import { timedFetch } from "@/utils/dict-utils";
+import { isAbortError } from "@/utils/is-abort-error";
 
 /**
  * Our own wiktapi.dev instance, used for every word lookup.
@@ -10,7 +10,7 @@ import { isAbortError } from '@/utils/is-abort-error';
  * an unknown word. Set EXPO_PUBLIC_DICT_API_URL to use another server; see
  * docs/dictionary-api.md.
  */
-const PUBLIC_API_BASE_URL = 'https://dict.wordbankapp.com';
+const PUBLIC_API_BASE_URL = "https://dict.wordbankapp.com";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_DICT_API_URL ?? PUBLIC_API_BASE_URL;
 
@@ -55,17 +55,19 @@ const MAX_DEFINITIONS = 50;
  */
 function buildEntry(word: string, definitions: WordDefinition[], phonetic?: string): WordEntry {
     const seen = new Set<string>();
-    const unique = definitions.filter((d) => {
-        if (!d.definition) {
-            return false;
-        }
-        const id = `${d.partOfSpeech}|${d.definition}`;
-        if (seen.has(id)) {
-            return false;
-        }
-        seen.add(id);
-        return true;
-    }).slice(0, MAX_DEFINITIONS);
+    const unique = definitions
+        .filter((d) => {
+            if (!d.definition) {
+                return false;
+            }
+            const id = `${d.partOfSpeech}|${d.definition}`;
+            if (seen.has(id)) {
+                return false;
+            }
+            seen.add(id);
+            return true;
+        })
+        .slice(0, MAX_DEFINITIONS);
 
     if (unique.length === 0) {
         throw new Error(`No definition found for: ${word}`);
@@ -149,7 +151,7 @@ async function fetchFromWiktapi(word: string, language: string): Promise<WordEnt
                 continue;
             }
             definitions.push({
-                partOfSpeech: (definition.pos ?? '').toLowerCase(),
+                partOfSpeech: (definition.pos ?? "").toLowerCase(),
                 definition: gloss.trim(),
                 exampleSentence: sense.examples?.find((e) => e.text)?.text?.trim(),
             });
@@ -171,15 +173,15 @@ async function fetchFromWiktapi(word: string, language: string): Promise<WordEnt
  * @returns The looked-up word, with all its definitions.
  * @throws Error if the word isn't found, or has no usable definitions.
  */
-export async function fetchDefinition(word: string, language = 'en'): Promise<WordEntry> {
+export async function fetchDefinition(word: string, language = "en"): Promise<WordEntry> {
     const [entryResult, phoneticResult] = await Promise.allSettled([
         fetchFromWiktapi(word, language),
         fetchPhonetic(word, language),
     ]);
-    if (entryResult.status === 'rejected') {
+    if (entryResult.status === "rejected") {
         throw entryResult.reason;
     }
-    const phonetic = phoneticResult.status === 'fulfilled' ? phoneticResult.value : undefined;
+    const phonetic = phoneticResult.status === "fulfilled" ? phoneticResult.value : undefined;
     const entry = entryResult.value;
     if (!phonetic) {
         return entry;
@@ -218,11 +220,12 @@ export async function fetchWordSuggestions(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SUGGESTIONS_TIMEOUT_MS);
     const onOuterAbort = () => controller.abort();
-    signal?.addEventListener('abort', onOuterAbort);
+    signal?.addEventListener("abort", onOuterAbort);
     try {
-        const url = language === 'en'
-            ? `https://api.datamuse.com/sug?s=${encodeURIComponent(prefix)}&max=${limit}`
-            : `${API_BASE_URL}/v1/${language}/search?q=${encodeURIComponent(prefix)}&lang=${encodeURIComponent(language)}&limit=${limit}`;
+        const url =
+            language === "en"
+                ? `https://api.datamuse.com/sug?s=${encodeURIComponent(prefix)}&max=${limit}`
+                : `${API_BASE_URL}/v1/${language}/search?q=${encodeURIComponent(prefix)}&lang=${encodeURIComponent(language)}&limit=${limit}`;
 
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) {
@@ -249,6 +252,6 @@ export async function fetchWordSuggestions(
         return []; // includes AbortError — callers check their own signal before applying
     } finally {
         clearTimeout(timer);
-        signal?.removeEventListener('abort', onOuterAbort);
+        signal?.removeEventListener("abort", onOuterAbort);
     }
 }

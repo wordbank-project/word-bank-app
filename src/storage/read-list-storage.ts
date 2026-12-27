@@ -26,8 +26,8 @@ export async function getReadList(): Promise<ReadListBook[]> {
         const legacy = book as ReadListBook & { notes?: string };
 
         let status = book.status;
-        if ((status as string) === 'reading') {
-            status = 'currently_reading' as ReadStatus;
+        if ((status as string) === "reading") {
+            status = "currently_reading" as ReadStatus;
         }
 
         const hasLegacyNotes = legacy.notes !== undefined && book.bookNotes === undefined;
@@ -79,7 +79,7 @@ export async function getAllWords(): Promise<WordWithBook[]> {
 // Adds a book, or updates it if it's already saved.
 // Omit<ReadListBook, 'addedAt'> = a ReadListBook without the addedAt field, so callers
 // can't pass it — this function sets addedAt itself. See https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys
-export async function upsertReadListBook(book: Omit<ReadListBook, 'addedAt'>): Promise<ReadListBook[]> {
+export async function upsertReadListBook(book: Omit<ReadListBook, "addedAt">): Promise<ReadListBook[]> {
     const books = await getReadList();
     const idx = books.findIndex((b) => b.key === book.key);
 
@@ -118,7 +118,7 @@ export async function setReadBookStatus(bookKey: string, status: ReadStatus): Pr
  */
 export async function setBookAnalysis(
     bookKey: string,
-    analysis: Pick<ReadListBook, 'bookNotesAnalysis'> | Pick<ReadListBook, 'bookReviewAnalysis'>,
+    analysis: Pick<ReadListBook, "bookNotesAnalysis"> | Pick<ReadListBook, "bookReviewAnalysis">,
 ): Promise<void> {
     const books = await getReadList();
     await setReadList(books.map((book) => (book.key === bookKey ? { ...book, ...analysis } : book)));

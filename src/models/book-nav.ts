@@ -1,4 +1,4 @@
-import type { BookTextKind } from '@/models/book-text-kind';
+import type { BookTextKind } from "@/models/book-text-kind";
 
 // The info the book detail screen needs to open. All strings, since they go
 // through navigation params.

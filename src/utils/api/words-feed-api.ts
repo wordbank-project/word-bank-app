@@ -1,5 +1,5 @@
-import { FEED_API_BASE_URL, FEED_REQUEST_TIMEOUT_MS } from '@/utils/api/feed-api-base';
-import type { FeedWordMeta } from '@/models/feed-word-meta';
+import { FEED_API_BASE_URL, FEED_REQUEST_TIMEOUT_MS } from "@/utils/api/feed-api-base";
+import type { FeedWordMeta } from "@/models/feed-word-meta";
 
 // Client for word-bank-server's public words feed (`/v1/words`): adds a saved word, and
 // reads back the most-saved ones.
@@ -27,8 +27,8 @@ export function postWordToFeed(word: string, meta: FeedWordMeta = {}): void {
         const timeout = setTimeout(() => controller.abort(), FEED_REQUEST_TIMEOUT_MS);
 
         fetch(`${FEED_API_BASE_URL}/words`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 word: word.trim().toLowerCase(),
                 definition: meta.definition?.trim() || undefined,
@@ -37,7 +37,7 @@ export function postWordToFeed(word: string, meta: FeedWordMeta = {}): void {
             }),
             signal: controller.signal,
         })
-            .catch(() => { })
+            .catch(() => {})
             .finally(() => clearTimeout(timeout));
     } catch (error) {
         // Swallow everything (e.g. a synchronous fetch/JSON failure) — must never throw.
@@ -58,10 +58,9 @@ export async function fetchMostSavedWords(limit = 50): Promise<string[]> {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), FEED_REQUEST_TIMEOUT_MS);
         try {
-            const res: Response = await fetch(
-                `${FEED_API_BASE_URL}/words?order=top&limit=${limit}`,
-                { signal: controller.signal },
-            );
+            const res: Response = await fetch(`${FEED_API_BASE_URL}/words?order=top&limit=${limit}`, {
+                signal: controller.signal,
+            });
             if (!res.ok) {
                 return [];
             }
@@ -72,7 +71,7 @@ export async function fetchMostSavedWords(limit = 50): Promise<string[]> {
         }
     } catch (error) {
         // Network error, abort, or bad JSON — caller keeps its fallback list.
-        console.error(error)
+        console.error(error);
         return [];
     }
 }

@@ -25,7 +25,9 @@ function WordListItem({ item, onPress }: WordListItemProps) {
             <View className="flex-row items-center gap-2">
                 <Text className="text-[17px] font-bold text-fg">{item.word}</Text>
                 {item.phonetic ? (
-                    <Text className="flex-1 text-[13px] text-muted" style={{ fontFamily: Fonts.mono }}>{item.phonetic}</Text>
+                    <Text className="flex-1 text-[13px] text-muted" style={{ fontFamily: Fonts.mono }}>
+                        {item.phonetic}
+                    </Text>
                 ) : null}
             </View>
 

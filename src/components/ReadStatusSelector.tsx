@@ -25,7 +25,10 @@ export default function ReadStatusSelector({ value, onChange }: ReadStatusSelect
                         accessibilityState={{ selected }}
                         accessibilityLabel={READ_STATUS_LABELS[status]}
                     >
-                        <FitText className={`text-[13px] font-semibold ${selected ? "text-white" : "text-muted"}`} fontSize={13}>
+                        <FitText
+                            className={`text-[13px] font-semibold ${selected ? "text-white" : "text-muted"}`}
+                            fontSize={13}
+                        >
                             {READ_STATUS_LABELS[status]}
                         </FitText>
                     </Pressable>

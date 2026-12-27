@@ -92,7 +92,7 @@ export async function applyImport(data: WordBankExport, mode: ImportMode): Promi
         };
     }
 
-    // merge mode: add new books/words/analyses/memory stats on top of existing ones, 
+    // merge mode: add new books/words/analyses/memory stats on top of existing ones,
     // but never overwrite anything already on-device. Existing data always wins on conflicts.
 
     const existingBooks: ReadListBook[] = await getReadList();
@@ -132,7 +132,10 @@ export async function applyImport(data: WordBankExport, mode: ImportMode): Promi
     }
 
     const existingMemoryStats: WordStat[] = await getMemoryStats();
-    const { merged: mergedMemoryStats, added: memoryStatsAdded } = mergeMemoryStats(existingMemoryStats, data.memoryStats);
+    const { merged: mergedMemoryStats, added: memoryStatsAdded } = mergeMemoryStats(
+        existingMemoryStats,
+        data.memoryStats,
+    );
     if (memoryStatsAdded > 0) {
         await setMemoryStats(mergedMemoryStats);
     }

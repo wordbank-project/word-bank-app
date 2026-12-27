@@ -1,11 +1,11 @@
-import type { Book } from '@/models/book';
-import { isAbortError } from '@/utils/is-abort-error';
-import { useRef, useState } from 'react';
+import type { Book } from "@/models/book";
+import { isAbortError } from "@/utils/is-abort-error";
+import { useRef, useState } from "react";
 
 const PAGE_SIZE = 20;
-const API_URL = 'https://openlibrary.org/search.json';
+const API_URL = "https://openlibrary.org/search.json";
 // Only the fields the UI uses — keeps the OpenLibrary response small and fast.
-const SEARCH_FIELDS = 'key,title,author_name,first_publish_year,cover_i';
+const SEARCH_FIELDS = "key,title,author_name,first_publish_year,cover_i";
 
 export type BookSearchState = {
     books: Book[];
@@ -25,12 +25,12 @@ export function useBookSearch(): BookSearchState {
     const [loadingMore, setLoadingMore] = useState(false);
     const [searched, setSearched] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState(false);
-    const [query, setQuery] = useState<string>('');
+    const [query, setQuery] = useState<string>("");
 
     // Refs hold pagination state so onEndReached closures always read current values
     const offsetRef = useRef(0);
     const totalRef = useRef(0);
-    const activeQueryRef = useRef('');
+    const activeQueryRef = useRef("");
     const abortRef = useRef<AbortController | null>(null);
 
     async function search(query: string): Promise<void> {
@@ -55,7 +55,7 @@ export function useBookSearch(): BookSearchState {
         try {
             const res = await fetch(
                 `${API_URL}?q=${encodeURIComponent(trimmed)}&fields=${SEARCH_FIELDS}&limit=${PAGE_SIZE}&offset=0`,
-                { signal: abortRef.current.signal }
+                { signal: abortRef.current.signal },
             );
             const data = await res.json();
             const results: Book[] = data.docs ?? [];
@@ -78,7 +78,7 @@ export function useBookSearch(): BookSearchState {
         try {
             const res = await fetch(
                 `${API_URL}?q=${encodeURIComponent(activeQueryRef.current)}&fields=${SEARCH_FIELDS}&limit=${PAGE_SIZE}&offset=${offsetRef.current}`,
-                { signal: abortRef.current?.signal }
+                { signal: abortRef.current?.signal },
             );
             const data = await res.json();
             const results: Book[] = data.docs ?? [];

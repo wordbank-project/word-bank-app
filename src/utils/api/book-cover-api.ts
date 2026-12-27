@@ -3,9 +3,9 @@
 // has to be looked up there. A cover is a nice extra, so this never throws and
 // resolves to null on any failure.
 
-import { isAbortError } from '@/utils/is-abort-error';
+import { isAbortError } from "@/utils/is-abort-error";
 
-const API_URL = 'https://openlibrary.org/search.json';
+const API_URL = "https://openlibrary.org/search.json";
 const COVER_TIMEOUT_MS = 8_000;
 
 /**
@@ -20,7 +20,7 @@ export async function fetchCoverId(title: string, author: string, signal?: Abort
     const controller: AbortController = new AbortController();
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS);
     const onOuterAbort = () => controller.abort();
-    signal?.addEventListener('abort', onOuterAbort);
+    signal?.addEventListener("abort", onOuterAbort);
     try {
         const url = `${API_URL}?title=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}&limit=1&fields=cover_i`;
         const res = await fetch(url, { signal: controller.signal });
@@ -29,7 +29,7 @@ export async function fetchCoverId(title: string, author: string, signal?: Abort
         }
         const data = await res.json();
         const coverId: unknown = data?.docs?.[0]?.cover_i;
-        return typeof coverId === 'number' ? coverId : null;
+        return typeof coverId === "number" ? coverId : null;
     } catch (error) {
         if (!isAbortError(error)) {
             console.error(error);
@@ -37,6 +37,6 @@ export async function fetchCoverId(title: string, author: string, signal?: Abort
         return null; // includes AbortError
     } finally {
         clearTimeout(timer);
-        signal?.removeEventListener('abort', onOuterAbort);
+        signal?.removeEventListener("abort", onOuterAbort);
     }
 }

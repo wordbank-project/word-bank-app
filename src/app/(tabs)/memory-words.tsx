@@ -15,7 +15,7 @@ import {
     getReminderWordCount,
     setNotificationsEnabled as persistNotificationsEnabled,
     setReminderTime as persistReminderTime,
-    setReminderWordCount as persistReminderWordCount
+    setReminderWordCount as persistReminderWordCount,
 } from "@/storage/notifications-storage";
 
 import { ACCENT } from "@/styles/global";
@@ -46,7 +46,6 @@ type RoundPhase = "start" | "playing" | "summary";
  * daily reminder.
  */
 export default function MemoryWordsScreen() {
-
     // Notification reminder toggle
     const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(false);
     const [reminderHour, setReminderHour] = useState<number>(9); // 9:00 AM
@@ -92,7 +91,7 @@ export default function MemoryWordsScreen() {
         });
     }, []);
 
-    // useFocusEffect (unlike a plain useEffect()) 
+    // useFocusEffect (unlike a plain useEffect())
     // re-runs its function every time this screen regains focus, not just on mount.
     // useCallBack only gets a new version if `phase` changes.
     // when phase is playing we dont get and set the words again
@@ -105,7 +104,7 @@ export default function MemoryWordsScreen() {
                 setWordPool(words);
                 setPoolLoading(false);
             });
-        }, [phase])
+        }, [phase]),
     );
 
     /**
@@ -118,9 +117,11 @@ export default function MemoryWordsScreen() {
         const allWords: WordWithBook[] = await getAllWords();
         setWordPool(allWords);
 
-        const areAllWordsKnownThisSession: boolean = allWords.length > 0 && allWords.every((eachWord: WordWithBook) => {
-            return wordsKnownThisSession.has(eachWord.word.trim().toLowerCase())
-        })
+        const areAllWordsKnownThisSession: boolean =
+            allWords.length > 0 &&
+            allWords.every((eachWord: WordWithBook) => {
+                return wordsKnownThisSession.has(eachWord.word.trim().toLowerCase());
+            });
 
         // If all words are know this session we set a `new Set()`
         // otherwise save the known words in memory
@@ -151,14 +152,9 @@ export default function MemoryWordsScreen() {
     function finishRound(finalKnewCount: number): void {
         setKnewCount(finalKnewCount);
         setPhase("summary");
-        rescheduleDailyReminder(
-            notificationsEnabled,
-            finalKnewCount,
-            deck.length,
-            reminderHour,
-            reminderMinute
-        )
-            .catch((error) => (console.error(error)));
+        rescheduleDailyReminder(notificationsEnabled, finalKnewCount, deck.length, reminderHour, reminderMinute).catch(
+            (error) => console.error(error),
+        );
     }
 
     /**
@@ -174,11 +170,10 @@ export default function MemoryWordsScreen() {
             // Save locally to memory
             setWordsKnownThisSession((prev: Set<string>) => {
                 return new Set(prev).add(deck[index].word.trim().toLowerCase());
-            })
+            });
         }
         // Save to AsyncStorage, shown in stats.tsx page
-        recordRating(deck[index].word, knew)
-            .catch((error) => (console.error(error)))
+        recordRating(deck[index].word, knew).catch((error) => console.error(error));
 
         const nextIndex = index + 1;
         // If we are at the end of the deck array
@@ -225,7 +220,7 @@ export default function MemoryWordsScreen() {
      * @param selectedDate - The picked time, present when the user confirmed a choice.
      */
     function handleTimeChange(event: DateTimePickerEvent, selectedDate?: Date): void {
-        // iOS has no native dialog to auto-dismiss, 
+        // iOS has no native dialog to auto-dismiss,
         // so hide our own inline picker here
         if (Platform.OS === "ios") {
             setShowIosTimePicker(false);
@@ -240,11 +235,11 @@ export default function MemoryWordsScreen() {
         const minute: number = selectedDate.getMinutes();
         setReminderHour(hour);
         setReminderMinute(minute);
-        persistReminderTime(hour, minute)
-            .catch((error) => (console.error(error)));
+        persistReminderTime(hour, minute).catch((error) => console.error(error));
         if (notificationsEnabled) {
-            scheduleDailyReminder(defaultReminderBody(reminderWordCount), hour, minute)
-                .catch((err) => (console.error(err)));
+            scheduleDailyReminder(defaultReminderBody(reminderWordCount), hour, minute).catch((err) =>
+                console.error(err),
+            );
         }
     }
 
@@ -272,7 +267,7 @@ export default function MemoryWordsScreen() {
      */
     function handleRoundSizeChange(value: RoundSize): void {
         setRoundSize(value);
-        persistRoundSize(value).catch((error) => (console.error(error)));
+        persistRoundSize(value).catch((error) => console.error(error));
     }
 
     /**
@@ -322,11 +317,13 @@ export default function MemoryWordsScreen() {
                     <Text className="ml-0.5 text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
                         Round size
                     </Text>
-                    <SizeChipRow value={roundSize} onChange={handleRoundSizeChange} maxAllowedInputValue={wordPool.length} />
+                    <SizeChipRow
+                        value={roundSize}
+                        onChange={handleRoundSizeChange}
+                        maxAllowedInputValue={wordPool.length}
+                    />
                 </View>
             ) : null}
-
-
 
             {wordPool.length === 0 ? (
                 <View className="mt-16 items-center gap-2.5 px-8">
@@ -358,12 +355,14 @@ export default function MemoryWordsScreen() {
                     </View>
                     <FlashCard word={deck[index]} onRate={handleRate} />
                 </View>
-                // Finish summary
             ) : (
+                // Finish summary
                 <View className="my-8 items-center gap-4 px-8">
                     <Text className="text-2xl font-bold text-fg">Round complete!</Text>
                     <Text className="text-lg text-body">
-                        {knewCount === deck.length ? "You knew all words" : `You knew ${knewCount}/${deck.length} words`}
+                        {knewCount === deck.length
+                            ? "You knew all words"
+                            : `You knew ${knewCount}/${deck.length} words`}
                     </Text>
                     <Pressable onPress={startRound} className="mt-2 items-center rounded-xl bg-accent px-6 py-3.5">
                         <Text className="font-semibold text-white">Practice again</Text>
@@ -371,7 +370,10 @@ export default function MemoryWordsScreen() {
                 </View>
             )}
             {(phase === "start" || phase === "summary") && wordPool.length > 0 ? (
-                <Link href={{ pathname: "/stats", params: { from: "memory" } }} className="mb-2 self-center text-sm text-accent">
+                <Link
+                    href={{ pathname: "/stats", params: { from: "memory" } }}
+                    className="mb-2 self-center text-sm text-accent"
+                >
                     View your stats ›
                 </Link>
             ) : null}

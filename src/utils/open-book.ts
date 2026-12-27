@@ -26,7 +26,7 @@ export function openBook(book: BookNavParams): void {
     }
     lastOpenAt = now;
     router.push({
-        pathname: '/book' as any,
+        pathname: "/book" as any,
         params: book,
     });
 }

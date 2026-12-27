@@ -68,8 +68,7 @@ export async function alertDialog(title: string, message?: string, options?: Ale
             // web has no room for a "don't show again" checkbox: treat OK as checking it,
             // so users aren't repeatedly warned about the same thing
             if (options?.dontShowAgain) {
-                dismissAlert(options.dontShowAgain.id)
-                    .catch((error) => (console.error(error)));
+                dismissAlert(options.dontShowAgain.id).catch((error) => console.error(error));
             }
             options?.onAcknowledge?.();
         } else {
@@ -84,8 +83,7 @@ export async function alertDialog(title: string, message?: string, options?: Ale
             checkboxLabel: options?.dontShowAgain?.checkboxLabel,
             onDismiss: ({ confirmed, checked }) => {
                 if (checked && options?.dontShowAgain) {
-                    dismissAlert(options.dontShowAgain.id)
-                        .catch((error) => (console.error(error)));
+                    dismissAlert(options.dontShowAgain.id).catch((error) => console.error(error));
                 }
                 if (confirmed) {
                     options?.onAcknowledge?.();

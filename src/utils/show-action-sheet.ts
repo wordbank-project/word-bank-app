@@ -1,6 +1,6 @@
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { ActionSheetIOS, Alert, Platform } from "react-native";
 
-import type { ActionSheetButton } from '@/models/action-sheet-button';
+import type { ActionSheetButton } from "@/models/action-sheet-button";
 
 // The subset of @expo/react-native-action-sheet's showActionSheetWithOptions we use.
 type ShowFn = (
@@ -36,8 +36,8 @@ export function showActionSheet(
     message: string | undefined,
     buttons: ActionSheetButton[],
 ): void {
-    const cancelButtonIndex = buttons.findIndex((b) => b.style === 'cancel');
-    const destructiveButtonIndex = buttons.findIndex((b) => b.style === 'destructive');
+    const cancelButtonIndex = buttons.findIndex((b) => b.style === "cancel");
+    const destructiveButtonIndex = buttons.findIndex((b) => b.style === "destructive");
     const config = {
         title,
         message,
@@ -57,11 +57,11 @@ export function showActionSheet(
     }
 
     // Fallback if the bridge isn't mounted yet (Android Alert is still capped at 3 buttons).
-    if (Platform.OS === 'ios') {
+    if (Platform.OS === "ios") {
         ActionSheetIOS.showActionSheetWithOptions(config, onSelect);
     } else {
-        const cancelButton = buttons.find((b) => b.style === 'cancel');
-        Alert.alert(title ?? '', message, buttons, {
+        const cancelButton = buttons.find((b) => b.style === "cancel");
+        Alert.alert(title ?? "", message, buttons, {
             cancelable: true,
             onDismiss: cancelButton?.onPress,
         });

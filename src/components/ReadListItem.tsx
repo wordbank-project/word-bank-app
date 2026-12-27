@@ -13,14 +13,14 @@ import IconSymbol from "@/components/ui/IconSymbol";
 
 // Per-status badge styling (border/fill) and label color.
 const STATUS_BADGE: Record<ReadStatus, string> = {
-    want: 'border-border',
-    currently_reading: 'border-accent',
-    read: 'border-accent bg-accent',
+    want: "border-border",
+    currently_reading: "border-accent",
+    read: "border-accent bg-accent",
 };
 const STATUS_TEXT: Record<ReadStatus, string> = {
-    want: 'text-muted',
-    currently_reading: 'text-accent',
-    read: 'text-white',
+    want: "text-muted",
+    currently_reading: "text-accent",
+    read: "text-white",
 };
 
 type ReadListItemProps = {
@@ -37,22 +37,36 @@ type ReadListItemProps = {
  * One book on the read list: cover, title, reading status, rating, notes icon and word
  * count. Tapping the status badge changes it, the stars and notes icon open that part of the book, and ✕ removes the book.
  */
-export default function ReadListItem({ item, wordCount, onPress, onPressRating, onPressNotes, onRemove, onChangeStatus }: ReadListItemProps) {
+export default function ReadListItem({
+    item,
+    wordCount,
+    onPress,
+    onPressRating,
+    onPressNotes,
+    onRemove,
+    onChangeStatus,
+}: ReadListItemProps) {
     const colors = Colors[useColorScheme()];
-    const cover = coverUri(item.cover_i, 'S');
+    const cover = coverUri(item.cover_i, "S");
 
     return (
         <View className="flex-row items-center border-b border-border">
             <Pressable className="flex-1 flex-row items-center gap-3 py-3" onPress={onPress}>
                 <CoverImage uri={cover} className="h-16 w-12 rounded" placeholder={<CoverPlaceholder size={20} />} />
                 <View className="flex-1 gap-0.5">
-                    <Text className="text-[15px] font-semibold text-fg" style={{ fontFamily: Fonts.serif }} numberOfLines={2}>{item.title}</Text>
+                    <Text
+                        className="text-[15px] font-semibold text-fg"
+                        style={{ fontFamily: Fonts.serif }}
+                        numberOfLines={2}
+                    >
+                        {item.title}
+                    </Text>
                     {item.author ? (
-                        <Text className="text-[13px] text-secondary" numberOfLines={1}>{item.author}</Text>
+                        <Text className="text-[13px] text-secondary" numberOfLines={1}>
+                            {item.author}
+                        </Text>
                     ) : null}
-                    {item.year ? (
-                        <Text className="text-xs text-muted">{item.year}</Text>
-                    ) : null}
+                    {item.year ? <Text className="text-xs text-muted">{item.year}</Text> : null}
                     <Pressable
                         onPress={onChangeStatus}
                         hitSlop={6}
@@ -92,9 +106,7 @@ export default function ReadListItem({ item, wordCount, onPress, onPressRating, 
                 </View>
                 <View className="min-w-11 items-center">
                     <Text className="text-xl font-bold text-accent">{wordCount}</Text>
-                    <Text className="text-[11px] text-muted">
-                        {wordCount === 1 ? 'word' : 'words'}
-                    </Text>
+                    <Text className="text-[11px] text-muted">{wordCount === 1 ? "word" : "words"}</Text>
                 </View>
             </Pressable>
             <Pressable onPress={onRemove} className="p-3" hitSlop={8}>

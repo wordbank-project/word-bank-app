@@ -1,4 +1,4 @@
-import { FEED_API_BASE_URL } from '@/utils/api/feed-api-base';
+import { FEED_API_BASE_URL } from "@/utils/api/feed-api-base";
 
 import { SuggestedBook, Suggestions } from "@/models/suggestion";
 
@@ -33,7 +33,7 @@ function cleanList(value: unknown, max: number): string[] {
     }
     const cleaned: string[] = [];
     for (const item of value) {
-        if (typeof item !== 'string') {
+        if (typeof item !== "string") {
             continue;
         }
         const trimmed = item.trim();
@@ -60,17 +60,17 @@ function cleanBookList(value: unknown): SuggestedBook[] {
     }
     const cleaned: SuggestedBook[] = [];
     for (const item of value) {
-        if (typeof item !== 'object' || item === null) {
+        if (typeof item !== "object" || item === null) {
             continue;
         }
         const { title, author, year } = item as Record<string, unknown>;
-        if (typeof title !== 'string' || typeof author !== 'string') {
+        if (typeof title !== "string" || typeof author !== "string") {
             continue;
         }
         const trimmedTitle = title.trim();
         const trimmedAuthor = author.trim();
         // The model sometimes gives the year as a number rather than a string.
-        const trimmedYear = String(year ?? '').trim();
+        const trimmedYear = String(year ?? "").trim();
         if (!trimmedTitle || !trimmedAuthor || !trimmedYear) {
             continue;
         }
@@ -91,7 +91,7 @@ function cleanBookList(value: unknown): SuggestedBook[] {
  * `data` isn't a well-shaped object.
  */
 function parseSuggestions(data: unknown): Suggestions {
-    if (typeof data !== 'object' || data === null) {
+    if (typeof data !== "object" || data === null) {
         return EMPTY;
     }
     const record = data as Record<string, unknown>;
@@ -112,7 +112,7 @@ function parseSuggestions(data: unknown): Suggestions {
  * @param lang - The language code to get suggestions for. Defaults to `'en'`.
  * @returns The suggestions, or three empty lists on any failure.
  */
-export async function fetchSuggestions(lang = 'en'): Promise<Suggestions> {
+export async function fetchSuggestions(lang = "en"): Promise<Suggestions> {
     const cached = cache.get(lang);
     if (cached) {
         return cached;
@@ -126,7 +126,9 @@ export async function fetchSuggestions(lang = 'en'): Promise<Suggestions> {
                 signal: controller.signal,
             });
             if (res.status === 429) {
-                console.warn(`[suggestions-api] rate limited (429) for lang="${lang}" — using the built-in suggestions`);
+                console.warn(
+                    `[suggestions-api] rate limited (429) for lang="${lang}" — using the built-in suggestions`,
+                );
                 return EMPTY;
             }
             if (!res.ok) {

@@ -140,9 +140,10 @@ export async function rescheduleDailyReminder(
     if (!enabled) {
         return;
     }
-    const text: string = knewCount === total
-        ? "You knew all words in your last practice — keep it up! 📚"
-        : `You knew ${knewCount}/${total} words in your last practice — let's practice again! 📚`;
+    const text: string =
+        knewCount === total
+            ? "You knew all words in your last practice — keep it up! 📚"
+            : `You knew ${knewCount}/${total} words in your last practice — let's practice again! 📚`;
     await scheduleDailyReminder(text, hour, minute);
 }
 
@@ -156,5 +157,5 @@ export async function cancelDailyReminder(): Promise<void> {
     if (Platform.OS === "web") {
         return;
     }
-    await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_IDENTIFIER).catch(() => { });
+    await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_IDENTIFIER).catch(() => {});
 }

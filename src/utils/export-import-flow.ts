@@ -95,7 +95,10 @@ export async function exportData(): Promise<void> {
     try {
         const data: WordBankExport = await buildExport();
         if (data.books.length === 0 && data.analyses.length === 0 && data.memoryStats.length === 0) {
-            alertDialog("Nothing to export yet", "Save a book, a word, analyze a sentence, or practice with Memory mode first — then you can back it up here.");
+            alertDialog(
+                "Nothing to export yet",
+                "Save a book, a word, analyze a sentence, or practice with Memory mode first — then you can back it up here.",
+            );
             return;
         }
 
@@ -141,23 +144,27 @@ async function runImport(parsed: SanitizedImport, mode: ImportMode): Promise<voi
         const parts: string[] =
             mode === "replace"
                 ? [
-                    count(result.booksAdded, "book"),
-                    count(result.wordsAdded, "word"),
-                    analysesCount(result.analysesAdded),
-                    count(result.memoryStatsAdded, "practice stat"),
-                ]
+                      count(result.booksAdded, "book"),
+                      count(result.wordsAdded, "word"),
+                      analysesCount(result.analysesAdded),
+                      count(result.memoryStatsAdded, "practice stat"),
+                  ]
                 : [
-                    count(result.booksAdded, "new book"),
-                    count(result.wordsAdded, "new word"),
-                    analysesCount(result.analysesAdded, "new "),
-                    count(result.memoryStatsAdded, "new practice stat"),
-                ];
-        const skippedAmount: number = parsed.skippedBooks + parsed.skippedWords + parsed.skippedAnalyses + parsed.skippedMemoryStats;
+                      count(result.booksAdded, "new book"),
+                      count(result.wordsAdded, "new word"),
+                      analysesCount(result.analysesAdded, "new "),
+                      count(result.memoryStatsAdded, "new practice stat"),
+                  ];
+        const skippedAmount: number =
+            parsed.skippedBooks + parsed.skippedWords + parsed.skippedAnalyses + parsed.skippedMemoryStats;
         const skippedNote: string = skippedAmount > 0 ? ` ${count(skippedAmount, "unreadable entry")} skipped.` : "";
         alertDialog("Import complete", `${parts.join(", ")}.${skippedNote}`);
     } catch (error) {
         console.error(error);
-        alertDialog("Import failed", "Something went wrong while importing. Your data may be incomplete — try importing again.");
+        alertDialog(
+            "Import failed",
+            "Something went wrong while importing. Your data may be incomplete — try importing again.",
+        );
     }
 }
 
@@ -170,9 +177,9 @@ async function runImport(parsed: SanitizedImport, mode: ImportMode): Promise<voi
 export async function importData(): Promise<void> {
     try {
         const picked: DocumentPicker.DocumentPickerResult = await DocumentPicker.getDocumentAsync({
-            // This just narrows what the OS file picker shows/allows selecting 
+            // This just narrows what the OS file picker shows/allows selecting
             // — three MIME types are accepted (not just application/json) because the comment
-            // notes Android file managers often mis-report a .json file's type as application/octet-stream or text/plain. 
+            // notes Android file managers often mis-report a .json file's type as application/octet-stream or text/plain.
             // It's a UX filter, not a real validation — nothing stops the user from picking a non-JSON file with one of those three reported types.
             type: ["application/json", "application/octet-stream", "text/plain"],
             copyToCacheDirectory: true,
@@ -186,7 +193,10 @@ export async function importData(): Promise<void> {
         const parsed: SanitizedImport = parseImportFile(raw);
         const memoryStatsCount: number = parsed.data.memoryStats.length;
         if (parsed.data.books.length === 0 && parsed.data.analyses.length === 0 && memoryStatsCount === 0) {
-            alertDialog("Nothing to import", "That backup doesn't contain any books, words, analyses, or practice stats.");
+            alertDialog(
+                "Nothing to import",
+                "That backup doesn't contain any books, words, analyses, or practice stats.",
+            );
             return;
         }
 
@@ -196,7 +206,10 @@ export async function importData(): Promise<void> {
             return;
         }
 
-        const wordCount: number = parsed.data.books.reduce((total: number, entry: ExportedBook) => total + entry.words.length, 0);
+        const wordCount: number = parsed.data.books.reduce(
+            (total: number, entry: ExportedBook) => total + entry.words.length,
+            0,
+        );
         showActionSheet(
             "Import data",
             `Found ${count(parsed.data.books.length, "book")}, ${count(wordCount, "word")}, ${analysesCount(parsed.data.analyses.length, "sentence ")}, and ${count(memoryStatsCount, "practice stat")}. How do you want to import them?`,

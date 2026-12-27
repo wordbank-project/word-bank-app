@@ -6,10 +6,10 @@ import Reanimated from "react-native-reanimated";
 import { usePulse } from "@/hooks/use-pulse";
 
 // Varied widths per card so the skeletons read as real (differently sized) content.
-const SKELETON_WORD_WIDTHS = ['35%', '28%', '42%'] as const;
-const SKELETON_POS_WIDTHS = ['18%', '14%', '20%'] as const;
-const SKELETON_LINE_WIDTHS = ['92%', '85%', '95%'] as const;
-const SKELETON_LAST_LINE_WIDTHS = ['60%', '74%', '48%'] as const;
+const SKELETON_WORD_WIDTHS = ["35%", "28%", "42%"] as const;
+const SKELETON_POS_WIDTHS = ["18%", "14%", "20%"] as const;
+const SKELETON_LINE_WIDTHS = ["92%", "85%", "95%"] as const;
+const SKELETON_LAST_LINE_WIDTHS = ["60%", "74%", "48%"] as const;
 
 /**
  * Placeholder for the "Add a word" input while the screen's data loads. Keeps the input's
@@ -21,8 +21,11 @@ export function AddWordInputSkeleton() {
     return (
         <View className="flex-1 rounded-lg border border-border-input bg-input p-3">
             {/* As tall as the input's line of text, which has a taller line-height on Android. */}
-            <Reanimated.View style={[animStyle, { height: Platform.OS === 'android' ? 21 : 17 }]} className="justify-center">
-                <View className="rounded bg-cover-placeholder" style={{ width: '45%', height: 14 }} />
+            <Reanimated.View
+                style={[animStyle, { height: Platform.OS === "android" ? 21 : 17 }]}
+                className="justify-center"
+            >
+                <View className="rounded bg-cover-placeholder" style={{ width: "45%", height: 14 }} />
             </Reanimated.View>
         </View>
     );
@@ -53,9 +56,18 @@ export function WordCardSkeletons() {
                 <Reanimated.View key={i} style={animStyle}>
                     <View className="gap-2 rounded-[10px] bg-card p-3.5">
                         <View className="rounded bg-cover-placeholder" style={{ width: wordW, height: 16 }} />
-                        <View className="rounded bg-cover-placeholder" style={{ width: SKELETON_POS_WIDTHS[i], height: 11 }} />
-                        <View className="rounded bg-cover-placeholder" style={{ width: SKELETON_LINE_WIDTHS[i], height: 13 }} />
-                        <View className="rounded bg-cover-placeholder" style={{ width: SKELETON_LAST_LINE_WIDTHS[i], height: 13 }} />
+                        <View
+                            className="rounded bg-cover-placeholder"
+                            style={{ width: SKELETON_POS_WIDTHS[i], height: 11 }}
+                        />
+                        <View
+                            className="rounded bg-cover-placeholder"
+                            style={{ width: SKELETON_LINE_WIDTHS[i], height: 13 }}
+                        />
+                        <View
+                            className="rounded bg-cover-placeholder"
+                            style={{ width: SKELETON_LAST_LINE_WIDTHS[i], height: 13 }}
+                        />
                     </View>
                 </Reanimated.View>
             ))}
@@ -150,8 +162,8 @@ export function NoteCardSkeleton() {
 
     return (
         <Reanimated.View style={animStyle} className="gap-2 py-0.5">
-            <View className="rounded bg-cover-placeholder" style={{ width: '90%', height: 13 }} />
-            <View className="rounded bg-cover-placeholder" style={{ width: '66%', height: 13 }} />
+            <View className="rounded bg-cover-placeholder" style={{ width: "90%", height: 13 }} />
+            <View className="rounded bg-cover-placeholder" style={{ width: "66%", height: 13 }} />
         </Reanimated.View>
     );
 }

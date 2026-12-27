@@ -46,7 +46,9 @@ export default function SearchButton({
                 </View>
             ) : (
                 // numberOfLines so a long suggestion ellipsizes instead of wrapping the CTA.
-                <Text className="text-base font-semibold text-white" numberOfLines={1}>{text}</Text>
+                <Text className="text-base font-semibold text-white" numberOfLines={1}>
+                    {text}
+                </Text>
             )}
         </Pressable>
     );

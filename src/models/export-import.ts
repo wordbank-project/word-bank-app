@@ -18,11 +18,11 @@ export type ExportedBook = {
 export type WordBankExport = {
     formatName: "word-bank-backup";
     formatVersion: number;
-    exportedAt: number;    // ms epoch, when the file was written
-    appVersion: string;    // app's package.json version at export time — informational only, for support requests
+    exportedAt: number; // ms epoch, when the file was written
+    appVersion: string; // app's package.json version at export time — informational only, for support requests
     books: ExportedBook[];
     analyses: AnalysisHistoryEntry[];
-    memoryStats: WordStat[];  // per-word practice counters, for the Memory tab (see memory-stats-storage.ts)
+    memoryStats: WordStat[]; // per-word practice counters, for the Memory tab (see memory-stats-storage.ts)
 };
 
 /**

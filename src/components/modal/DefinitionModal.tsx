@@ -22,24 +22,29 @@ type DefinitionModalProps = {
 
 // A row in the list is either a part-of-speech header or a definition (with its
 // original index, so selecting still maps back to the unfiltered `definitions`).
-type Row =
-    | { type: 'header'; pos: string }
-    | { type: 'item'; def: WordDefinition; index: number };
+type Row = { type: "header"; pos: string } | { type: "item"; def: WordDefinition; index: number };
 
 /**
  * A bottom sheet to search a word's definitions and pick which one is shown, grouped by
  * part of speech.
  */
-export default function DefinitionModal({ visible, onClose, word, definitions, selectedIndex, onSelect }: DefinitionModalProps) {
+export default function DefinitionModal({
+    visible,
+    onClose,
+    word,
+    definitions,
+    selectedIndex,
+    onSelect,
+}: DefinitionModalProps) {
     const insets = useSafeAreaInsets();
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
-    const [search, setSearch] = useState<string>('');
+    const [search, setSearch] = useState<string>("");
 
     // Clear the search whenever the modal closes so it reopens fresh.
     useEffect(() => {
         if (!visible) {
-            setSearch('');
+            setSearch("");
         }
     }, [visible]);
 
@@ -50,17 +55,18 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
         const result: Row[] = [];
         let lastPos: string | null = null;
         definitions.forEach((def, index) => {
-            const matches = !query
-                || def.definition.toLowerCase().includes(query)
-                || def.partOfSpeech.toLowerCase().includes(query);
+            const matches =
+                !query ||
+                def.definition.toLowerCase().includes(query) ||
+                def.partOfSpeech.toLowerCase().includes(query);
             if (!matches) {
                 return;
             }
             if (def.partOfSpeech !== lastPos) {
                 lastPos = def.partOfSpeech;
-                result.push({ type: 'header', pos: def.partOfSpeech });
+                result.push({ type: "header", pos: def.partOfSpeech });
             }
-            result.push({ type: 'item', def, index });
+            result.push({ type: "item", def, index });
         });
         return result;
     }, [search, definitions]);
@@ -76,21 +82,19 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
     }
 
     return (
-        <Modal
-            visible={visible}
-            transparent
-            animationType="slide"
-            onRequestClose={onClose}
-        >
+        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <KeyboardAvoidingView behavior="padding" className="flex-1">
                 <Pressable className="flex-1 justify-end bg-black/40" onPress={onClose}>
-                    <Pressable className="max-h-[50%] rounded-t-2xl bg-background" style={{ paddingBottom: insets.bottom + 16 }}>
+                    <Pressable
+                        className="max-h-[50%] rounded-t-2xl bg-background"
+                        style={{ paddingBottom: insets.bottom + 16 }}
+                    >
                         <FlatList
                             data={rows}
-                            keyExtractor={(row, index) => (row.type === 'header' ? `h_${index}` : `d_${row.index}`)}
+                            keyExtractor={(row, index) => (row.type === "header" ? `h_${index}` : `d_${row.index}`)}
                             keyboardShouldPersistTaps="handled"
                             renderItem={({ item: row }) => {
-                                if (row.type === 'header') {
+                                if (row.type === "header") {
                                     return (
                                         <Text
                                             className="px-4 pb-1 pt-3.5 text-xs font-bold uppercase tracking-[0.5px]"
@@ -107,11 +111,15 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
                                         onPress={() => handleSelect(row.index)}
                                     >
                                         <View className="flex-1 gap-0.5">
-                                            <Text className={`text-[15px] leading-5 ${active ? "font-semibold text-accent" : "text-fg"}`}>
+                                            <Text
+                                                className={`text-[15px] leading-5 ${active ? "font-semibold text-accent" : "text-fg"}`}
+                                            >
                                                 {row.def.definition}
                                             </Text>
                                             {row.def.exampleSentence ? (
-                                                <Text className="text-[13px] mt-3 italic leading-5 text-muted">“<UprightEmojis text={row.def.exampleSentence} />”</Text>
+                                                <Text className="text-[13px] mt-3 italic leading-5 text-muted">
+                                                    “<UprightEmojis text={row.def.exampleSentence} />”
+                                                </Text>
                                             ) : null}
                                         </View>
                                         {active && <Text className="mt-0.5 text-sm font-bold text-accent">✓</Text>}
@@ -119,11 +127,15 @@ export default function DefinitionModal({ visible, onClose, word, definitions, s
                                 );
                             }}
                             ListEmptyComponent={
-                                <Text className="p-6 text-center text-sm text-muted">No definitions match &quot;{search}&quot;</Text>
+                                <Text className="p-6 text-center text-sm text-muted">
+                                    No definitions match &quot;{search}&quot;
+                                </Text>
                             }
                         />
                         <View className="flex-row items-center justify-between gap-3 px-4 pb-2 pt-4">
-                            <Text className="flex-1 text-base font-bold text-fg" numberOfLines={1}>Definitions for: {word}</Text>
+                            <Text className="flex-1 text-base font-bold text-fg" numberOfLines={1}>
+                                Definitions for: {word}
+                            </Text>
                             <Pressable onPress={onClose} hitSlop={12}>
                                 <Text className="text-base text-muted">✕</Text>
                             </Pressable>

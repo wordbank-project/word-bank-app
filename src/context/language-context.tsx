@@ -13,7 +13,7 @@ export type SavedLanguage = {
 const LanguageContext = createContext<SavedLanguage>({
     language: LANGUAGES[0],
     languageReady: false,
-    setLanguage: () => { },
+    setLanguage: () => {},
 });
 
 // Restores the saved dictionary language once, app-wide, and saves every change.
@@ -39,14 +39,11 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
      */
     function setLanguage(language: Language): void {
         setLanguageState(language);
-        setLanguageCode(language.code)
-            .catch((error) => (console.error(error)));
+        setLanguageCode(language.code).catch((error) => console.error(error));
     }
 
     return (
-        <LanguageContext.Provider value={{ language, languageReady, setLanguage }}>
-            {children}
-        </LanguageContext.Provider>
+        <LanguageContext.Provider value={{ language, languageReady, setLanguage }}>{children}</LanguageContext.Provider>
     );
 }
 

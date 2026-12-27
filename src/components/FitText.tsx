@@ -49,7 +49,13 @@ function measureTextWidth(text: string, fontSize: number, fontWeight: number): n
  * Renders a label that always fits its container: shrinks on every platform, and
  * on web wraps to a second line as a last resort.
  */
-export default function FitText({ children, className, fontSize, fontWeight = 600, minimumFontScale = 0.7 }: FitTextProps): React.JSX.Element {
+export default function FitText({
+    children,
+    className,
+    fontSize,
+    fontWeight = 600,
+    minimumFontScale = 0.7,
+}: FitTextProps): React.JSX.Element {
     const [availableWidth, setAvailableWidth] = useState<number>(0);
 
     if (Platform.OS !== "web") {

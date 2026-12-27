@@ -2,7 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 
 import { useIsFocused, usePreventRemove } from "@react-navigation/native";
 
-import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+    ActivityIndicator,
+    Keyboard,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
 import { KeyboardAwareScrollView, KeyboardController, KeyboardToolbar } from "react-native-keyboard-controller";
 import Animated from "react-native-reanimated";
 import { type EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,11 +29,14 @@ import { LANGUAGES } from "@/models/language";
 import type { BookNotesAnalysis, BookReviewAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
+import { getTranslationLanguageCode, setTranslationLanguageCode } from "@/storage/language-storage";
 import {
-    getTranslationLanguageCode,
-    setTranslationLanguageCode,
-} from "@/storage/language-storage";
-import { getReadList, removeReadListBook, setBookAnalysis, setReadBookStatus as persistReadStatus, upsertReadListBook } from "@/storage/read-list-storage";
+    getReadList,
+    removeReadListBook,
+    setBookAnalysis,
+    setReadBookStatus as persistReadStatus,
+    upsertReadListBook,
+} from "@/storage/read-list-storage";
 import { getWords, removeWords, setWords } from "@/storage/words-storage";
 
 import { coverUri as coverImageUri } from "@/utils/cover-uri";
@@ -118,9 +131,9 @@ export default function BookDetail() {
         focusSection?: BookTextKind;
     }>();
 
-    const isCustomBook: boolean = key?.startsWith('custom_') ?? false;
+    const isCustomBook: boolean = key?.startsWith("custom_") ?? false;
 
-    const [coverUri, setCoverUri] = useState<string | null>(coverImageUri(cover_i, 'M'));
+    const [coverUri, setCoverUri] = useState<string | null>(coverImageUri(cover_i, "M"));
     const [coverVisible, setCoverVisible] = useState<boolean>(false);
 
     const [words, setWordsState] = useState<WordEntry[]>([]);
@@ -140,7 +153,7 @@ export default function BookDetail() {
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string>("");
     const [editingWord, setEditingWord] = useState<string | null>(null);
-    const [draft, setDraft] = useState<EditDraft>({ sentence: '', notes: '' });
+    const [draft, setDraft] = useState<EditDraft>({ sentence: "", notes: "" });
     // Which word's definition picker is open (null = none).
     const [definitionPickerWord, setDefinitionPickerWord] = useState<string | null>(null);
 
@@ -148,26 +161,26 @@ export default function BookDetail() {
     // first paint, then corrected from storage, and updated on every save. Cancel never
     // touches these; edits live in draftTitle/draftAuthor/draftYear.
     const [editingMeta, setEditingMeta] = useState<boolean>(false);
-    const [metaTitle, setMetaTitle] = useState<string>(title ?? '');
-    const [metaAuthor, setMetaAuthor] = useState<string>(author ?? '');
-    const [metaYear, setMetaYear] = useState<string>(year ?? '');
+    const [metaTitle, setMetaTitle] = useState<string>(title ?? "");
+    const [metaAuthor, setMetaAuthor] = useState<string>(author ?? "");
+    const [metaYear, setMetaYear] = useState<string>(year ?? "");
 
     // The edit form's values, seeded each time the editor opens and dropped on Cancel/Save.
     // Separate from metaTitle/etc. so a cleared Author/Year ("") can't be confused with
     // "not loaded yet".
-    const [draftTitle, setDraftTitle] = useState<string>('');
-    const [draftAuthor, setDraftAuthor] = useState<string>('');
-    const [draftYear, setDraftYear] = useState<string>('');
+    const [draftTitle, setDraftTitle] = useState<string>("");
+    const [draftAuthor, setDraftAuthor] = useState<string>("");
+    const [draftYear, setDraftYear] = useState<string>("");
 
     const [wordAdded, setWordAdded] = useState<boolean>(false);
 
     // Book-level review and general notes (saved on the read-list entry).
-    const [review, setReview] = useState<string>('');
-    const [bookNotes, setBookNotes] = useState<string>('');
+    const [review, setReview] = useState<string>("");
+    const [bookNotes, setBookNotes] = useState<string>("");
     const [editingReview, setEditingReview] = useState<boolean>(false);
     const [editingBookNotes, setEditingBookNotes] = useState<boolean>(false);
-    const [reviewDraft, setReviewDraft] = useState<string>('');
-    const [bookNotesDraft, setBookNotesDraft] = useState<string>('');
+    const [reviewDraft, setReviewDraft] = useState<string>("");
+    const [bookNotesDraft, setBookNotesDraft] = useState<string>("");
     const [rating, setRating] = useState<number>(0);
 
     // The AI's results for the notes and the review (saved on the read-list entry), and the
@@ -178,7 +191,7 @@ export default function BookDetail() {
     const reviewInsight = useBookTextAnalysis("Couldn't compare your review. Check your connection and try again.");
 
     const [inReadList, setInReadList] = useState<boolean>(false);
-    const [readStatus, setReadStatus] = useState<ReadStatus>('want'); // Initial value is: "Want to read"
+    const [readStatus, setReadStatus] = useState<ReadStatus>("want"); // Initial value is: "Want to read"
 
     // Restores the saved dictionary language from AsyncStorage on mount; setLanguage persists too.
     const { language, languageReady, setLanguage } = useSavedLanguage();
@@ -227,7 +240,7 @@ export default function BookDetail() {
     // Which field gets autoFocus when a word's edit form opens — set by openWordEdit so
     // tapping the Sentence vs Notes text focuses the matching input. State (not a ref)
     // because it's read while rendering the form.
-    const [focusField, setFocusField] = useState<'sentence' | 'notes'>('sentence');
+    const [focusField, setFocusField] = useState<"sentence" | "notes">("sentence");
     // Scroll-to-notes: the scroll view ref + the Book Notes section's y offset
     // (captured on layout), so the "Jump to notes & review" button can scroll straight there.
     const scrollRef = useRef<React.ComponentRef<typeof KeyboardAwareScrollView>>(null);
@@ -240,9 +253,9 @@ export default function BookDetail() {
     // up above the keyboard immediately. onLayout is parent-relative, so a card's
     // scroll-content y = its container's y + the card's local y. `bookNotesY` (the
     // Notes section) is already a direct child of the scroll view → content coords.
-    const wordsContainerY = useRef<number>(0);   // words list container, in content coords
+    const wordsContainerY = useRef<number>(0); // words list container, in content coords
     const cardYs = useRef<Record<string, number>>({}); // each word card, relative to the list
-    const reviewY = useRef<number>(0);           // review card, relative to the Notes section
+    const reviewY = useRef<number>(0); // review card, relative to the Notes section
     // Ensures the "Have Read" → rate-and/or-review nudge only fires once per visit.
     const hasPromptedReviewOrRating = useRef<boolean>(false);
 
@@ -262,7 +275,7 @@ export default function BookDetail() {
     // On mount, restore the "translate to" language the user picked last time.
     useEffect(() => {
         getTranslationLanguageCode().then((code) => {
-            const saved = code ? LANGUAGES.find(language => language.code === code) : undefined;
+            const saved = code ? LANGUAGES.find((language) => language.code === code) : undefined;
             if (saved) {
                 setTranslateToLanguage(saved);
             }
@@ -273,13 +286,15 @@ export default function BookDetail() {
     // Once a word has been added, intercept "back" (button, swipe, header) and send the
     // user to the read list instead of back to the search screen. No-op until wordAdded is true.
     usePreventRemove(wordAdded, () => {
-        router.navigate('/(tabs)/read-list');
+        router.navigate("/(tabs)/read-list");
     });
 
     useEffect(() => {
         // If words are added to a book, show them
         if (key) {
-            getWords(key).then(setWordsState).finally(() => setLoadingWords(false));
+            getWords(key)
+                .then(setWordsState)
+                .finally(() => setLoadingWords(false));
         } else {
             setLoadingWords(false);
         }
@@ -291,37 +306,39 @@ export default function BookDetail() {
             setLoadingEntry(false);
             return;
         }
-        getReadList().then((list) => {
-            const entry = list.find((b) => b.key === key);
-            setInReadList(!!entry);
-            if (entry) {
-                setReadStatus(entry.status);
-                setReview(entry.review ?? '');
-                setBookNotes(entry.bookNotes ?? '');
-                setRating(entry.rating ?? 0);
-                setBookNotesAnalysis(entry.bookNotesAnalysis);
-                setBookReviewAnalysis(entry.bookReviewAnalysis);
-                // Storage is authoritative: it corrects the route params, e.g. for a
-                // just-created custom book whose author/year were saved after the title.
-                setMetaTitle(entry.title);
-                setMetaAuthor(entry.author);
-                setMetaYear(entry.year);
-            }
-        }).finally(() => setLoadingEntry(false));
+        getReadList()
+            .then((list) => {
+                const entry = list.find((b) => b.key === key);
+                setInReadList(!!entry);
+                if (entry) {
+                    setReadStatus(entry.status);
+                    setReview(entry.review ?? "");
+                    setBookNotes(entry.bookNotes ?? "");
+                    setRating(entry.rating ?? 0);
+                    setBookNotesAnalysis(entry.bookNotesAnalysis);
+                    setBookReviewAnalysis(entry.bookReviewAnalysis);
+                    // Storage is authoritative: it corrects the route params, e.g. for a
+                    // just-created custom book whose author/year were saved after the title.
+                    setMetaTitle(entry.title);
+                    setMetaAuthor(entry.author);
+                    setMetaYear(entry.year);
+                }
+            })
+            .finally(() => setLoadingEntry(false));
     }, [key]);
 
     // Opened from a rating or notes icon in the Library: reveal that card. The content above
     // it pushes it down once it replaces its skeletons, so wait for that layout to settle.
     useEffect(() => {
         const section = pendingFocusSection.current;
-        if (!screenDataReady || (section !== 'review' && section !== 'notes')) {
+        if (!screenDataReady || (section !== "review" && section !== "notes")) {
             return;
         }
         const timer = setTimeout(() => {
             pendingFocusSection.current = null; // consume: only once per visit
-            const y = section === 'review' ? bookNotesY.current + reviewY.current : bookNotesY.current;
-            const highlightKey = section === 'review' ? REVIEW_HIGHLIGHT_KEY : BOOK_NOTES_HIGHLIGHT_KEY;
-            revealUpdated(y, highlightKey, Promise.resolve()).catch((error) => (console.error(error)));
+            const y = section === "review" ? bookNotesY.current + reviewY.current : bookNotesY.current;
+            const highlightKey = section === "review" ? REVIEW_HIGHLIGHT_KEY : BOOK_NOTES_HIGHLIGHT_KEY;
+            revealUpdated(y, highlightKey, Promise.resolve()).catch((error) => console.error(error));
         }, SCROLL_SETTLE_MS);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when loading finishes, not on every render
@@ -334,13 +351,13 @@ export default function BookDetail() {
      * @param overrides - Optional overrides for the entry's fields.
      * @returns The read-list entry with the current metadata and any overrides applied.
      */
-    function buildReadListEntry(overrides?: Partial<Omit<ReadListBook, 'addedAt'>>): Omit<ReadListBook, 'addedAt'> {
+    function buildReadListEntry(overrides?: Partial<Omit<ReadListBook, "addedAt">>): Omit<ReadListBook, "addedAt"> {
         return {
             key: key!,
             title: metaTitle,
             author: metaAuthor,
             year: metaYear,
-            cover_i: coverUri ?? '',
+            cover_i: coverUri ?? "",
             status: readStatus,
             review: review || undefined,
             bookNotes: bookNotes || undefined,
@@ -357,7 +374,7 @@ export default function BookDetail() {
      * @param overrides - Fields to use instead of the current ones, e.g. a value that was just edited.
      * @returns Resolves once the book is saved.
      */
-    async function saveReadListEntry(overrides?: Partial<Omit<ReadListBook, 'addedAt'>>): Promise<void> {
+    async function saveReadListEntry(overrides?: Partial<Omit<ReadListBook, "addedAt">>): Promise<void> {
         await upsertReadListBook(buildReadListEntry(overrides));
         setInReadList(true);
     }
@@ -385,7 +402,7 @@ export default function BookDetail() {
      * @param status - The new read status.
      */
     function maybePromptForReviewOrRating(status: ReadStatus): void {
-        if (status !== 'read' || (review && rating) || hasPromptedReviewOrRating.current) {
+        if (status !== "read" || (review && rating) || hasPromptedReviewOrRating.current) {
             return;
         }
         // Only once per visit
@@ -394,7 +411,7 @@ export default function BookDetail() {
         scrollCardIntoView(bookNotesY.current + reviewY.current);
 
         if (!review) {
-            setReviewDraft('');
+            setReviewDraft("");
             setEditingReview(true);
             setTimeout(() => reviewInputRef.current?.focus(), 100);
         }
@@ -424,7 +441,7 @@ export default function BookDetail() {
     async function saveToReadList(): Promise<void> {
         await persistToReadList(readStatus);
         setFilter(readStatus);
-        router.navigate('/(tabs)/read-list');
+        router.navigate("/(tabs)/read-list");
     }
 
     /**
@@ -477,8 +494,8 @@ export default function BookDetail() {
         const trimmedAuthor = draftAuthor.trim();
         const trimmedYear = draftYear.trim();
         if (!trimmedTitle && !trimmedAuthor && !trimmedYear) {
-            // A book can't be saved simultaneously without a title, author and a year, 
-            // so if the user clears all three fields, delete the book instead of saving it. 
+            // A book can't be saved simultaneously without a title, author and a year,
+            // so if the user clears all three fields, delete the book instead of saving it.
             // Title is not required anymore so optional (placeholder title is used for new books if nothing is entered)
             // Delete and go back to the read list after confirmation from the user
             showActionSheet(
@@ -491,7 +508,7 @@ export default function BookDetail() {
                         onPress: async () => {
                             try {
                                 await handleDeleteReadListBook(key!);
-                                router.navigate('/(tabs)/read-list');
+                                router.navigate("/(tabs)/read-list");
                             } catch (error) {
                                 console.error(error);
                                 alertDialog("Something went wrong", "Could not delete your book. Please try again.");
@@ -549,7 +566,9 @@ export default function BookDetail() {
         setBookReviewAnalysis(keptAnalysis);
         await saveReadListEntry({ review: trimmedReview || undefined, bookReviewAnalysis: keptAnalysis });
         setEditingReview(false);
-        revealUpdated(bookNotesY.current + reviewY.current, REVIEW_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
+        revealUpdated(bookNotesY.current + reviewY.current, REVIEW_HIGHLIGHT_KEY, keyboardClosed).catch((error) =>
+            console.error(error),
+        );
     }
 
     /**
@@ -572,7 +591,9 @@ export default function BookDetail() {
         setBookNotesAnalysis(keptAnalysis);
         await saveReadListEntry({ bookNotes: trimmedNotes || undefined, bookNotesAnalysis: keptAnalysis });
         setEditingBookNotes(false);
-        revealUpdated(bookNotesY.current, BOOK_NOTES_HIGHLIGHT_KEY, keyboardClosed).catch((error) => (console.error(error)));
+        revealUpdated(bookNotesY.current, BOOK_NOTES_HIGHLIGHT_KEY, keyboardClosed).catch((error) =>
+            console.error(error),
+        );
     }
 
     /**
@@ -587,11 +608,11 @@ export default function BookDetail() {
                 dontShowAgain: { id: "analyze-book-notes", checkboxLabel: "Don't show this again" },
                 onAcknowledge: () => {
                     // Starts the AI analysis and scroll the insight card into view
-                    runBookNotesAnalysis().catch((error) => (console.error(error)));
+                    runBookNotesAnalysis().catch((error) => console.error(error));
                     scrollCardIntoView(bookNotesY.current + reviewY.current + 16); // Scroll to the AI insight card
                 },
             },
-        ).catch((error) => (console.error(error)));
+        ).catch((error) => console.error(error));
     }
 
     /**
@@ -603,7 +624,9 @@ export default function BookDetail() {
     async function runBookNotesAnalysis(): Promise<void> {
         const notes = bookNotes;
         const lang = language.code;
-        const meaning = await notesInsight.run((signal) => analyzeBookNotes(notes, lang, { title: metaTitle, author: metaAuthor }, signal));
+        const meaning = await notesInsight.run((signal) =>
+            analyzeBookNotes(notes, lang, { title: metaTitle, author: metaAuthor }, signal),
+        );
         if (!meaning) {
             return;
         }
@@ -622,11 +645,11 @@ export default function BookDetail() {
             {
                 dontShowAgain: { id: "analyze-book-review", checkboxLabel: "Don't show this again" },
                 onAcknowledge: () => {
-                    runReviewAnalysis().catch((error) => (console.error(error)));
+                    runReviewAnalysis().catch((error) => console.error(error));
                     scrollCardIntoView(bookNotesY.current + reviewY.current);
                 },
             },
-        ).catch((error) => (console.error(error)));
+        ).catch((error) => console.error(error));
     }
 
     /**
@@ -637,7 +660,9 @@ export default function BookDetail() {
     async function runReviewAnalysis(): Promise<void> {
         const reviewToCompare = review;
         const lang = language.code;
-        const meaning = await reviewInsight.run((signal) => analyzeBookReview(reviewToCompare, lang, { title: metaTitle, author: metaAuthor }, signal));
+        const meaning = await reviewInsight.run((signal) =>
+            analyzeBookReview(reviewToCompare, lang, { title: metaTitle, author: metaAuthor }, signal),
+        );
         if (!meaning) {
             return;
         }
@@ -662,8 +687,7 @@ export default function BookDetail() {
      */
     function handleSelectTranslateToLanguage(language: Language): void {
         setTranslateToLanguage(language);
-        setTranslationLanguageCode(language.code)
-            .catch((error) => (console.error(error)));
+        setTranslationLanguageCode(language.code).catch((error) => console.error(error));
     }
 
     /**
@@ -707,7 +731,7 @@ export default function BookDetail() {
             };
         });
         await persistWords(updated);
-        revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => (console.error(error)));
+        revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => console.error(error));
     }
 
     /**
@@ -732,7 +756,7 @@ export default function BookDetail() {
     async function addWord(word: string): Promise<void> {
         if (words.some((w) => w.word === word)) {
             setError("Word already added.");
-            revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => (console.error(error)));
+            revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => console.error(error));
             return;
         }
         setLoading(true);
@@ -758,11 +782,11 @@ export default function BookDetail() {
 
             // Goes to the edit screen of the newly added word to encourage users to add sentence and notes.
             // Pre-fills the dictionary's own example sentence when there is one, same fallback as openWordEdit.
-            setDraft({ sentence: newEntry.exampleSentence ?? '', notes: '' });
+            setDraft({ sentence: newEntry.exampleSentence ?? "", notes: "" });
 
             // Set the editing word to the newly added word to open the edit form,
             // with the Sentence field focused.
-            setFocusField('sentence');
+            setFocusField("sentence");
             setEditingWord(newEntry.word);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to fetch definition.");
@@ -792,20 +816,16 @@ export default function BookDetail() {
      * @param word - The word to remove.
      */
     function handleDeleteWord(word: string): void {
-        showActionSheet(
-            "Remove word?",
-            `Remove "${word}" from this book?`,
-            [
-                {
-                    text: "Remove",
-                    style: "destructive",
-                    onPress: async () => {
-                        await persistWords(words.filter((w) => w.word !== word));
-                    },
+        showActionSheet("Remove word?", `Remove "${word}" from this book?`, [
+            {
+                text: "Remove",
+                style: "destructive",
+                onPress: async () => {
+                    await persistWords(words.filter((w) => w.word !== word));
                 },
-                { text: "Cancel", style: "cancel" },
-            ]
-        );
+            },
+            { text: "Cancel", style: "cancel" },
+        ]);
     }
 
     /**
@@ -880,10 +900,10 @@ export default function BookDetail() {
      * @param item - The word to edit.
      * @param field - The input that gets the focus. Defaults to the sentence.
      */
-    function openWordEdit(item: WordEntry, field: 'sentence' | 'notes' = 'sentence'): void {
+    function openWordEdit(item: WordEntry, field: "sentence" | "notes" = "sentence"): void {
         setFocusField(field);
         setEditingWord(item.word);
-        setDraft({ sentence: item.sentence ?? item.exampleSentence ?? '', notes: item.notes ?? '' });
+        setDraft({ sentence: item.sentence ?? item.exampleSentence ?? "", notes: item.notes ?? "" });
         scrollCardIntoView(wordsContainerY.current + (cardYs.current[item.word] ?? 0));
     }
 
@@ -897,11 +917,11 @@ export default function BookDetail() {
         const updated = words.map((w) =>
             w.word === word
                 ? { ...w, sentence: draft.sentence.trim() || undefined, notes: draft.notes.trim() || undefined }
-                : w
+                : w,
         );
         await persistWords(updated);
         setEditingWord(null);
-        revealUpdated(wordCardY(word), word, keyboardClosed).catch((error) => (console.error(error)));
+        revealUpdated(wordCardY(word), word, keyboardClosed).catch((error) => console.error(error));
     }
 
     /**
@@ -961,7 +981,7 @@ export default function BookDetail() {
                     // iOS: disable the long-press back menu so it can't bypass the read-list redirect. Related to the usePreventRemove hook
                     // that redirects to the read list once a word has been added.
                     // This ensures users don't accidentally lose their changes by navigating back to the search screen.
-                    headerBackButtonMenuEnabled: false
+                    headerBackButtonMenuEnabled: false,
                 }}
             />
 
@@ -976,7 +996,10 @@ export default function BookDetail() {
                                     placeholder={typedWordPlaceholder || "Add a word..."}
                                     placeholderTextColor={placeholderColor}
                                     value={input}
-                                    onChangeText={(t) => { handleChangeInput(t); setError(""); }}
+                                    onChangeText={(t) => {
+                                        handleChangeInput(t);
+                                        setError("");
+                                    }}
                                     onSubmitEditing={handleAddWord}
                                     returnKeyType="done"
                                     autoCapitalize="none"
@@ -1010,7 +1033,7 @@ export default function BookDetail() {
                         keyboardShouldPersistTaps="handled"
                         showsHorizontalScrollIndicator={false}
                         className="max-h-10 grow-0 px-3 mx-0 my-1"
-                        contentContainerStyle={{ gap: 8, alignItems: 'center' }}
+                        contentContainerStyle={{ gap: 8, alignItems: "center" }}
                     >
                         {suggestions.map((suggestion) => (
                             <Pressable
@@ -1035,7 +1058,11 @@ export default function BookDetail() {
                     <LanguageModalSkeleton />
                 )}
                 {translateToLanguageReady && screenDataReady ? (
-                    <LanguageModal selected={translateToLanguage} onSelect={handleSelectTranslateToLanguage} label="Translate to" />
+                    <LanguageModal
+                        selected={translateToLanguage}
+                        onSelect={handleSelectTranslateToLanguage}
+                        label="Translate to"
+                    />
                 ) : (
                     <LanguageModalSkeleton label="Translate to" />
                 )}
@@ -1045,7 +1072,9 @@ export default function BookDetail() {
                     style={{ flex: 1 }}
                     contentContainerStyle={{ paddingBottom: 24 }}
                     keyboardShouldPersistTaps="handled"
-                    onScroll={(e) => { scrollOffset.current = e.nativeEvent.contentOffset.y; }}
+                    onScroll={(e) => {
+                        scrollOffset.current = e.nativeEvent.contentOffset.y;
+                    }}
                     scrollEventThrottle={16}
                     // Adjust the space between the keyboard and the selected input to ensure the input is not covered by the keyboard.
                     bottomOffset={230}
@@ -1058,7 +1087,11 @@ export default function BookDetail() {
                             accessibilityRole="button"
                             accessibilityLabel={coverUri ? "View cover" : "Pick cover image"}
                         >
-                            <CoverImage uri={coverUri} className="h-40 w-30 rounded-lg" placeholder={<CoverPlaceholder size={40} />} />
+                            <CoverImage
+                                uri={coverUri}
+                                className="h-40 w-30 rounded-lg"
+                                placeholder={<CoverPlaceholder size={40} />}
+                            />
                         </Pressable>
                         <CoverModal uri={coverUri} visible={coverVisible} onClose={() => setCoverVisible(false)} />
                         <View className="flex-1 justify-center gap-1.5">
@@ -1089,13 +1122,16 @@ export default function BookDetail() {
                                         // "number-pad" has no minus key, which a BC year needs.
                                         // "numbers-and-punctuation" is iOS-only; elsewhere RN falls
                                         // back to the default keyboard, which has one.
-                                        keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'}
+                                        keyboardType={Platform.OS === "ios" ? "numbers-and-punctuation" : "default"}
                                         maxLength={5}
                                         returnKeyType="done"
                                         onSubmitEditing={handleSaveMeta}
                                     />
                                     <View className="mt-0.5 flex-row items-center gap-3">
-                                        <Pressable className="rounded-md bg-accent px-3.5 py-1.5" onPress={handleSaveMeta}>
+                                        <Pressable
+                                            className="rounded-md bg-accent px-3.5 py-1.5"
+                                            onPress={handleSaveMeta}
+                                        >
                                             <Text className="text-[13px] font-semibold text-white">Save</Text>
                                         </Pressable>
                                         <Pressable onPress={() => setEditingMeta(false)}>
@@ -1105,48 +1141,63 @@ export default function BookDetail() {
                                 </React.Fragment>
                             ) : (
                                 <React.Fragment>
-                                    <Text className="text-xl font-bold text-fg" numberOfLines={3}>{metaTitle}</Text>
+                                    <Text className="text-xl font-bold text-fg" numberOfLines={3}>
+                                        {metaTitle}
+                                    </Text>
                                     {metaAuthor ? <Text className="text-base text-secondary">{metaAuthor}</Text> : null}
                                     {metaYear ? <Text className="text-sm text-muted">{metaYear}</Text> : null}
                                     {loadingWords ? (
                                         <WordCountSkeleton />
                                     ) : (
                                         <Text className="text-[13px] font-semibold text-accent">
-                                            {words.length} {words.length === 1 ? 'word' : 'words'}
+                                            {words.length} {words.length === 1 ? "word" : "words"}
                                         </Text>
                                     )}
-                                    {isCustomBook && (loadingEntry ? (
-                                        <EditDetailsSkeleton />
-                                    ) : (
-                                        <View className="mt-0.5 flex-row flex-wrap gap-x-4 gap-y-1.5">
-                                            <Pressable
-                                                onPress={() => {
-                                                    // Seed the form with a plain copy, not a `||` fallback, so
-                                                    // an Author/Year cleared earlier stays empty.
-                                                    setDraftTitle(metaTitle);
-                                                    setDraftAuthor(metaAuthor);
-                                                    setDraftYear(metaYear);
-                                                    setEditingMeta(true);
-                                                }}
-                                                hitSlop={8}
-                                                className="self-start"
-                                            >
-                                                <Text className="text-[13px] font-medium text-accent">Edit details</Text>
-                                            </Pressable>
-                                            {coverUri ? (
-                                                <Pressable onPress={handlePickCover} hitSlop={8} className="self-start">
-                                                    <Text className="text-[13px] font-medium text-accent">Change cover</Text>
+                                    {isCustomBook &&
+                                        (loadingEntry ? (
+                                            <EditDetailsSkeleton />
+                                        ) : (
+                                            <View className="mt-0.5 flex-row flex-wrap gap-x-4 gap-y-1.5">
+                                                <Pressable
+                                                    onPress={() => {
+                                                        // Seed the form with a plain copy, not a `||` fallback, so
+                                                        // an Author/Year cleared earlier stays empty.
+                                                        setDraftTitle(metaTitle);
+                                                        setDraftAuthor(metaAuthor);
+                                                        setDraftYear(metaYear);
+                                                        setEditingMeta(true);
+                                                    }}
+                                                    hitSlop={8}
+                                                    className="self-start"
+                                                >
+                                                    <Text className="text-[13px] font-medium text-accent">
+                                                        Edit details
+                                                    </Text>
                                                 </Pressable>
-                                            ) : null}
-                                        </View>
-                                    ))}
+                                                {coverUri ? (
+                                                    <Pressable
+                                                        onPress={handlePickCover}
+                                                        hitSlop={8}
+                                                        className="self-start"
+                                                    >
+                                                        <Text className="text-[13px] font-medium text-accent">
+                                                            Change cover
+                                                        </Text>
+                                                    </Pressable>
+                                                ) : null}
+                                            </View>
+                                        ))}
                                     {words.length > 0 && (
                                         <Pressable
-                                            onPress={() => scrollRef.current?.scrollTo({ y: bookNotesY.current, animated: true })}
+                                            onPress={() =>
+                                                scrollRef.current?.scrollTo({ y: bookNotesY.current, animated: true })
+                                            }
                                             hitSlop={8}
                                             className="mt-2 self-start rounded-2xl border border-accent bg-card px-3 py-1.5"
                                         >
-                                            <Text className="text-xs font-semibold text-accent">Jump to notes & review ↓</Text>
+                                            <Text className="text-xs font-semibold text-accent">
+                                                Jump to notes & review ↓
+                                            </Text>
                                         </Pressable>
                                     )}
                                 </React.Fragment>
@@ -1156,13 +1207,21 @@ export default function BookDetail() {
 
                     <View
                         className="gap-2.5 p-3"
-                        onLayout={(e) => { wordsContainerY.current = e.nativeEvent.layout.y; maybeScrollToFocusWord(); }}
+                        onLayout={(e) => {
+                            wordsContainerY.current = e.nativeEvent.layout.y;
+                            maybeScrollToFocusWord();
+                        }}
                     >
-                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Words</Text>
+                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">
+                            Words
+                        </Text>
                         {loadingWords ? (
                             <WordCardSkeletons />
                         ) : words.length === 0 ? (
-                            <Text className="my-8 text-center text-[15px] text-muted">No words added yet. Add one above. It will be saved to your <Text className="italic text-muted">word bank</Text> per book.</Text>
+                            <Text className="my-8 text-center text-[15px] text-muted">
+                                No words added yet. Add one above. It will be saved to your{" "}
+                                <Text className="italic text-muted">word bank</Text> per book.
+                            </Text>
                         ) : (
                             words.map((item) => {
                                 const isEditing = editingWord === item.word;
@@ -1170,7 +1229,10 @@ export default function BookDetail() {
                                     <View
                                         key={item.word}
                                         className="gap-1 rounded-[10px] bg-card p-3.5"
-                                        onLayout={(e) => { cardYs.current[item.word] = e.nativeEvent.layout.y; maybeScrollToFocusWord(); }}
+                                        onLayout={(e) => {
+                                            cardYs.current[item.word] = e.nativeEvent.layout.y;
+                                            maybeScrollToFocusWord();
+                                        }}
                                     >
                                         {/* Brief accent outline marking the word we scrolled to.
                                             Absolutely positioned so it can't shift the card's layout
@@ -1178,14 +1240,23 @@ export default function BookDetail() {
                                         {highlight.activeKey === item.word ? (
                                             <Animated.View
                                                 pointerEvents="none"
-                                                style={[StyleSheet.absoluteFill, HIGHLIGHT_BORDER_STYLE, highlight.style]}
+                                                style={[
+                                                    StyleSheet.absoluteFill,
+                                                    HIGHLIGHT_BORDER_STYLE,
+                                                    highlight.style,
+                                                ]}
                                             />
                                         ) : null}
 
                                         <View className="flex-row items-center gap-2">
                                             <Text className="text-[17px] font-bold text-fg">{item.word}</Text>
                                             {item.phonetic ? (
-                                                <Text className="flex-1 text-[13px] text-muted" style={{ fontFamily: Fonts.mono }}>{item.phonetic}</Text>
+                                                <Text
+                                                    className="flex-1 text-[13px] text-muted"
+                                                    style={{ fontFamily: Fonts.mono }}
+                                                >
+                                                    {item.phonetic}
+                                                </Text>
                                             ) : null}
                                             <Pressable
                                                 className="ml-auto"
@@ -1198,7 +1269,9 @@ export default function BookDetail() {
                                                     }
                                                 }}
                                             >
-                                                <Text className="text-[13px] font-medium text-accent">{isEditing ? 'Cancel' : 'Edit'}</Text>
+                                                <Text className="text-[13px] font-medium text-accent">
+                                                    {isEditing ? "Cancel" : "Edit"}
+                                                </Text>
                                             </Pressable>
                                             {!isEditing && (
                                                 <Pressable hitSlop={8} onPress={() => handleDeleteWord(item.word)}>
@@ -1207,63 +1280,91 @@ export default function BookDetail() {
                                             )}
                                         </View>
 
-                                        <Text className="text-xs italic text-accent">{capitalizePosLabel(item.partOfSpeech)}</Text>
+                                        <Text className="text-xs italic text-accent">
+                                            {capitalizePosLabel(item.partOfSpeech)}
+                                        </Text>
                                         <Text className="text-sm leading-5 text-body">{item.definition}</Text>
 
                                         {item.definitions && item.definitions.length > 1 ? (
-                                            <Pressable hitSlop={8} className="mt-1 self-start" onPress={() => setDefinitionPickerWord(item.word)}>
+                                            <Pressable
+                                                hitSlop={8}
+                                                className="mt-1 self-start"
+                                                onPress={() => setDefinitionPickerWord(item.word)}
+                                            >
                                                 <Text className="text-[13px] font-medium text-accent">
                                                     Choose other definition ({item.definitions.length}) ›
                                                 </Text>
                                             </Pressable>
                                         ) : null}
 
-                                        {!isEditing && (item.sourceLanguage ?? language.code) !== translateToLanguage.code ? (() => {
-                                            const cacheKey: string = `${item.word}:${translateToLanguage.code}`;
-                                            const cached: string | null | undefined = translations[cacheKey];
-                                            if (cached !== undefined) {
-                                                return cached ? (
-                                                    <Text className="mt-1 text-[13px] leading-5 text-muted">
-                                                        <Text className="font-semibold text-accent">{translateToLanguage.label}: </Text>
-                                                        {cached}
-                                                    </Text>
-                                                ) : (
-                                                    <Text className="mt-1 text-[13px] text-muted">
-                                                        No {translateToLanguage.label} translation found.
-                                                    </Text>
-                                                );
-                                            }
-                                            const isTranslating: boolean = translatingWord === item.word;
-                                            return (
-                                                <Pressable
-                                                    hitSlop={8}
-                                                    className="mt-1 self-start"
-                                                    disabled={isTranslating}
-                                                    onPress={() => handleTranslate(item.word, item.sourceLanguage ?? language.code)}
-                                                >
-                                                    <Text className="text-[13px] font-medium text-accent">
-                                                        {isTranslating ? 'Translating…' : `Translate to ${translateToLanguage.label} ›`}
-                                                    </Text>
-                                                </Pressable>
-                                            );
-                                        })() : null}
+                                        {!isEditing &&
+                                        (item.sourceLanguage ?? language.code) !== translateToLanguage.code
+                                            ? (() => {
+                                                  const cacheKey: string = `${item.word}:${translateToLanguage.code}`;
+                                                  const cached: string | null | undefined = translations[cacheKey];
+                                                  if (cached !== undefined) {
+                                                      return cached ? (
+                                                          <Text className="mt-1 text-[13px] leading-5 text-muted">
+                                                              <Text className="font-semibold text-accent">
+                                                                  {translateToLanguage.label}:{" "}
+                                                              </Text>
+                                                              {cached}
+                                                          </Text>
+                                                      ) : (
+                                                          <Text className="mt-1 text-[13px] text-muted">
+                                                              No {translateToLanguage.label} translation found.
+                                                          </Text>
+                                                      );
+                                                  }
+                                                  const isTranslating: boolean = translatingWord === item.word;
+                                                  return (
+                                                      <Pressable
+                                                          hitSlop={8}
+                                                          className="mt-1 self-start"
+                                                          disabled={isTranslating}
+                                                          onPress={() =>
+                                                              handleTranslate(
+                                                                  item.word,
+                                                                  item.sourceLanguage ?? language.code,
+                                                              )
+                                                          }
+                                                      >
+                                                          <Text className="text-[13px] font-medium text-accent">
+                                                              {isTranslating
+                                                                  ? "Translating…"
+                                                                  : `Translate to ${translateToLanguage.label} ›`}
+                                                          </Text>
+                                                      </Pressable>
+                                                  );
+                                              })()
+                                            : null}
 
                                         {!isEditing && (item.sentence || item.exampleSentence) ? (
-                                            <Pressable className="mt-1.5 gap-0.5" onPress={() => openWordEdit(item, 'sentence')}>
+                                            <Pressable
+                                                className="mt-1.5 gap-0.5"
+                                                onPress={() => openWordEdit(item, "sentence")}
+                                            >
                                                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
-                                                    {item.sentence ? 'Sentence' : 'Example sentence'}
+                                                    {item.sentence ? "Sentence" : "Example sentence"}
                                                 </Text>
                                                 {item.sentence ? (
                                                     <Text className="text-sm leading-5 text-meta">{item.sentence}</Text>
                                                 ) : (
-                                                    <Text className="text-sm italic leading-5 text-muted">“<UprightEmojis text={item.exampleSentence ?? ""} />”</Text>
+                                                    <Text className="text-sm italic leading-5 text-muted">
+                                                        “<UprightEmojis text={item.exampleSentence ?? ""} />”
+                                                    </Text>
                                                 )}
                                             </Pressable>
                                         ) : null}
 
                                         {!isEditing && item.notes ? (
-                                            <Pressable className="mt-1.5 gap-0.5" onPress={() => openWordEdit(item, 'notes')}>
-                                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
+                                            <Pressable
+                                                className="mt-1.5 gap-0.5"
+                                                onPress={() => openWordEdit(item, "notes")}
+                                            >
+                                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                                                    Notes
+                                                </Text>
                                                 <Text className="text-sm leading-5 text-meta">{item.notes}</Text>
                                             </Pressable>
                                         ) : null}
@@ -1271,17 +1372,24 @@ export default function BookDetail() {
                                         {isEditing ? (
                                             <View className="mt-2.5 gap-1.5 border-t border-border-edit pt-2.5">
                                                 <View className="flex-row items-center justify-between">
-                                                    <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Sentence</Text>
-                                                    <Text className="text-[11px] text-faded">{draft.sentence.length}</Text>
+                                                    <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                                                        Sentence
+                                                    </Text>
+                                                    <Text className="text-[11px] text-faded">
+                                                        {draft.sentence.length}
+                                                    </Text>
                                                 </View>
                                                 <ClearableTextInput
                                                     // autoFocus (not a delayed focus() call): on Android a timed
                                                     // focus() didn't open the keyboard when the field already had
                                                     // text; autoFocus focuses the input as it mounts.
-                                                    autoFocus={focusField === 'sentence'}
+                                                    autoFocus={focusField === "sentence"}
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
-                                                    style={{ textAlignVertical: 'top' }}
-                                                    placeholder={item.exampleSentence ?? `e.g. 'I encountered "${item.word}" while reading...'`}
+                                                    style={{ textAlignVertical: "top" }}
+                                                    placeholder={
+                                                        item.exampleSentence ??
+                                                        `e.g. 'I encountered "${item.word}" while reading...'`
+                                                    }
                                                     placeholderTextColor={placeholderColor}
                                                     value={draft.sentence}
                                                     onChangeText={(t) => setDraft({ ...draft, sentence: t })}
@@ -1296,12 +1404,14 @@ export default function BookDetail() {
                                                         setTimeout(() => notesRef.current?.focus(), 100);
                                                     }}
                                                 />
-                                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Notes</Text>
+                                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                                                    Notes
+                                                </Text>
                                                 <ClearableTextInput
                                                     ref={notesRef}
-                                                    autoFocus={focusField === 'notes'}
+                                                    autoFocus={focusField === "notes"}
                                                     className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
-                                                    style={{ textAlignVertical: 'top' }}
+                                                    style={{ textAlignVertical: "top" }}
                                                     placeholder="e.g. Similar to 'optimistic', used in formal writing"
                                                     placeholderTextColor={placeholderColor}
                                                     value={draft.notes}
@@ -1313,7 +1423,9 @@ export default function BookDetail() {
                                                 />
                                                 <Pressable
                                                     className="mt-1 items-center rounded-lg bg-accent py-2.5"
-                                                    onPress={() => { handleSaveEdit(item.word); }}
+                                                    onPress={() => {
+                                                        handleSaveEdit(item.word);
+                                                    }}
                                                 >
                                                     <Text className="text-[15px] font-semibold text-white">Save</Text>
                                                 </Pressable>
@@ -1327,9 +1439,13 @@ export default function BookDetail() {
 
                     <View
                         className="gap-2.5 p-3"
-                        onLayout={(e) => { bookNotesY.current = e.nativeEvent.layout.y; }}
+                        onLayout={(e) => {
+                            bookNotesY.current = e.nativeEvent.layout.y;
+                        }}
                     >
-                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">Notes & review</Text>
+                        <Text className="ml-0.5 text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">
+                            Notes & review
+                        </Text>
                         <View className="gap-1 rounded-[10px] bg-card p-3.5">
                             {/* Brief accent outline after saving the book notes, or when opened from the notes icon (see revealUpdated). */}
                             {highlight.activeKey === BOOK_NOTES_HIGHLIGHT_KEY ? (
@@ -1339,7 +1455,9 @@ export default function BookDetail() {
                                 />
                             ) : null}
                             <View className="flex-row items-center justify-between">
-                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Book Notes</Text>
+                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                                    Book Notes
+                                </Text>
                                 {!loadingEntry && (
                                     <Pressable
                                         className="ml-auto"
@@ -1354,7 +1472,9 @@ export default function BookDetail() {
                                             }
                                         }}
                                     >
-                                        <Text className="text-[13px] font-medium text-accent">{editingBookNotes ? 'Cancel' : 'Edit'}</Text>
+                                        <Text className="text-[13px] font-medium text-accent">
+                                            {editingBookNotes ? "Cancel" : "Edit"}
+                                        </Text>
                                     </Pressable>
                                 )}
                             </View>
@@ -1365,7 +1485,7 @@ export default function BookDetail() {
                                     <ClearableTextInput
                                         ref={bookNotesInputRef}
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
-                                        style={{ textAlignVertical: 'top' }}
+                                        style={{ textAlignVertical: "top" }}
                                         placeholder="General notes about this book…"
                                         placeholderTextColor={placeholderColor}
                                         value={bookNotesDraft}
@@ -1388,7 +1508,13 @@ export default function BookDetail() {
                                 </React.Fragment>
                             ) : bookNotes ? (
                                 <React.Fragment>
-                                    <Pressable onPress={() => { setBookNotesDraft(bookNotes); setEditingBookNotes(true); scrollCardIntoView(bookNotesY.current); }}>
+                                    <Pressable
+                                        onPress={() => {
+                                            setBookNotesDraft(bookNotes);
+                                            setEditingBookNotes(true);
+                                            scrollCardIntoView(bookNotesY.current);
+                                        }}
+                                    >
                                         <Text className="text-sm leading-5 text-meta">{bookNotes}</Text>
                                     </Pressable>
                                     <BookTextInsight
@@ -1400,7 +1526,13 @@ export default function BookDetail() {
                                     />
                                 </React.Fragment>
                             ) : (
-                                <Pressable onPress={() => { setBookNotesDraft(''); setEditingBookNotes(true); scrollCardIntoView(bookNotesY.current); }}>
+                                <Pressable
+                                    onPress={() => {
+                                        setBookNotesDraft("");
+                                        setEditingBookNotes(true);
+                                        scrollCardIntoView(bookNotesY.current);
+                                    }}
+                                >
                                     <Text className="text-sm text-muted">Add book notes…</Text>
                                 </Pressable>
                             )}
@@ -1408,7 +1540,9 @@ export default function BookDetail() {
 
                         <View
                             className="gap-1 rounded-[10px] bg-card p-3.5"
-                            onLayout={(e) => { reviewY.current = e.nativeEvent.layout.y; }}
+                            onLayout={(e) => {
+                                reviewY.current = e.nativeEvent.layout.y;
+                            }}
                         >
                             {/* Brief accent outline after saving the review, or when opened from a rating (see revealUpdated). */}
                             {highlight.activeKey === REVIEW_HIGHLIGHT_KEY ? (
@@ -1418,7 +1552,9 @@ export default function BookDetail() {
                                 />
                             ) : null}
                             <View className="flex-row items-center justify-between">
-                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">My Review</Text>
+                                <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
+                                    My Review
+                                </Text>
                                 {!loadingEntry && (
                                     <Pressable
                                         className="ml-auto"
@@ -1433,7 +1569,9 @@ export default function BookDetail() {
                                             }
                                         }}
                                     >
-                                        <Text className="text-[13px] font-medium text-accent">{editingReview ? 'Cancel' : 'Edit'}</Text>
+                                        <Text className="text-[13px] font-medium text-accent">
+                                            {editingReview ? "Cancel" : "Edit"}
+                                        </Text>
                                     </Pressable>
                                 )}
                             </View>
@@ -1450,7 +1588,7 @@ export default function BookDetail() {
                                     <ClearableTextInput
                                         ref={reviewInputRef}
                                         className="min-h-16 rounded-lg border border-border-input bg-input p-2.5 text-sm text-fg"
-                                        style={{ textAlignVertical: 'top' }}
+                                        style={{ textAlignVertical: "top" }}
                                         placeholder="What did you think of this book?"
                                         placeholderTextColor={placeholderColor}
                                         value={reviewDraft}
@@ -1473,7 +1611,13 @@ export default function BookDetail() {
                                 </React.Fragment>
                             ) : review ? (
                                 <React.Fragment>
-                                    <Pressable onPress={() => { setReviewDraft(review); setEditingReview(true); scrollCardIntoView(bookNotesY.current + reviewY.current); }}>
+                                    <Pressable
+                                        onPress={() => {
+                                            setReviewDraft(review);
+                                            setEditingReview(true);
+                                            scrollCardIntoView(bookNotesY.current + reviewY.current);
+                                        }}
+                                    >
                                         <Text className="text-sm leading-5 text-meta">{review}</Text>
                                     </Pressable>
                                     <BookTextInsight
@@ -1485,7 +1629,13 @@ export default function BookDetail() {
                                     />
                                 </React.Fragment>
                             ) : (
-                                <Pressable onPress={() => { setReviewDraft(''); setEditingReview(true); scrollCardIntoView(bookNotesY.current + reviewY.current); }}>
+                                <Pressable
+                                    onPress={() => {
+                                        setReviewDraft("");
+                                        setEditingReview(true);
+                                        scrollCardIntoView(bookNotesY.current + reviewY.current);
+                                    }}
+                                >
                                     <Text className="text-sm text-muted">Add a review of the book…</Text>
                                 </Pressable>
                             )}
@@ -1495,7 +1645,10 @@ export default function BookDetail() {
 
                 {!(editingWord || editingReview || editingBookNotes) && (
                     // paddingBottom comes from the safe-area inset so the footer clears the OS bar.
-                    <View className="gap-3 border-t border-border bg-background px-4 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 12) + 12 }}>
+                    <View
+                        className="gap-3 border-t border-border bg-background px-4 pt-3"
+                        style={{ paddingBottom: Math.max(insets.bottom, 12) + 12 }}
+                    >
                         {loadingEntry ? (
                             <ReadStatusSkeleton />
                         ) : (
@@ -1504,9 +1657,12 @@ export default function BookDetail() {
                         {loadingEntry ? (
                             <SaveButtonSkeleton />
                         ) : (
-                            <Pressable className="mt-1 items-center rounded-lg bg-accent py-2.5" onPress={saveToReadList}>
+                            <Pressable
+                                className="mt-1 items-center rounded-lg bg-accent py-2.5"
+                                onPress={saveToReadList}
+                            >
                                 <Text className="text-[15px] font-semibold text-white">
-                                    {inReadList ? 'Update read list' : 'Save to read list'}
+                                    {inReadList ? "Update read list" : "Save to read list"}
                                 </Text>
                             </Pressable>
                         )}

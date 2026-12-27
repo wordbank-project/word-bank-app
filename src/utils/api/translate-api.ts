@@ -2,7 +2,7 @@
 // unofficial endpoint: free, no key, and better for single words than the free keyed
 // alternatives. It's undocumented, so any failure resolves to null instead of throwing.
 
-import { isAbortError } from '@/utils/is-abort-error';
+import { isAbortError } from "@/utils/is-abort-error";
 
 const TRANSLATE_TIMEOUT_MS = 4000;
 
@@ -28,7 +28,7 @@ export async function translateWord(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
     const onOuterAbort = () => controller.abort();
-    signal?.addEventListener('abort', onOuterAbort);
+    signal?.addEventListener("abort", onOuterAbort);
     try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&dt=t&q=${encodeURIComponent(word)}`;
         const res = await fetch(url, { signal: controller.signal });
@@ -37,7 +37,10 @@ export async function translateWord(
         }
         const data = (await res.json()) as TranslateResponse;
         const segments = data?.[0] ?? [];
-        const translated = segments.map((seg) => seg[0]).join('').trim();
+        const translated = segments
+            .map((seg) => seg[0])
+            .join("")
+            .trim();
 
         if (!translated || translated.toLowerCase() === word.trim().toLowerCase()) {
             return null; // empty or just echoed the input back — no real translation
@@ -50,6 +53,6 @@ export async function translateWord(
         return null; // includes AbortError
     } finally {
         clearTimeout(timer);
-        signal?.removeEventListener('abort', onOuterAbort);
+        signal?.removeEventListener("abort", onOuterAbort);
     }
 }

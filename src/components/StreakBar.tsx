@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
 
-import { getDailyGoal } from '@/storage/engagement-storage';
-import { computeStreak, countToday } from '@/utils/streak';
+import { getDailyGoal } from "@/storage/engagement-storage";
+import { computeStreak, countToday } from "@/utils/streak";
 
 type StreakBarProps = {
     /** addedAt timestamps of every saved word (across all books). */
@@ -33,17 +33,14 @@ export default function StreakBar({ timestamps }: StreakBarProps) {
         <View className="mx-4 mb-2 rounded-[10px] bg-card px-3.5 py-2.5">
             <View className="flex-row items-center justify-between">
                 <Text className="text-[13px] font-semibold text-fg">
-                    🔥 {streak === 1 ? '1-day streak' : `${streak}-day streak`}
+                    🔥 {streak === 1 ? "1-day streak" : `${streak}-day streak`}
                 </Text>
-                <Text className={`text-[13px] font-medium ${goalReached ? 'text-accent' : 'text-muted'}`}>
+                <Text className={`text-[13px] font-medium ${goalReached ? "text-accent" : "text-muted"}`}>
                     {goalReached ? `Goal reached · ${today} today` : `${today}/${goal} words today`}
                 </Text>
             </View>
             <View className="mt-2 h-1.5 overflow-hidden rounded-full bg-input">
-                <View
-                    className="h-full rounded-full bg-accent"
-                    style={{ width: `${progress * 100}%` }}
-                />
+                <View className="h-full rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
             </View>
         </View>
     );

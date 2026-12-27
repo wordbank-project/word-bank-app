@@ -14,10 +14,10 @@ export type WordEntry = {
     definition: string;
     exampleSentence?: string; // a sample sentence from the dictionary, used as a placeholder text
     definitions?: WordDefinition[]; // every meaning the dictionary returned
-    selectedDefinition?: number;    // index into `definitions` that's currently shown
-    sentence?: string;        // the user's own example sentence
+    selectedDefinition?: number; // index into `definitions` that's currently shown
+    sentence?: string; // the user's own example sentence
     notes?: string;
-    addedAt?: number;         // ms epoch when the word was added; drives the "Recently added" sort
+    addedAt?: number; // ms epoch when the word was added; drives the "Recently added" sort
     // The dictionary language when this word was added, so "Translate to" keeps the right
     // source language after the user switches. Missing on older words, which fall back to
     // the current dictionary language.

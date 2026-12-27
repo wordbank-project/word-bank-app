@@ -7,7 +7,12 @@ import { useFocusEffect, usePathname } from "expo-router";
 import { useFlatListScroll } from "@/hooks/use-scroll-registration";
 
 import type { ReadListBook, ReadListFilter, ReadStatus } from "@/models/read-list-book";
-import { READ_LIST_FILTERS, READ_STATUS_FILTER_LABELS, READ_STATUS_LABELS, READ_STATUS_ORDER } from "@/models/read-list-book";
+import {
+    READ_LIST_FILTERS,
+    READ_STATUS_FILTER_LABELS,
+    READ_STATUS_LABELS,
+    READ_STATUS_ORDER,
+} from "@/models/read-list-book";
 
 import { getReadList, removeReadListBook, setReadBookStatus } from "@/storage/read-list-storage";
 import { getWordCounts } from "@/storage/words-storage";
@@ -45,10 +50,7 @@ export default function ReadListScreen() {
     // (most words first). Copy before sorting so we don't mutate the readList state
     // array; the sort is stable, so books with the same count keep their existing
     // (newest-added) order.
-    const filteredList = (filter === 'all'
-        ? readList
-        : readList.filter((book) => book.status === filter)
-    )
+    const filteredList = (filter === "all" ? readList : readList.filter((book) => book.status === filter))
         .slice()
         .sort((a, b) => (wordCounts[b.key] ?? 0) - (wordCounts[a.key] ?? 0));
 
@@ -65,7 +67,7 @@ export default function ReadListScreen() {
                 // Get word counts for all books in one go, then update. Keeps the list responsive as it grows.
                 getWordCounts(books.map((book) => book.key)).then(setWordCounts);
             });
-        }, [])
+        }, []),
     );
 
     /**
@@ -75,21 +77,17 @@ export default function ReadListScreen() {
      * @param item - The book whose status is being changed.
      */
     function handleChangeStatus(item: ReadListBook): void {
-        showActionSheet(
-            'Reading status:',
-            item.title,
-            [
-                ...READ_STATUS_ORDER.map((status) => ({
-                    text: `${item.status === status ? '✓ ' : ''}${READ_STATUS_LABELS[status]}`,
-                    onPress: async () => {
-                        const updated = await setReadBookStatus(item.key, status);
-                        setReadList(updated);
-                        setFilter(status);
-                    },
-                })),
-                { text: 'Cancel', style: 'cancel' as const },
-            ]
-        );
+        showActionSheet("Reading status:", item.title, [
+            ...READ_STATUS_ORDER.map((status) => ({
+                text: `${item.status === status ? "✓ " : ""}${READ_STATUS_LABELS[status]}`,
+                onPress: async () => {
+                    const updated = await setReadBookStatus(item.key, status);
+                    setReadList(updated);
+                    setFilter(status);
+                },
+            })),
+            { text: "Cancel", style: "cancel" as const },
+        ]);
     }
 
     /**
@@ -98,21 +96,17 @@ export default function ReadListScreen() {
      * @param item - The book to remove.
      */
     function handleRemove(item: ReadListBook): void {
-        showActionSheet(
-            'Remove from read list?',
-            `Remove "${item.title}"?`,
-            [
-                {
-                    text: 'Remove',
-                    style: 'destructive',
-                    onPress: async () => {
-                        const updated = await removeReadListBook(item.key);
-                        setReadList(updated);
-                    },
+        showActionSheet("Remove from read list?", `Remove "${item.title}"?`, [
+            {
+                text: "Remove",
+                style: "destructive",
+                onPress: async () => {
+                    const updated = await removeReadListBook(item.key);
+                    setReadList(updated);
                 },
-                { text: 'Cancel', style: 'cancel' },
-            ]
-        );
+            },
+            { text: "Cancel", style: "cancel" },
+        ]);
     }
 
     // While the first load is happening, show a spinner instead of an empty screen.
@@ -138,7 +132,10 @@ export default function ReadListScreen() {
                             accessibilityRole="button"
                             accessibilityState={{ selected }}
                         >
-                            <FitText className={`text-xs font-semibold ${selected ? "text-white" : "text-muted"}`} fontSize={12}>
+                            <FitText
+                                className={`text-xs font-semibold ${selected ? "text-white" : "text-muted"}`}
+                                fontSize={12}
+                            >
                                 {label}
                             </FitText>
                         </Pressable>
@@ -169,7 +166,9 @@ export default function ReadListScreen() {
                     ) : (
                         <View className="mt-7 items-center gap-2.5 px-8">
                             <Text className="text-lg font-semibold text-fg">
-                                {filter === 'all' ? 'No books yet' : `Nothing under "${READ_STATUS_LABELS[filter as ReadStatus]}"`}
+                                {filter === "all"
+                                    ? "No books yet"
+                                    : `Nothing under "${READ_STATUS_LABELS[filter as ReadStatus]}"`}
                             </Text>
                             <Text className="text-center text-sm text-muted">
                                 Tap a book&apos;s status badge to move it here.
@@ -182,8 +181,8 @@ export default function ReadListScreen() {
                     <ReadListItem
                         item={item}
                         wordCount={wordCounts[item.key] ?? 0}
-                        onPressRating={() => openSavedBook(item, 'review')}
-                        onPressNotes={() => openSavedBook(item, 'notes')}
+                        onPressRating={() => openSavedBook(item, "review")}
+                        onPressNotes={() => openSavedBook(item, "notes")}
                         onPress={() => openSavedBook(item)}
                         onRemove={() => handleRemove(item)}
                         onChangeStatus={() => handleChangeStatus(item)}

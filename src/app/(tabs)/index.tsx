@@ -6,17 +6,8 @@ import SearchBar from "@/components/SearchBar";
 
 /** The Search tab: search for a book and browse the results. */
 export default function HomeScreen() {
-    const {
-        books,
-        loading,
-        loadingMore,
-        searched,
-        loadMoreError,
-        query,
-        search,
-        loadMore,
-        retryLoadMore,
-    } = useBookSearch();
+    const { books, loading, loadingMore, searched, loadMoreError, query, search, loadMore, retryLoadMore } =
+        useBookSearch();
 
     const header = (
         <View>
@@ -39,8 +30,9 @@ export default function HomeScreen() {
                 listEmptyComponent={
                     <View className="mt-2 items-center gap-2.5 px-8">
                         <Text className="text-center text-sm leading-5 text-muted">
-                            Search for a book and add a word to your <Text className="italic text-muted">word bank</Text> per book!
-                            Want to add a custom book? Press the + button.
+                            Search for a book and add a word to your{" "}
+                            <Text className="italic text-muted">word bank</Text> per book! Want to add a custom book?
+                            Press the + button.
                         </Text>
                     </View>
                 }

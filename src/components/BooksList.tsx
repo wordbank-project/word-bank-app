@@ -15,8 +15,8 @@ import { Book } from "@/models/book";
 
 import BookItem from "./BookItem";
 
-const SKELETON_TITLE_WIDTHS = ['72%', '58%', '80%', '65%', '75%', '50%', '68%', '78%'] as const;
-const SKELETON_AUTHOR_WIDTHS = ['45%', '38%', '52%', '42%', '48%', '35%', '44%', '50%'] as const;
+const SKELETON_TITLE_WIDTHS = ["72%", "58%", "80%", "65%", "75%", "50%", "68%", "78%"] as const;
+const SKELETON_AUTHOR_WIDTHS = ["45%", "38%", "52%", "42%", "48%", "35%", "44%", "50%"] as const;
 
 /** Pulsing placeholder rows, shown while a search is loading. */
 function BookSkeletons() {
@@ -31,8 +31,11 @@ function BookSkeletons() {
                         <View className="h-16 w-12 rounded bg-cover-placeholder" />
                         <View className="flex-1 justify-center gap-1">
                             <View className="rounded bg-cover-placeholder" style={{ width: titleW, height: 14 }} />
-                            <View className="rounded bg-cover-placeholder" style={{ width: SKELETON_AUTHOR_WIDTHS[i], height: 12 }} />
-                            <View className="rounded bg-cover-placeholder" style={{ width: '22%', height: 11 }} />
+                            <View
+                                className="rounded bg-cover-placeholder"
+                                style={{ width: SKELETON_AUTHOR_WIDTHS[i], height: 12 }}
+                            />
+                            <View className="rounded bg-cover-placeholder" style={{ width: "22%", height: 11 }} />
                         </View>
                     </View>
                 </Reanimated.View>
@@ -92,11 +95,14 @@ export default function BooksList({
                         <BookSkeletons />
                     ) : searched && books.length === 0 ? (
                         // If a search has been performed and no books were found, send the query as a param to the custom-book screen.
-                        <Link href={{ pathname: '/custom-book', params: { title: query } }} className="text-center text-sm text-accent">
+                        <Link
+                            href={{ pathname: "/custom-book", params: { title: query } }}
+                            className="text-center text-sm text-accent"
+                        >
                             Book not found. Add it?
                         </Link>
                     ) : (
-                        listEmptyComponent ?? null
+                        (listEmptyComponent ?? null)
                     )
                 }
                 ListFooterComponent={

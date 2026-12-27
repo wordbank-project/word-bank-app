@@ -13,13 +13,13 @@ export type ReadListFilterState = {
 };
 
 const ReadListFilterContext: Context<ReadListFilterState> = createContext<ReadListFilterState>({
-    filter: 'all',
-    setFilter: () => { },
+    filter: "all",
+    setFilter: () => {},
 });
 
 /** Provides the app-wide Read List filter to every screen below it. */
 export function ReadListFilterProvider({ children }: { children: ReactNode }) {
-    const [filter, setFilterState] = useState<ReadListFilter>('all'); // Initial value is All books in the read-list.tsx
+    const [filter, setFilterState] = useState<ReadListFilter>("all"); // Initial value is All books in the read-list.tsx
 
     useEffect(() => {
         getReadListFilter().then((storedFilter: ReadListFilter | null) => {
@@ -36,15 +36,10 @@ export function ReadListFilterProvider({ children }: { children: ReactNode }) {
      */
     function setFilter(next: ReadListFilter): void {
         setFilterState(next);
-        setReadListFilter(next)
-            .catch((error) => (console.error(error)));
+        setReadListFilter(next).catch((error) => console.error(error));
     }
 
-    return (
-        <ReadListFilterContext.Provider value={{ filter, setFilter }}>
-            {children}
-        </ReadListFilterContext.Provider>
-    );
+    return <ReadListFilterContext.Provider value={{ filter, setFilter }}>{children}</ReadListFilterContext.Provider>;
 }
 
 /**

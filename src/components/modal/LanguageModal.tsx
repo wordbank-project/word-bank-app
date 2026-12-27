@@ -24,7 +24,7 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
     const [visible, setVisible] = useState<boolean>(false);
-    const [search, setSearch] = useState<string>('');
+    const [search, setSearch] = useState<string>("");
     const listRef = useRef<FlatList<Language>>(null);
     const searchInputRef = useRef<TextInput>(null);
 
@@ -42,15 +42,16 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
     // useMemo caches the result so it only re-filters when `search` changes, not on every re-render.
     const filteredLanguages = useMemo(() => {
         const searchQuery = search.trim().toLowerCase();
-        return LANGUAGES.filter(language =>
-            language.label.toLowerCase().includes(searchQuery) || language.code.toLowerCase().includes(searchQuery)
+        return LANGUAGES.filter(
+            (language) =>
+                language.label.toLowerCase().includes(searchQuery) || language.code.toLowerCase().includes(searchQuery),
         );
     }, [search]);
 
     // Clear the search whenever the modal closes so it reopens fresh.
     useEffect(() => {
         if (!visible) {
-            setSearch('');
+            setSearch("");
         }
     }, [visible]);
 
@@ -59,7 +60,7 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
         if (!visible || search) {
             return;
         }
-        const index = LANGUAGES.findIndex(language => language.code === selected.code);
+        const index = LANGUAGES.findIndex((language) => language.code === selected.code);
         if (index > 0) {
             setTimeout(() => {
                 listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.4 });
@@ -70,7 +71,10 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
 
     return (
         <React.Fragment>
-            <Pressable className="flex-row items-center justify-between border-b border-border px-3 py-2" onPress={() => setVisible(true)}>
+            <Pressable
+                className="flex-row items-center justify-between border-b border-border px-3 py-2"
+                onPress={() => setVisible(true)}
+            >
                 <Text className="text-[13px] text-muted">{label}</Text>
                 <View className="flex-row items-center gap-1">
                     <Text className="text-[13px] font-semibold text-accent">{selected.label}</Text>
@@ -98,7 +102,7 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
                                 data={filteredLanguages}
                                 keyExtractor={(item) => item.code}
                                 keyboardShouldPersistTaps="handled"
-                                onScrollToIndexFailed={() => { }}
+                                onScrollToIndexFailed={() => {}}
                                 renderItem={({ item }) => {
                                     const active = item.code === selected.code;
                                     return (
@@ -106,16 +110,22 @@ export default function LanguageModal({ selected, onSelect, label = "Dictionary 
                                             className={`flex-row items-center gap-2 border-b border-border px-4 py-3 ${active ? "bg-card" : ""}`}
                                             onPress={() => handleSelect(item)}
                                         >
-                                            <Text className={`flex-1 text-[15px] ${active ? "font-semibold text-accent" : "text-fg"}`}>
+                                            <Text
+                                                className={`flex-1 text-[15px] ${active ? "font-semibold text-accent" : "text-fg"}`}
+                                            >
                                                 {item.label}
                                             </Text>
-                                            <Text className="text-xs text-muted" style={{ fontFamily: Fonts.mono }}>{item.code}</Text>
+                                            <Text className="text-xs text-muted" style={{ fontFamily: Fonts.mono }}>
+                                                {item.code}
+                                            </Text>
                                             {active && <Text className="text-sm font-bold text-accent">✓</Text>}
                                         </Pressable>
                                     );
                                 }}
                                 ListEmptyComponent={
-                                    <Text className="p-6 text-center text-sm text-muted">No languages match &quot;{search}&quot;</Text>
+                                    <Text className="p-6 text-center text-sm text-muted">
+                                        No languages match &quot;{search}&quot;
+                                    </Text>
                                 }
                             />
                             <View className="flex-row items-center justify-between px-4 pb-2 pt-4">

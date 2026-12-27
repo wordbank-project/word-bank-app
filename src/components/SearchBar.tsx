@@ -38,7 +38,7 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // placeholderTextColor needs a color value (not a class), so keep it themed here.
     const placeholderColor = Colors[useColorScheme()].textPlaceholder;
 
-    // Start with the built-in titles so there's no wait of a few seconds. 
+    // Start with the built-in titles so there's no wait of a few seconds.
     // The AI titles only take over while no suggestion is showing, so one never changes on screen.
     const [titles, setTitles] = useState<string[]>(() => pickRandomBookTitles("en"));
 
@@ -47,7 +47,7 @@ export default function SearchBar({ onSearch, loading }: SearchBarProps) {
     // Restores the saved dictionary language from AsyncStorage on mount.
     const { language, languageReady } = useSavedLanguage();
 
-    // AI suggestions for the current language, or null while loading. 
+    // AI suggestions for the current language, or null while loading.
     // Falls back to built-in titles if the fetch comes back empty.
     const suggestionTitles = useResolvedSuggestions(
         () => fetchSuggestions(language.code).then((s) => s.books.map((book) => book.title)),

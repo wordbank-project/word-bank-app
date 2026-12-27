@@ -28,12 +28,14 @@ export async function getAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
  * @param analysis - The AI's analysis of the sentence.
  * @returns The new list of entries (newest first, capped).
  */
-export async function addAnalysis(text: string, lang: string, analysis: SentenceAnalysis): Promise<AnalysisHistoryEntry[]> {
+export async function addAnalysis(
+    text: string,
+    lang: string,
+    analysis: SentenceAnalysis,
+): Promise<AnalysisHistoryEntry[]> {
     const existing = await getAnalysisHistory();
     const entry: AnalysisHistoryEntry = { text, lang, analysis, createdAt: Date.now() };
-    const deduped = existing.filter(
-        (item) => !(item.lang === lang && item.text.toLowerCase() === text.toLowerCase()),
-    );
+    const deduped = existing.filter((item) => !(item.lang === lang && item.text.toLowerCase() === text.toLowerCase()));
     const next = [entry, ...deduped].slice(0, MAX_ANALYSES_ENTRIES);
     await setJSON(ANALYSES_KEY, next);
     return next;

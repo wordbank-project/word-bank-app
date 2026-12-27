@@ -10,17 +10,19 @@ function useScrollRegistration<R extends FlatList<any> | ScrollView>(scrollToTop
     const ref = useRef<R>(null);
     const { setScrollY, setScrollToTop } = useScrollContext();
 
-    useFocusEffect(useCallback(() => {
-        setScrollToTop(() => {
-            if (ref.current) {
-                scrollToTop(ref.current);
-            }
-        });
-        return () => {
-            setScrollToTop(null);
-            setScrollY(0);
-        };
-    }, [setScrollToTop, setScrollY, scrollToTop]));
+    useFocusEffect(
+        useCallback(() => {
+            setScrollToTop(() => {
+                if (ref.current) {
+                    scrollToTop(ref.current);
+                }
+            });
+            return () => {
+                setScrollToTop(null);
+                setScrollY(0);
+            };
+        }, [setScrollToTop, setScrollY, scrollToTop]),
+    );
 
     function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>): void {
         setScrollY(e.nativeEvent.contentOffset.y);

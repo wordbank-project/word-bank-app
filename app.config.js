@@ -1,18 +1,18 @@
-const { version } = require('./package.json');
+const { version } = require("./package.json");
 
-const IS_DEV = process.env.APP_VARIANT === 'development';
-const IS_PREVIEW = process.env.APP_VARIANT === 'preview';
+const IS_DEV = process.env.APP_VARIANT === "development";
+const IS_PREVIEW = process.env.APP_VARIANT === "preview";
 // F-Droid build (set FDROID=1 in the recipe's prebuild): omit the EAS Update
 // config so the app ships with no proprietary phone-home updater — an F-Droid
 // requirement. EAS/Play builds leave FDROID unset and keep OTA. See live.md.
-const FDROID = process.env.FDROID === '1';
+const FDROID = process.env.FDROID === "1";
 
-const appName = IS_DEV ? 'Word Bank (Dev)' : IS_PREVIEW ? 'Word Bank (Preview)' : 'Word Bank';
+const appName = IS_DEV ? "Word Bank (Dev)" : IS_PREVIEW ? "Word Bank (Preview)" : "Word Bank";
 const packageName = IS_DEV
-    ? 'com.jensrot.wordbank.dev'
+    ? "com.jensrot.wordbank.dev"
     : IS_PREVIEW
-        ? 'com.jensrot.wordbank.preview'
-        : 'com.jensrot.wordbank';
+      ? "com.jensrot.wordbank.preview"
+      : "com.jensrot.wordbank";
 
 module.exports = {
     expo: {
@@ -20,16 +20,18 @@ module.exports = {
         slug: "word-bank",
         version,
         // EAS Update (OTA) — omitted for the F-Droid build so it doesn't phone home.
-        ...(FDROID ? {} : {
-            runtimeVersion: {
-                policy: "appVersion"
-            },
-            updates: {
-                url: "https://u.expo.dev/f48edafb-5402-4acf-8ffb-b3f5bf6c26df",
-                enabled: true,
-                checkAutomatically: "ON_LOAD"
-            }
-        }),
+        ...(FDROID
+            ? {}
+            : {
+                  runtimeVersion: {
+                      policy: "appVersion",
+                  },
+                  updates: {
+                      url: "https://u.expo.dev/f48edafb-5402-4acf-8ffb-b3f5bf6c26df",
+                      enabled: true,
+                      checkAutomatically: "ON_LOAD",
+                  },
+              }),
         orientation: "portrait",
         icon: "./assets/icon.png",
         scheme: "wordbank",
@@ -40,21 +42,21 @@ module.exports = {
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
                 NSPhotoLibraryUsageDescription: "Pick a cover image for your custom book.",
-                NSCameraUsageDescription: "Take a photo to use as your book cover."
-            }
+                NSCameraUsageDescription: "Take a photo to use as your book cover.",
+            },
         },
         android: {
             adaptiveIcon: {
                 backgroundColor: "#208AEF",
                 foregroundImage: "./assets/adaptive-icon-foreground.png",
-                monochromeImage: "./assets/images/android-icon-monochrome.png"
+                monochromeImage: "./assets/images/android-icon-monochrome.png",
             },
             predictiveBackGestureEnabled: false,
-            package: packageName
+            package: packageName,
         },
         web: {
             output: "static",
-            favicon: "./assets/favicon.png"
+            favicon: "./assets/favicon.png",
         },
         plugins: [
             // `origin` is the hosted web URL: without it, expo-router's <Head> throws
@@ -65,8 +67,8 @@ module.exports = {
                 "expo-image-picker",
                 {
                     photosPermission: "Pick a cover image for your custom book.",
-                    cameraPermission: "Take a photo to use as your book cover."
-                }
+                    cameraPermission: "Take a photo to use as your book cover.",
+                },
             ],
             // Android release builds block plain HTTP, and Expo only exempts the debug variant.
             // Allowed for `preview` only, to test against a server on the LAN; `production`
@@ -82,8 +84,8 @@ module.exports = {
                     image: "./assets/adaptive-icon-foreground.png",
                     imageWidth: 260,
                     resizeMode: "contain",
-                    backgroundColor: "#208AEF"
-                }
+                    backgroundColor: "#208AEF",
+                },
             ],
             // No options needed — the Memory tab's daily reminder is local-only
             // scheduling (src/utils/daily-reminder.ts); the plugin's icon/color/
@@ -91,21 +93,23 @@ module.exports = {
             "expo-notifications",
             // No options needed — the plugin only customizes optional Android
             // picker-dialog theming; default OS styling is fine.
-            "@react-native-community/datetimepicker"
+            "@react-native-community/datetimepicker",
         ],
         experiments: {
             typedRoutes: true,
-            reactCompiler: true
+            reactCompiler: true,
         },
         extra: {
             router: {},
             // EAS project id — omitted for the F-Droid build (EAS-only metadata).
-            ...(FDROID ? {} : {
-                eas: {
-                    projectId: "f48edafb-5402-4acf-8ffb-b3f5bf6c26df"
-                }
-            })
+            ...(FDROID
+                ? {}
+                : {
+                      eas: {
+                          projectId: "f48edafb-5402-4acf-8ffb-b3f5bf6c26df",
+                      },
+                  }),
         },
-        owner: "jensrot"
-    }
+        owner: "jensrot",
+    },
 };

@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ViewStyle } from 'react-native';
-import { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming, type AnimatedStyle } from 'react-native-reanimated';
+import { useEffect, useRef, useState } from "react";
+import type { ViewStyle } from "react-native";
+import {
+    ReduceMotion,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withSequence,
+    withTiming,
+    type AnimatedStyle,
+} from "react-native-reanimated";
 
-import { ACCENT } from '@/styles/global';
+import { ACCENT } from "@/styles/global";
 
 // Flashes a highlight: an accent border appears at full opacity, holds briefly, then
 // fades out. Shared by book.tsx, analyze.tsx and WordOfTheDayCard.tsx.
@@ -14,7 +22,7 @@ export const HIGHLIGHT_BORDER_STYLE: ViewStyle = { borderWidth: 2, borderColor: 
 
 // Sentinel key for callers with only one possible highlight target (no need
 // to track *which* one, just whether it's currently flashing).
-const DEFAULT_KEY = 'default';
+const DEFAULT_KEY = "default";
 
 export type HighlightFlash = {
     /** The key currently flashing, or `null` if none. With several targets, compare it to your own key. */
@@ -53,11 +61,7 @@ export function useHighlightFlash(): HighlightFlash {
         opacity.value = withSequence(
             ReduceMotion.Never,
             withTiming(1, { duration: 0, reduceMotion: ReduceMotion.Never }),
-            withDelay(
-                1200,
-                withTiming(0, { duration: 500, reduceMotion: ReduceMotion.Never }),
-                ReduceMotion.Never,
-            ),
+            withDelay(1200, withTiming(0, { duration: 500, reduceMotion: ReduceMotion.Never }), ReduceMotion.Never),
         );
         // Unmount the overlay once the fade has finished.
         if (timer.current) {

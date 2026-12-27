@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform } from "react-native";
 
 /**
  * Base URL of `word-bank-server`, including `/v1`. Callers append only their own path.
@@ -9,8 +9,8 @@ import { Platform } from 'react-native';
  * 10.0.2.2. See docs/community-server.md.
  */
 const DEFAULT_LOCAL_URL = Platform.select({
-    android: 'http://10.0.2.2:4000/v1',
-    default: 'http://localhost:4000/v1',
+    android: "http://10.0.2.2:4000/v1",
+    default: "http://localhost:4000/v1",
 });
 
 export const FEED_API_BASE_URL = process.env.EXPO_PUBLIC_WORDS_FEED_API_URL ?? DEFAULT_LOCAL_URL;

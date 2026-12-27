@@ -1,15 +1,15 @@
 // Fallback for using MaterialIcons on Android and web.
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolViewProps, SymbolWeight } from 'expo-symbols';
-import { ComponentProps } from 'react';
-import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { SymbolViewProps, SymbolWeight } from "expo-symbols";
+import { ComponentProps } from "react";
+import { OpaqueColorValue, type StyleProp, type TextStyle } from "react-native";
 
 // Extract<..., string>: SymbolViewProps['name'] also allows a per-platform
 // object ({ ios?, android?, web? }) as of expo-symbols' SDK 55 types, but this
 // file only ever maps plain SF Symbol strings (see MAPPING below), and a
 // Record key must be string | number | symbol anyway.
-type IconMapping = Record<Extract<SymbolViewProps['name'], string>, ComponentProps<typeof MaterialIcons>['name']>;
+type IconMapping = Record<Extract<SymbolViewProps["name"], string>, ComponentProps<typeof MaterialIcons>["name"]>;
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
@@ -18,24 +18,24 @@ type IconSymbolName = keyof typeof MAPPING;
  * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
  */
 const MAPPING = {
-    'house.fill': 'home',
-    'paperplane.fill': 'send',
-    'chevron.left.forwardslash.chevron.right': 'code',
-    'chevron.right': 'chevron-right',
-    'bookmark.fill': 'bookmark',
-    'moon.fill': 'dark-mode',
-    'sun.max.fill': 'light-mode',
-    'books.vertical.fill': 'auto-stories',
-    'star.fill': 'star',
-    'star': 'star-border',
-    'sparkles': 'auto-awesome',
-    'note.text': 'sticky-note-2',
-    'square.and.arrow.up': 'ios-share',
-    'square.and.arrow.down': 'file-download',
-    'trash.fill': 'delete',
-    'chart.bar.fill': 'bar-chart',
-    'square': 'check-box-outline-blank',
-    'checkmark.square.fill': 'check-box',
+    "house.fill": "home",
+    "paperplane.fill": "send",
+    "chevron.left.forwardslash.chevron.right": "code",
+    "chevron.right": "chevron-right",
+    "bookmark.fill": "bookmark",
+    "moon.fill": "dark-mode",
+    "sun.max.fill": "light-mode",
+    "books.vertical.fill": "auto-stories",
+    "star.fill": "star",
+    star: "star-border",
+    sparkles: "auto-awesome",
+    "note.text": "sticky-note-2",
+    "square.and.arrow.up": "ios-share",
+    "square.and.arrow.down": "file-download",
+    "trash.fill": "delete",
+    "chart.bar.fill": "bar-chart",
+    square: "check-box-outline-blank",
+    "checkmark.square.fill": "check-box",
 } as IconMapping;
 
 /**
