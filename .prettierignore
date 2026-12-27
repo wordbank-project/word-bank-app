@@ -1,0 +1,12 @@
+dist/
+web-build/
+.expo/
+android/
+ios/
+builds/
+api-docs/
+typesense-data/
+expo-env.d.ts
+nativewind-env.d.ts
+package-lock.json
+*.md
