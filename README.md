@@ -12,7 +12,7 @@ _Part of the [Word Bank](https://github.com/wordbank-project/word-bank) project.
 _[iOS](https://www.apple.com/app-store/) — coming soon · [F-Droid](https://f-droid.org/) — planned_
 
 <p align="center">
-  <img src="demo/demo.gif" width="300" alt="Searching for Dracula, saving the word precipice with a sentence, rating the book 4.5 stars, and opening the library in dark mode">
+  <img src="demo/demo.gif" width="300" alt="Searching for Dracula, saving the word precipice with a sentence, having AI explain a note about the book, rating the book 4.5 stars, and opening the library in dark mode">
 </p>
 
 ## What it is
