@@ -38,6 +38,18 @@ export function ratingAtPosition(x: number, rowWidth: number): number {
 }
 
 /**
+ * Converts a position on the slider's track to the nearest quarter star. Unlike
+ * `ratingAtPosition`, it can give 0.
+ *
+ * @param x - The distance from the track's left end. May lie outside the track.
+ * @param trackWidth - The width of the track.
+ * @returns The rating, from 0 to 5 in quarter steps.
+ */
+export function ratingOnTrack(x: number, trackWidth: number): number {
+    return Math.min(MAX_RATING, Math.max(0, roundToQuarter((x / trackWidth) * MAX_RATING)));
+}
+
+/**
  * Works out how much of one star is filled.
  *
  * @param rating - The current rating.

@@ -3,13 +3,10 @@ import { useRef, useState } from "react";
 import { type AccessibilityActionEvent, Pressable, Text, View } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView, PanGesture } from "react-native-gesture-handler";
 
-import { useColorScheme } from "@/context/theme-context";
-import { Colors } from "@/styles/global";
 import { RATING_STEP, clampRating, ratingAtPosition, starFill } from "@/utils/star-rating";
 
-import IconSymbol from "@/components/ui/IconSymbol";
-
-const AMOUNT_OF_STARS: number[] = [1, 2, 3, 4, 5];
+import Star, { STAR_POSITIONS } from "@/components/Star";
+import RatingModal from "@/components/modal/RatingModal";
 
 // Padding inside each interactive star.
 const STAR_PADDING_X: number = 2;
@@ -32,38 +29,19 @@ type StarRatingProps = {
     /** Called with the picked rating, or 0 to clear it. Omit for a read-only display. */
     onChange?: (rating: number) => void;
     size?: number;
+    /** Whether an interactive rating of 0 shows a "Rate" link. Defaults to true. */
+    showRateLink?: boolean;
 };
 
-/** One star: an outline with a filled star on top, cut off at `fill` (0–1). */
-function Star({ fill, size }: { fill: number; size: number }) {
-    const colors = Colors[useColorScheme()];
-
-    return (
-        <View style={{ width: size, height: size }}>
-            {/* Not completely full, so the outline shows behind the gold part. */}
-            {fill < 1 ? <IconSymbol name="star" size={size} color={colors.textFaded} /> : null}
-            {fill > 0 ? (
-                // / A window as wide as the filled part. It hides the rest of the gold star.
-                <View className="absolute left-0 top-0 overflow-hidden" style={{ width: size * fill, height: size }}>
-                    {/* Keeps the icon at full width, so it's cut off instead of squeezed. */}
-                    <View style={{ width: size, height: size }}>
-                        <IconSymbol name="star.fill" size={size} color={colors.star} />
-                    </View>
-                </View>
-            ) : null}
-        </View>
-    );
-}
-
 /** Renders a 0–5 star rating with its number: read-only, or interactive with `onChange`. */
-export default function StarRating({ rating, onChange, size = 28 }: StarRatingProps) {
+export default function StarRating({ rating, onChange, size = 28, showRateLink = true }: StarRatingProps) {
     if (onChange) {
-        return <InteractiveStarRating rating={rating} onChange={onChange} size={size} />;
+        return <InteractiveStarRating rating={rating} onChange={onChange} size={size} showRateLink={showRateLink} />;
     }
 
     return (
         <View className="flex-row items-center gap-1 mx-0 my-2">
-            {AMOUNT_OF_STARS.map((starPosition) => (
+            {STAR_POSITIONS.map((starPosition) => (
                 <Star key={starPosition} fill={starFill(rating, starPosition)} size={size} />
             ))}
             {rating > 0 ? <Text className="ml-0.5 text-[11px] text-muted">{rating}</Text> : null}
@@ -73,15 +51,17 @@ export default function StarRating({ rating, onChange, size = 28 }: StarRatingPr
 
 /**
  * The stars as an input. Tapping the left half of a star gives a half, the right half a whole
- * one, and tapping the current rating clears it. Sliding sideways picks quarters.
+ * one, and tapping the current rating clears it. Sliding sideways picks quarters. The number
+ * next to them (or "Rate" without a rating) opens a sheet with a larger slider.
  */
-function InteractiveStarRating({ rating, onChange, size }: Required<StarRatingProps>) {
+function InteractiveStarRating({ rating, onChange, size, showRateLink }: Required<StarRatingProps>) {
     // The rating under the finger during a slide, null otherwise. Only saved on release.
     const [slideRating, setSlideRating] = useState<number | null>(null);
+    const [sliderOpen, setSliderOpen] = useState<boolean>(false);
     const isSliding = useRef<boolean>(false);
 
     const shownRating: number = slideRating ?? rating;
-    const rowWidth: number = AMOUNT_OF_STARS.length * (size + 2 * STAR_PADDING_X);
+    const rowWidth: number = STAR_POSITIONS.length * (size + 2 * STAR_PADDING_X);
 
     /** Shows the rating under the finger. */
     function handleSlide(x: number): void {
@@ -139,7 +119,7 @@ function InteractiveStarRating({ rating, onChange, size }: Required<StarRatingPr
             <GestureHandlerRootView style={{ width: rowWidth }}>
                 <GestureDetector gesture={slideGesture} touchAction="pan-y">
                     <View className="flex-row" collapsable={false}>
-                        {AMOUNT_OF_STARS.map((starPosition) => (
+                        {STAR_POSITIONS.map((starPosition) => (
                             // Spacing is padding inside each star, so the tap targets cover it. A hitSlop
                             // wouldn't do: the two halves' would overlap, and Android clips it to the parent.
                             <View
@@ -165,8 +145,21 @@ function InteractiveStarRating({ rating, onChange, size }: Required<StarRatingPr
                     </View>
                 </GestureDetector>
             </GestureHandlerRootView>
-            {/* Shows the value that is gonna be saved */}
-            {shownRating > 0 ? <Text className="text-[13px] font-semibold text-muted">{shownRating}</Text> : null}
+            {/* Shows the value that is gonna be saved. Pressing it opens the slider. */}
+            {shownRating > 0 || showRateLink ? (
+                <Pressable
+                    className="px-1.5 py-2"
+                    onPress={() => setSliderOpen(true)}
+                    hitSlop={{ top: 6, bottom: 6, right: 12 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        shownRating > 0 ? `Rating ${shownRating}, change with a slider` : "Rate with a slider"
+                    }
+                >
+                    <Text className="text-[13px] font-semibold text-accent">{shownRating || "Rate"}</Text>
+                </Pressable>
+            ) : null}
+            <RatingModal visible={sliderOpen} rating={rating} onSave={onChange} onClose={() => setSliderOpen(false)} />
         </View>
     );
 }
