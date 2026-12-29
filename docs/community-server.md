@@ -39,7 +39,8 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   rating. The rest works as for book notes: its own heads-up, an in-memory cache on the server, and
   the result saved on the device (`bookReviewAnalysis`). The comparison comes from what the AI
   model learned, not from a lookup of real reviews.
-- **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL`, the server's URL
+- **Always on:** saving a word always posts it to the feed. There is no setting to turn that off yet.
+- **Offline-safe:** the server is set at build time with `EXPO_PUBLIC_WORDS_FEED_API_URL`, its URL
   including `/v1`. Unset, it falls back to a local dev server: `http://localhost:4000/v1` on the
   iOS simulator and web, `http://10.0.2.2:4000/v1` on the Android emulator. A physical device
   always needs the variable (`http://<your-LAN-IP>:4000/v1`). Every call is fire-and-forget / `[]`-or-`null`-on-failure, so a missing or
