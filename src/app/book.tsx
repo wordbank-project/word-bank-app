@@ -40,6 +40,7 @@ import {
 import { getWords, removeWords, setWords } from "@/storage/words-storage";
 
 import { coverUri as coverImageUri } from "@/utils/cover-uri";
+import { getDeviceLanguage } from "@/utils/device-language";
 import { waitFor } from "@/utils/date";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
 import { capitalizePosLabel } from "@/utils/part-of-speech";
@@ -198,7 +199,7 @@ export default function BookDetail() {
 
     // Optional "translate to" language for the per-word
     // independent of the dictionary language above.
-    const [translateToLanguage, setTranslateToLanguage] = useState<Language>(LANGUAGES[0]); // Initial language is "nl"
+    const [translateToLanguage, setTranslateToLanguage] = useState<Language>(LANGUAGES[0]);
     // Mirrors useSavedLanguage's languageReady, but for this independent
     // preference — true once the mount-time restore below has resolved, so its
     // LanguageModal row can show a skeleton instead of flashing LANGUAGES[0].
@@ -272,13 +273,12 @@ export default function BookDetail() {
     // The word whose definition picker is currently open, if any.
     const definitionPickerEntry: WordEntry | undefined = words.find((w) => w.word === definitionPickerWord);
 
-    // On mount, restore the "translate to" language the user picked last time.
+    // On mount, restore the "translate to" language the user picked last time, or
+    // start with the device's language.
     useEffect(() => {
         getTranslationLanguageCode().then((code) => {
             const saved = code ? LANGUAGES.find((language) => language.code === code) : undefined;
-            if (saved) {
-                setTranslateToLanguage(saved);
-            }
+            setTranslateToLanguage(saved ?? getDeviceLanguage());
             setTranslateToLanguageReady(true);
         });
     }, []);
@@ -1576,10 +1576,12 @@ export default function BookDetail() {
                                 )}
                             </View>
                             <View className="flex-row items-center gap-2 pb-1">
-                                <StarRating rating={rating} onChange={handleSetRating} size={32} />
-                                {rating === 0 && !loadingEntry && (
-                                    <Text className="text-[12px] text-muted">Tap or slide to rate</Text>
-                                )}
+                                <StarRating
+                                    rating={rating}
+                                    onChange={handleSetRating}
+                                    size={32}
+                                    showRateLink={!loadingEntry}
+                                />
                             </View>
                             {loadingEntry ? (
                                 <NoteCardSkeleton />

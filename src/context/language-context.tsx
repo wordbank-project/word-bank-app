@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
 import { getLanguageCode, setLanguageCode } from "@/storage/language-storage";
+import { getDefaultDictionaryLanguage } from "@/utils/device-language";
 
 export type SavedLanguage = {
     language: Language;
@@ -16,7 +17,8 @@ const LanguageContext = createContext<SavedLanguage>({
     setLanguage: () => {},
 });
 
-// Restores the saved dictionary language once, app-wide, and saves every change.
+// Restores the saved dictionary language once, app-wide, and saves every change. Without a saved
+// one it starts in the device's language (see getDefaultDictionaryLanguage).
 // In a context, so a change on one screen shows up on every other screen right away.
 export function AppLanguageProvider({ children }: { children: ReactNode }) {
     const [language, setLanguageState] = useState<Language>(LANGUAGES[0]);
@@ -25,9 +27,8 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         getLanguageCode().then((code) => {
             const savedLanguage = code ? LANGUAGES.find((l) => l.code === code) : undefined;
-            if (savedLanguage) {
-                setLanguageState(savedLanguage);
-            }
+            // Not saved, so it keeps following the device language until someone picks another language.
+            setLanguageState(savedLanguage ?? getDefaultDictionaryLanguage());
             setLanguageReady(true);
         });
     }, []);
