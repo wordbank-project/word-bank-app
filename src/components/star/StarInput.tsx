@@ -5,7 +5,7 @@ import { Gesture, GestureDetector, PanGesture } from "react-native-gesture-handl
 
 import { RATING_STEP, clampRating, ratingAtPosition, starFill } from "@/utils/star-rating";
 
-import Star, { STAR_POSITIONS } from "@/components/Star";
+import Star, { STAR_POSITIONS } from "@/components/star/Star";
 
 // Padding inside each interactive star.
 const STAR_PADDING_X: number = 2;

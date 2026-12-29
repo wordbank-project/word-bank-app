@@ -6,8 +6,8 @@ import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MAX_RATING, RATING_STEP, ratingOnTrack } from "@/utils/star-rating";
 
-import { STAR_POSITIONS } from "@/components/Star";
-import StarInput from "@/components/StarInput";
+import { STAR_POSITIONS } from "@/components/star/Star";
+import StarInput from "@/components/star/StarInput";
 
 const THUMB_SIZE: number = 28;
 // Taller than the thumb, so it's easy to grab.

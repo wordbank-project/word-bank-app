@@ -8,7 +8,7 @@ import { Pressable, Text, View } from "react-native";
 
 import CoverImage from "@/components/CoverImage";
 import CoverPlaceholder from "@/components/CoverPlaceholder";
-import StarRating from "@/components/StarRating";
+import StarRating from "@/components/star/StarRating";
 import IconSymbol from "@/components/ui/IconSymbol";
 
 // Per-status badge styling (border/fill) and label color.

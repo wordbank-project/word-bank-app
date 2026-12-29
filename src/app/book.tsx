@@ -80,7 +80,7 @@ import CoverPlaceholder from "@/components/CoverPlaceholder";
 import DefinitionModal from "@/components/modal/DefinitionModal";
 import LanguageModal from "@/components/modal/LanguageModal";
 import ReadStatusSelector from "@/components/ReadStatusSelector";
-import StarRating from "@/components/StarRating";
+import StarRating from "@/components/star/StarRating";
 import CoverModal from "@/components/modal/CoverModal";
 import UprightEmojis from "@/components/UprightEmojis";
 
