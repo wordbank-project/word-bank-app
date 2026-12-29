@@ -15,6 +15,12 @@ import { shuffle } from "@/utils/random";
  * @returns This round's deck, not-yet-known words first.
  */
 export function buildDeck(words: WordWithBook[], size: RoundSize, knownThisSession: Set<string>): WordWithBook[] {
+    /**
+     * Checks whether a word was marked "Knew it" this session.
+     *
+     * @param word - The word to check.
+     * @returns Whether it's already known.
+     */
     const isKnown = (word: WordWithBook) => knownThisSession.has(word.word.trim().toLowerCase());
     const combined = [...shuffle(words.filter((w) => !isKnown(w))), ...shuffle(words.filter(isKnown))];
     return size === "all" ? combined : combined.slice(0, size);

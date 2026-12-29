@@ -21,11 +21,7 @@ function handleResponse(response: Notifications.NotificationResponse): void {
     }
 }
 
-/**
- * Wires up notification-tap navigation for the whole app. Renders nothing.
- *
- * @returns Always — this component has no UI, only side effects.
- */
+/** Wires up notification-tap navigation for the whole app. Renders nothing. */
 export default function NotificationResponseBridge() {
     useEffect(() => {
         // Not on web

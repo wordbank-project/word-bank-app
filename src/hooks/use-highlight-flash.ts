@@ -53,6 +53,11 @@ export function useHighlightFlash(): HighlightFlash {
         };
     }, []);
 
+    /**
+     * Starts the flash. Starting it again restarts the timer.
+     *
+     * @param key - Which target to flash. Only needed with more than one.
+     */
     function trigger(key: string = DEFAULT_KEY): void {
         setActiveKey(key);
         // One sequence, not two assignments: on native the delayed fade could start from the

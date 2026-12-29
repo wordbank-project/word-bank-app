@@ -14,10 +14,17 @@ const ScrollContext = createContext<ScrollContextType>({
     setScrollToTop: () => {},
 });
 
+/** Shares the active screen's scroll position and scroll-to-top function with the FAB. */
 export function ScrollProvider({ children }: { children: React.ReactNode }) {
     const [scrollY, setScrollY] = useState(0);
     const [scrollToTop, setScrollToTopFn] = useState<(() => void) | null>(null);
 
+    /**
+     * Sets how the active screen scrolls to the top. Wrapped in a function, because React would
+     * otherwise call `fn` itself to get the new state.
+     *
+     * @param fn - Scrolls to the top, or `null` when no screen can.
+     */
     const setScrollToTop = useCallback((fn: (() => void) | null): void => {
         setScrollToTopFn(() => fn);
     }, []);
@@ -29,6 +36,11 @@ export function ScrollProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Reads the shared scroll state.
+ *
+ * @returns The scroll position, the scroll-to-top function, and their setters.
+ */
 export function useScrollContext() {
     return useContext(ScrollContext);
 }

@@ -239,7 +239,7 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
 - **Every `if`/`for`/`while` body is braced**, even single-statement ones — no one-liners
   like `if (x) return null;`. Enforced by ESLint's `curly: ["error", "all"]` rule in
   [`eslint.config.js`](eslint.config.js); run `npm run lint` before committing.
-- **A TSDoc comment on every function** — see "Code comment style" below for the exact shape.
+- **A TSDoc comment on every exported function** — see "Code comment style" below for the exact shape.
 - **A fire-and-forget promise gets `.catch((error) => (console.error(error)))` whenever
   the callee can actually reject** (this app specifically — a UI/React Native
   convention, not necessarily shared with the sibling repos). Simply put: if you call an
@@ -296,12 +296,12 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
 
 ## Code comment style
 
-Comments follow [TSDoc](https://tsdoc.org/), in `word-bank-server` and `word-bank-site` too. `npm run lint` checks the syntax (`tsdoc/syntax`). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) for the canonical example.
+Comments follow [TSDoc](https://tsdoc.org/), in `word-bank-server` and `word-bank-site` too. `npm run lint` checks that exported functions have a comment, and that every `@param` names a real parameter (`jsdoc/*`). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) for the canonical example.
 
-- **Every function gets a `/** */` comment**, exported or not, nested or not. Start with a summary of one or two sentences. If that's all there is, keep it on one line: `/** Wipes the whole analysis history. */`
+- **Every exported function gets a `/** */` comment.** Other functions get one when there is something to explain that the name and types don't say. Start with a summary of one or two sentences. If that's all there is, keep it on one line: `/** Wipes the whole analysis history. */`
 - **No types in braces.** TypeScript already has them. Only `.js`/`.mjs` files keep `{Type}`, because nothing else states the type there.
-- **`@param name - Description.`** for every parameter, with the hyphen. Mention a default in the text; don't write `[name]` or `opts.name`.
-- **`@returns Description.`** Leave it out for `void` and for a component's element. Keep it on a `Promise<void>` only when the moment it resolves matters.
+- **`@param name - Description.`**, with the hyphen, when it adds something the name and type don't say, such as a unit, a range or what `null` means. Mention a default in the text; don't write `[name]` or `opts.name`.
+- **`@returns Description.`** under the same condition. Leave it out for `void` and for a component's element. Keep it on a `Promise<void>` only when the moment it resolves matters.
 - **`@throws ErrorType if …`** when callers have to handle it.
 - **Component props:** no `@param props`. Put a `/** */` on the fields of the props type that need explaining.
 - **`@remarks`** for what a caller must know beyond the summary: 4 lines at most.

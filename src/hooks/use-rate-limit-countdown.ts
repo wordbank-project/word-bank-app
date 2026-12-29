@@ -43,6 +43,7 @@ export function useRateLimitCountdown(setError: (message: string) => void): Rate
         clearRateLimitCountdown();
         let secondsLeft = RATE_LIMIT_WAIT_SECONDS;
 
+        /** Shows the message with the seconds that are left. */
         function showSecondsLeft(): void {
             setError(`The AI service is currently unavailable.\nPlease wait ${secondsLeft}s and try again.`);
         }

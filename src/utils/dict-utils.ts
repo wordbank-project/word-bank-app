@@ -3,9 +3,12 @@
 import { isAbortError } from "@/utils/is-abort-error";
 
 /**
- * Fetches a URL with a timeout.
- * If the request takes longer than 8 seconds, it will be aborted and an error will be thrown.
- * If the fetch fails for any other reason (e.g. no internet connection), a different error will be thrown.
+ * Fetches a URL, and gives up after 8 seconds.
+ *
+ * @param url - The URL to fetch.
+ * @param init - The usual `fetch` options. Its `signal` is replaced by the timeout's.
+ * @returns The response, also when its status is an error.
+ * @throws Error if the request times out or can't reach the server, with a message for the user.
  */
 export async function timedFetch(url: string, init?: RequestInit): Promise<Response> {
     const abort = new AbortController();

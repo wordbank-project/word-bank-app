@@ -19,7 +19,8 @@ const COVER_TIMEOUT_MS = 8_000;
 export async function fetchCoverId(title: string, author: string, signal?: AbortSignal): Promise<number | null> {
     const controller: AbortController = new AbortController();
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS);
-    const onOuterAbort = () => controller.abort();
+    /** Passes the caller's abort on to this request. */
+    const onOuterAbort = (): void => controller.abort();
     signal?.addEventListener("abort", onOuterAbort);
     try {
         const url = `${API_URL}?title=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}&limit=1&fields=cover_i`;

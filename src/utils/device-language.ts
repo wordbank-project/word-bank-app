@@ -21,7 +21,11 @@ export function languageForLocale(locale: string): Language {
     return LANGUAGES.find((language) => language.code === code) ?? fallbackLanguage();
 }
 
-/** English, or the first language if it's ever removed from the list. */
+/**
+ * Gives the language to use when the device's isn't available.
+ *
+ * @returns English, or the first language if English is ever removed from the list.
+ */
 function fallbackLanguage(): Language {
     return LANGUAGES.find((language) => language.code === FALLBACK_CODE) ?? LANGUAGES[0];
 }

@@ -6,7 +6,11 @@ import type { ColorScheme } from "@/models/theme";
 
 const THEME_KEY = "app_theme";
 
-// Returns the saved theme, or null if none is set (so the caller can fall back to the system theme).
+/**
+ * Reads the saved theme.
+ *
+ * @returns The theme, or `null` if there is none or it can't be read, so the caller can use the device's.
+ */
 export async function getTheme(): Promise<ColorScheme | null> {
     try {
         const saved = await AsyncStorage.getItem(THEME_KEY);
@@ -17,6 +21,11 @@ export async function getTheme(): Promise<ColorScheme | null> {
     }
 }
 
+/**
+ * Saves the chosen theme.
+ *
+ * @param scheme - The theme to save.
+ */
 export async function setTheme(scheme: ColorScheme): Promise<void> {
     await AsyncStorage.setItem(THEME_KEY, scheme);
 }

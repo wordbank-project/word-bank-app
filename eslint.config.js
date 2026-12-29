@@ -1,7 +1,7 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
-const tsdoc = require("eslint-plugin-tsdoc");
+const jsdoc = require("eslint-plugin-jsdoc");
 
 module.exports = defineConfig([
     expoConfig,
@@ -15,9 +15,23 @@ module.exports = defineConfig([
     {
         // Comments follow TSDoc, see AGENTS.md's "Code comment style".
         files: ["**/*.ts", "**/*.tsx"],
-        plugins: { tsdoc },
+        plugins: { jsdoc },
         rules: {
-            "tsdoc/syntax": "warn",
+            // Only exported functions need a comment. `@param` and `@returns` are optional, but a
+            // `@param` must name a real parameter.
+            "jsdoc/require-jsdoc": [
+                "error",
+                {
+                    publicOnly: true,
+                    require: {
+                        FunctionDeclaration: true,
+                        ArrowFunctionExpression: true,
+                        FunctionExpression: true,
+                        MethodDefinition: true,
+                    },
+                },
+            ],
+            "jsdoc/check-param-names": ["error", { checkDestructured: false, disableMissingParamChecks: true }],
         },
     },
     {

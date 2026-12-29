@@ -94,7 +94,8 @@ async function postAnalyze(
 ): Promise<SentenceAnalysis | null | "rate-limited"> {
     try {
         const controller = new AbortController();
-        const onAbort = () => controller.abort();
+        /** Passes the caller's abort on to this request. */
+        const onAbort = (): void => controller.abort();
         signal?.addEventListener("abort", onAbort);
         const timeout = setTimeout(() => controller.abort(), ANALYZE_TIMEOUT_MS);
         try {

@@ -11,6 +11,11 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
     quality: 0.8,
 };
 
+/**
+ * Asks for camera access and lets the user take a photo. Shows an alert when that fails.
+ *
+ * @returns The photo's URI, or `null` if they cancelled, denied access or something went wrong.
+ */
 async function takePhoto(): Promise<string | null> {
     try {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -27,6 +32,11 @@ async function takePhoto(): Promise<string | null> {
     }
 }
 
+/**
+ * Lets the user choose an image from their library. Shows an alert when that fails.
+ *
+ * @returns The image's URI, or `null` if they cancelled or something went wrong.
+ */
 async function pickFromLibrary(): Promise<string | null> {
     try {
         const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
@@ -39,9 +49,10 @@ async function pickFromLibrary(): Promise<string | null> {
 }
 
 /**
- * Prompts the user to take a photo or choose an existing one, then resolves with
- * the selected image URI (or null if they cancelled or denied camera access).
- * Uses a native action sheet on iOS and an alert dialog on Android.
+ * Lets the user take a photo or choose an existing one for a cover. Web only offers the library.
+ *
+ * @param hasExisting - Whether the book already has a cover, which changes the title. Defaults to `false`.
+ * @returns The image's URI, or `null` if they cancelled, denied camera access or something went wrong.
  */
 export function pickCoverImage(hasExisting = false): Promise<string | null> {
     const title = hasExisting ? "Change cover image" : "Add cover image";

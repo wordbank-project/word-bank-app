@@ -635,9 +635,7 @@ export default function BookDetail() {
         await setBookAnalysis(key!, { bookNotesAnalysis: analysis });
     }
 
-    /**
-     * Same as handleAnalyzeBookNotes, for the review.
-     */
+    /** Same as handleAnalyzeBookNotes, for the review. */
     function handleAnalyzeReview(): void {
         alertDialog(
             "Compare your review",

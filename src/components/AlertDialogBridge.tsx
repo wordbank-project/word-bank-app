@@ -18,11 +18,7 @@ type PendingAlert = {
     onDismiss: (result: { confirmed: boolean; checked: boolean }) => void;
 };
 
-/**
- * Root-mounted bridge rendering alertDialog()'s native dialog.
- *
- * @returns The centered dialog Modal while an alert is pending, else `null`.
- */
+/** Root-mounted bridge rendering alertDialog()'s native dialog. Shows nothing while no alert is pending. */
 export default function AlertDialogBridge() {
     const colors = Colors[useColorScheme()];
     const [pending, setPending] = useState<PendingAlert | null>(null);

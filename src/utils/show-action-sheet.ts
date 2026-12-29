@@ -18,6 +18,13 @@ type ShowFn = (
 // this module can stay a plain function (callable from anywhere, incl. non-components).
 let impl: ShowFn | null = null;
 
+/**
+ * Registers the function that opens the action sheet. Called once by the root-mounted
+ * ActionSheetBridge.
+ *
+ * @param fn - Opens the sheet.
+ * @returns Unregisters `fn` (only if it's still the active one).
+ */
 export function registerActionSheet(fn: ShowFn): () => void {
     impl = fn;
     return () => {
@@ -28,8 +35,12 @@ export function registerActionSheet(fn: ShowFn): () => void {
 }
 
 /**
- * Shows an action sheet with any number of options. Buttons have the same shape as
- * Alert's: use style 'cancel' to dismiss and 'destructive' for dangerous actions.
+ * Shows an action sheet with any number of options.
+ *
+ * @param title - The title, if any.
+ * @param message - The text under the title, if any.
+ * @param buttons - The options, in the same shape as Alert's. Use style 'cancel' to dismiss and
+ * 'destructive' for dangerous actions.
  */
 export function showActionSheet(
     title: string | undefined,
@@ -45,6 +56,11 @@ export function showActionSheet(
         cancelButtonIndex: cancelButtonIndex === -1 ? undefined : cancelButtonIndex,
         destructiveButtonIndex: destructiveButtonIndex === -1 ? undefined : destructiveButtonIndex,
     };
+    /**
+     * Runs the chosen button's action.
+     *
+     * @param index - The button's position, or nothing when the sheet was dismissed.
+     */
     const onSelect = (index?: number): void => {
         if (index != null) {
             buttons[index]?.onPress?.();

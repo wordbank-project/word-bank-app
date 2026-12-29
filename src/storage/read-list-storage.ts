@@ -15,6 +15,12 @@ const READ_LIST_KEY = "read_list";
 
 const READ_LIST_FILTER_KEY = "read_list_filter";
 
+/**
+ * Loads the read list. Books saved by an older version are updated to the current shape first,
+ * and saved again.
+ *
+ * @returns The books, or `[]` if there are none or they can't be read.
+ */
 export async function getReadList(): Promise<ReadListBook[]> {
     const books = await getJSON<ReadListBook[]>(READ_LIST_KEY, []);
 
@@ -50,6 +56,11 @@ export async function getReadList(): Promise<ReadListBook[]> {
     return migrated;
 }
 
+/**
+ * Saves the read list, replacing the one that was there.
+ *
+ * @param books - The full new list of books.
+ */
 export async function setReadList(books: ReadListBook[]): Promise<void> {
     await setJSON(READ_LIST_KEY, books);
 }
@@ -76,9 +87,12 @@ export async function getAllWords(): Promise<WordWithBook[]> {
     );
 }
 
-// Adds a book, or updates it if it's already saved.
-// Omit<ReadListBook, 'addedAt'> = a ReadListBook without the addedAt field, so callers
-// can't pass it — this function sets addedAt itself. See https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys
+/**
+ * Adds a book to the top of the list, or updates it if it's already saved.
+ *
+ * @param book - The book, without `addedAt`: this function sets that for a new book, and keeps it for a saved one.
+ * @returns The updated list.
+ */
 export async function upsertReadListBook(book: Omit<ReadListBook, "addedAt">): Promise<ReadListBook[]> {
     const books = await getReadList();
     const idx = books.findIndex((b) => b.key === book.key);
@@ -95,6 +109,12 @@ export async function upsertReadListBook(book: Omit<ReadListBook, "addedAt">): P
     return books;
 }
 
+/**
+ * Removes a book from the read list. Its words are stored separately and stay, see `removeWords`.
+ *
+ * @param bookKey - The book's key.
+ * @returns The updated list.
+ */
 export async function removeReadListBook(bookKey: string): Promise<ReadListBook[]> {
     const books = await getReadList();
     const updated = books.filter((b) => b.key !== bookKey);
@@ -102,6 +122,13 @@ export async function removeReadListBook(bookKey: string): Promise<ReadListBook[
     return updated;
 }
 
+/**
+ * Changes a book's reading status.
+ *
+ * @param bookKey - The book's key.
+ * @param status - The new status.
+ * @returns The updated list.
+ */
 export async function setReadBookStatus(bookKey: string, status: ReadStatus): Promise<ReadListBook[]> {
     const books = await getReadList();
     const updatedReadBookStatus = books.map((book) => (book.key === bookKey ? { ...book, status } : book));

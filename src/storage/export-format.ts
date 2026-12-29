@@ -62,14 +62,32 @@ export function stripLocalCoverUri(coverI: string): string {
     return "";
 }
 
+/**
+ * Checks that an imported value is a plain object, not an array or `null`.
+ *
+ * @param value - The value from the import file.
+ * @returns Whether its fields can be read.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * Keeps an imported value only if it's a string.
+ *
+ * @param value - The value from the import file.
+ * @returns The string, or `undefined` for anything else.
+ */
 function optionalString(value: unknown): string | undefined {
     return typeof value === "string" ? value : undefined;
 }
 
+/**
+ * Keeps an imported value only if it's a normal number, so not `NaN` or infinite.
+ *
+ * @param value - The value from the import file.
+ * @returns The number, or `undefined` for anything else.
+ */
 function optionalNumber(value: unknown): number | undefined {
     return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }

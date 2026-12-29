@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 
-// Returns an animated style that gently pulses opacity, used for loading skeletons.
-// `active` lets a caller fade it out (e.g. once an image has loaded).
+/**
+ * Gently pulses the opacity of a loading skeleton.
+ *
+ * @param active - Whether to show the pulse. Pass `false` to hide it, e.g. once an image has loaded. Defaults to `true`.
+ * @returns The animated style to put on the skeleton.
+ */
 export function usePulse(active: boolean = true) {
     const opacity = useSharedValue(1);
 

@@ -17,9 +17,13 @@ const LanguageContext = createContext<SavedLanguage>({
     setLanguage: () => {},
 });
 
-// Restores the saved dictionary language once, app-wide, and saves every change. Without a saved
-// one it starts in the device's language (see getDefaultDictionaryLanguage).
-// In a context, so a change on one screen shows up on every other screen right away.
+/**
+ * Restores the saved dictionary language once, app-wide, and saves every change. Without a saved
+ * one it starts in the device's language (see `getDefaultDictionaryLanguage`).
+ *
+ * @remarks
+ * In a context, so a change on one screen shows up on every other screen right away.
+ */
 export function AppLanguageProvider({ children }: { children: ReactNode }) {
     const [language, setLanguageState] = useState<Language>(LANGUAGES[0]);
     const [languageReady, setLanguageReady] = useState<boolean>(false);
