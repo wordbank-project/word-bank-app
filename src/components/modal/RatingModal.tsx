@@ -4,9 +4,10 @@ import { type AccessibilityActionEvent, Modal, Pressable, StyleSheet, Text, View
 import { Gesture, GestureDetector, GestureHandlerRootView, PanGesture } from "react-native-gesture-handler";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MAX_RATING, RATING_STEP, ratingOnTrack, starFill } from "@/utils/star-rating";
+import { MAX_RATING, RATING_STEP, ratingOnTrack } from "@/utils/star-rating";
 
-import Star, { STAR_POSITIONS } from "@/components/Star";
+import { STAR_POSITIONS } from "@/components/Star";
+import StarInput from "@/components/StarInput";
 
 const THUMB_SIZE: number = 28;
 // Taller than the thumb, so it's easy to grab.
@@ -26,13 +27,16 @@ type RatingModalProps = {
     onClose: () => void;
 };
 
-/** A bottom sheet with a slider to pick a rating from 0 to 5. Closing it in any way saves. */
+/** A bottom sheet with stars and a slider to pick a rating from 0 to 5. Closing it in any way saves. */
 export default function RatingModal({ visible, rating, onSave, onClose }: RatingModalProps) {
     const insets: EdgeInsets = useSafeAreaInsets();
-    // The picked rating, or null until the slider moves.
+    // The picked rating, or null until it changes.
     const [draft, setDraft] = useState<number | null>(null);
+    // The rating under the finger while sliding over the stars, null otherwise.
+    const [slideRating, setSlideRating] = useState<number | null>(null);
 
-    const shownRating: number = draft ?? rating;
+    const pickedRating: number = draft ?? rating;
+    const shownRating: number = slideRating ?? pickedRating;
 
     /** Saves the picked rating if it changed, and closes the sheet. */
     function handleClose(): void {
@@ -41,6 +45,7 @@ export default function RatingModal({ visible, rating, onSave, onClose }: Rating
         }
         // So the next opening starts at the saved rating.
         setDraft(null);
+        setSlideRating(null);
         onClose();
     }
 
@@ -79,10 +84,14 @@ export default function RatingModal({ visible, rating, onSave, onClose }: Rating
                             <Text className="mt-2 text-center text-[40px] font-bold leading-[48px] text-fg">
                                 {shownRating}
                             </Text>
-                            <View className="mb-3 mt-1 flex-row justify-center gap-1">
-                                {STAR_POSITIONS.map((position) => (
-                                    <Star key={position} fill={starFill(shownRating, position)} size={STAR_SIZE} />
-                                ))}
+                            <View className="-mt-1 mb-1 items-center">
+                                <StarInput
+                                    rating={pickedRating}
+                                    shownRating={shownRating}
+                                    size={STAR_SIZE}
+                                    onSlide={setSlideRating}
+                                    onChange={setDraft}
+                                />
                             </View>
 
                             <RatingSlider value={shownRating} onChange={setDraft} />
@@ -121,14 +130,22 @@ function RatingSlider({ value, onChange }: { value: number; onChange: (value: nu
     const trackWidth: number = Math.max(0, width - THUMB_SIZE);
     const thumbLeft: number = (value / MAX_RATING) * trackWidth;
 
-    /** Moves the thumb to the finger. */
+    /**
+     * Moves the thumb to the finger.
+     *
+     * @param x - The finger's distance from the slider's left edge.
+     */
     function handleTouch(x: number): void {
         if (trackWidth > 0) {
             onChange(ratingOnTrack(x - THUMB_SIZE / 2, trackWidth));
         }
     }
 
-    /** Moves the rating a quarter star up or down for a screen reader. */
+    /**
+     * Moves the rating a quarter star up or down for a screen reader.
+     *
+     * @param event - The screen reader's action, "increment" or "decrement".
+     */
     function handleAccessibilityAction(event: AccessibilityActionEvent): void {
         const step: number = event.nativeEvent.actionName === "increment" ? RATING_STEP : -RATING_STEP;
         onChange(Math.min(MAX_RATING, Math.max(0, value + step)));
