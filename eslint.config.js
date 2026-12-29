@@ -32,6 +32,9 @@ module.exports = defineConfig([
                 },
             ],
             "jsdoc/check-param-names": ["error", { checkDestructured: false, disableMissingParamChecks: true }],
+            // TypeScript already has the types, and a misspelled tag is an error.
+            "jsdoc/no-types": "error",
+            "jsdoc/check-tag-names": ["error", { definedTags: ["remarks"] }],
         },
     },
     {

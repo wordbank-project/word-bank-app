@@ -16,6 +16,7 @@
     "lint": "expo lint",
     "format": "prettier --write src scripts \"*.{js,mjs,css}\"",
     "format:check": "prettier --check src scripts \"*.{js,mjs,css}\"",
+    "verify": "npm run format:check && npm run lint && tsc --noEmit",
     "docs": "typedoc",
     "gen:icons": "node scripts/gen-app-icons.mjs",
     "build:all": "npx eas build --platform all --profile development",

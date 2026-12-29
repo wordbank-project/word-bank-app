@@ -296,7 +296,7 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
 
 ## Code comment style
 
-Comments follow [TSDoc](https://tsdoc.org/), in `word-bank-server` and `word-bank-site` too. `npm run lint` checks that exported functions have a comment, and that every `@param` names a real parameter (`jsdoc/*`). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) for the canonical example.
+Comments follow [TSDoc](https://tsdoc.org/), in `word-bank-server` and `word-bank-site` too. `npm run lint` checks that exported functions have a comment, that every `@param` names a real parameter, and that there are no types in braces or unknown tags (`jsdoc/*`). See [src/storage/analysis-storage.ts](src/storage/analysis-storage.ts) for the canonical example.
 
 - **Every exported function gets a `/** */` comment.** Other functions get one when there is something to explain that the name and types don't say. Start with a summary of one or two sentences. If that's all there is, keep it on one line: `/** Wipes the whole analysis history. */`
 - **No types in braces.** TypeScript already has them. Only `.js`/`.mjs` files keep `{Type}`, because nothing else states the type there.
