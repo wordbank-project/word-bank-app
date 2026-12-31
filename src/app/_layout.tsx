@@ -26,6 +26,12 @@ enableScreens(true);
 const TRANSPARENT_LIGHT_NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: "transparent" } };
 const TRANSPARENT_DARK_NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: "transparent" } };
 
+// Puts the tabs under a screen opened straight from its URL (a reload or a link to /book on
+// web). Without it the book screen is alone in the stack and its header has no back arrow.
+export const unstable_settings = {
+    anchor: "(tabs)",
+};
+
 /** The root navigator in the current light or dark theme, with the matching status bar. */
 function ThemedStack() {
     const { colorScheme } = useTheme();
