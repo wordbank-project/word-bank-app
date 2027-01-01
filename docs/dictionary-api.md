@@ -62,7 +62,7 @@ The app uses matching edition + lang (e.g. `/v1/nl/word/hond/definitions?lang=nl
 
 ## App integration
 
-All lookups go through a single entry point — see [src/utils/words-api.ts](../src/utils/words-api.ts):
+All lookups go through a single entry point — see [src/utils/api/words-api.ts](../src/utils/api/words-api.ts):
 
 ```ts
 fetchDefinition(word, lang)  // → WordEntry — word, phonetic?, partOfSpeech, definition,
@@ -114,7 +114,7 @@ this app: `fetchFromWiktapi` deliberately uses `/definitions` instead, because t
 response has no `pos` (part-of-speech) field at all (confirmed by reading the route source,
 `packages/api/routes/v1/[edition]/word/[word].get.ts` — its `.map()` only carries over `senses`,
 `sounds`, `translations`, `forms`), and `pos` is required for the app's part-of-speech
-filter/colour-coding (`utils/part-of-speech.ts`). Fetching both `/definitions` and `/pronunciations`
+filter/colour-coding (`utils/word/part-of-speech.ts`). Fetching both `/definitions` and `/pronunciations`
 concurrently (the current design, see [App integration](#app-integration) above) costs one extra
 request but keeps both fields; switching to the bare route instead would trade that extra request
 for permanently losing part-of-speech data, which isn't a good trade for this app.
@@ -221,7 +221,7 @@ was briefly wired up — a concurrent, best-effort `fetchEnglishPhonetic` call t
 just for the phonetic field, via `Promise.allSettled` so it never blocked or failed the main
 lookup — but was pulled back out shortly after. **English word entries currently have no
 phonetic transcription on a fresh lookup, a known, accepted gap, not a bug.**
-`src/utils/words-api.ts`'s `fetchEnglishPhonetic` is still there, explicitly marked `NOT WIRED UP
+`src/utils/api/words-api.ts`'s `fetchEnglishPhonetic` is still there, explicitly marked `NOT WIRED UP
 YET`, ready to re-enable in `fetchDefinition` whenever there's a decision to bring it back (or
 `/pronunciations` starts working upstream, removing the dictionaryapi.dev dependency entirely).
 

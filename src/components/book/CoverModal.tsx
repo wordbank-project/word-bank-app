@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { largeCoverUri } from "@/utils/cover-uri";
+import { largeCoverUri } from "@/utils/book/cover-uri";
 
 const DEFAULT_ASPECT_RATIO = 2 / 3; // width / height, until the real one is known
 const MAX_WIDTH = 448;

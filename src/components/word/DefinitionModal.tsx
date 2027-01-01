@@ -7,7 +7,7 @@ import { useColorScheme } from "@/context/theme-context";
 import type { WordDefinition } from "@/models/word-entry";
 
 import { Colors, SELECTION_PROPS } from "@/styles/global";
-import { posColor, capitalizePosLabel } from "@/utils/part-of-speech";
+import { posColor, capitalizePosLabel } from "@/utils/word/part-of-speech";
 
 import UprightEmojis from "@/components/ui/UprightEmojis";
 

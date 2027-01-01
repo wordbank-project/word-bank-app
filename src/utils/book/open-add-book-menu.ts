@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import type { ActionSheetButton } from "@/models/action-sheet-button";
 
 /**

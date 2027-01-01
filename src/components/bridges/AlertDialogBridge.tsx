@@ -4,7 +4,7 @@ import { Modal, Pressable, Text, View } from "react-native";
 import IconSymbol from "@/components/ui/IconSymbol";
 import { useColorScheme } from "@/context/theme-context";
 import { Colors } from "@/styles/global";
-import { registerAlertDialog } from "@/utils/alert-dialog";
+import { registerAlertDialog } from "@/utils/dialogs/alert-dialog";
 
 // Renders every native alertDialog() call as a centered Modal, and on web the ones with
 // their own button labels. Alert.alert can't offer

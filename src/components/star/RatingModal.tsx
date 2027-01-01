@@ -4,7 +4,7 @@ import { type AccessibilityActionEvent, Modal, Pressable, StyleSheet, Text, View
 import { Gesture, GestureDetector, GestureHandlerRootView, PanGesture } from "react-native-gesture-handler";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MAX_RATING, RATING_STEP, ratingOnTrack } from "@/utils/star-rating";
+import { MAX_RATING, RATING_STEP, ratingOnTrack } from "@/utils/book/star-rating";
 
 import { STAR_POSITIONS } from "@/components/star/Star";
 import StarInput from "@/components/star/StarInput";

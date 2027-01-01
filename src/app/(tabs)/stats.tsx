@@ -12,8 +12,8 @@ import { getAllWords } from "@/storage/read-list-storage";
 
 import { ACCENT } from "@/styles/global";
 
-import { openWord } from "@/utils/open-book";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { openWord } from "@/utils/book/open-book";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import WordStatRow from "@/components/word/WordStatRow";
 

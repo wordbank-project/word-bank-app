@@ -1,6 +1,6 @@
 import { getJSON, setJSON } from "@/storage/helpers";
 
-// Tracks which "don't show again" alerts (see utils/alert-dialog.ts's
+// Tracks which "don't show again" alerts (see utils/dialogs/alert-dialog.ts's
 // DontShowAgainOptions) the user has permanently dismissed, keyed by a
 // caller-supplied stable id. A UI preference, not book data — left intact by
 // clearAllBookData, same as theme/language.

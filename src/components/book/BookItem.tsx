@@ -1,7 +1,7 @@
 import { Book } from "@/models/book";
 import { Fonts } from "@/styles/global";
-import { coverUri } from "@/utils/cover-uri";
-import { openBook } from "@/utils/open-book";
+import { coverUri } from "@/utils/book/cover-uri";
+import { openBook } from "@/utils/book/open-book";
 import { Pressable, Text, View } from "react-native";
 
 import CoverImage from "@/components/book/CoverImage";

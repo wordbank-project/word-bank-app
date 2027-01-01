@@ -76,7 +76,7 @@ that re-exports a plain `ScrollView`) and import that instead.
 
 ### 4b. Image picker — camera guarded (implemented)
 Library selection works on web (file `<input>`); the camera path doesn't reliably, so
-[pick-cover-image.ts](src/utils/pick-cover-image.ts) now only offers "Take Photo" off
+[pick-cover-image.ts](src/utils/book/pick-cover-image.ts) now only offers "Take Photo" off
 web:
 ```ts
 const buttons: ActionSheetButton[] = [
@@ -101,11 +101,11 @@ export function notify(title: string, message?: string): void {
 }
 ```
 Used by the Pro upsell in [more.tsx](src/app/(tabs)/more.tsx) and the camera-permission
-notice in [pick-cover-image.ts](src/utils/pick-cover-image.ts). (Swap for a themed
+notice in [pick-cover-image.ts](src/utils/book/pick-cover-image.ts). (Swap for a themed
 modal later if you want it on-brand; confirmations can use `window.confirm`.)
 
 ### 4d. Action sheets — already fine
-`showActionSheet` ([show-action-sheet.ts](src/utils/show-action-sheet.ts)) routes
+`showActionSheet` ([show-action-sheet.ts](src/utils/dialogs/show-action-sheet.ts)) routes
 through the root `ActionSheetBridge` → `@expo/react-native-action-sheet`, which has a
 web implementation. Sort / Reading-status / Add-a-book / Delete confirms all work on
 web with no change.
@@ -132,7 +132,7 @@ Browsers enforce two rules native apps don't:
    ```bash
    EXPO_PUBLIC_DICT_API_URL=https://dict.yourdomain.com
    ```
-   (read in [words-api.ts](src/utils/words-api.ts)). Cover images themselves render
+   (read in [words-api.ts](src/utils/api/words-api.ts)). Cover images themselves render
    fine (plain `<img>`, no CORS needed).
 
 ---

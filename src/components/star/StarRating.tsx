@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { starFill } from "@/utils/star-rating";
+import { starFill } from "@/utils/book/star-rating";
 
 import Star, { STAR_POSITIONS } from "@/components/star/Star";
 import RatingModal from "@/components/star/RatingModal";

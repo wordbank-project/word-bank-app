@@ -18,7 +18,7 @@ using platform defaults mid-summary.
   chip-row component (`SizeChipRow`, "5 / 10 / 20 / All") as the in-session round-size
   picker, but is a separate, independently-persisted value
   (`getReminderTime`/`setReminderTime`, `getReminderWordCount`/`setReminderWordCount`
-  in [notifications-storage.ts](../src/storage/notifications-storage.ts)) — it has to
+  in [notifications-storage.ts](../src/storage/settings/notifications-storage.ts)) — it has to
   survive app restarts since the notification can fire days after the app was last
   opened, unlike the in-session `roundSize` state.
 - **The notification's text changes to reflect your last practice round** — every

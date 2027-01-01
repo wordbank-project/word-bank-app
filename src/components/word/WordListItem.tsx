@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { Fonts } from "@/styles/global";
 
-import { capitalizePosLabel } from "@/utils/part-of-speech";
+import { capitalizePosLabel } from "@/utils/word/part-of-speech";
 
 import UprightEmojis from "@/components/ui/UprightEmojis";
 

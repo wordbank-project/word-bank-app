@@ -8,13 +8,13 @@ import { useColorScheme } from "@/context/theme-context";
 import { useFlatListScroll } from "@/hooks/use-scroll-registration";
 
 import { getAllWords } from "@/storage/read-list-storage";
-import { getSortMode, setSortMode as saveSortMode } from "@/storage/words-list-storage";
+import { getSortMode, setSortMode as saveSortMode } from "@/storage/settings/words-list-storage";
 
 import { ACCENT, Colors } from "@/styles/global";
 
-import { openWord } from "@/utils/open-book";
-import { normalizePos, POS_ORDER, posColor, capitalizePosLabel } from "@/utils/part-of-speech";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { openWord } from "@/utils/book/open-book";
+import { normalizePos, POS_ORDER, posColor, capitalizePosLabel } from "@/utils/word/part-of-speech";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import StreakBar from "@/components/word/StreakBar";
 import WordListItem from "@/components/word/WordListItem";
@@ -27,7 +27,7 @@ import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 import type { WordWithBook } from "@/models/word-entry";
 import { SortMode, SORT_MODES } from "@/models/sort-mode";
 
-// Labels for the sort modes (saved choice lives in @/storage/words-list-storage).
+// Labels for the sort modes (saved choice lives in @/storage/settings/words-list-storage).
 const SORT_LABELS: Record<SortMode, string> = {
     az: "A–Z",
     za: "Z–A",

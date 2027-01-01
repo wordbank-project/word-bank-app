@@ -1,5 +1,5 @@
-import { alertDialog } from "@/utils/alert-dialog";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import type { ActionSheetButton } from "@/models/action-sheet-button";
 import * as ImagePicker from "expo-image-picker";
 import { Platform } from "react-native";

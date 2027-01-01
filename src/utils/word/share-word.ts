@@ -1,6 +1,6 @@
 import type { WordEntry } from "@/models/word-entry";
-import { getWordSharing, setWordSharing } from "@/storage/word-sharing-storage";
-import { alertDialog } from "@/utils/alert-dialog";
+import { getWordSharing, setWordSharing } from "@/storage/settings/word-sharing-storage";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
 import { postWordToFeed } from "@/utils/api/words-feed-api";
 
 /**

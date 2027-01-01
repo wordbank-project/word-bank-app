@@ -16,13 +16,13 @@ import {
 
 import { getReadList, removeReadListBook, setReadBookStatus } from "@/storage/read-list-storage";
 import { getWordCounts } from "@/storage/words-storage";
-import { alertDialog } from "@/utils/alert-dialog";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import { ACCENT } from "@/styles/global";
 
-import { openSavedBook } from "@/utils/open-book";
-import { openAddBookMenu } from "@/utils/open-add-book-menu";
+import { openSavedBook } from "@/utils/book/open-book";
+import { openAddBookMenu } from "@/utils/book/open-add-book-menu";
 
 import FitText from "@/components/ui/FitText";
 import ReadListItem from "@/components/book/ReadListItem";

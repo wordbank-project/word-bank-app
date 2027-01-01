@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { getDailyGoal } from "@/storage/engagement-storage";
-import { computeStreak, countToday } from "@/utils/streak";
+import { computeStreak, countToday } from "@/utils/word/streak";
 
 type StreakBarProps = {
     /** addedAt timestamps of every saved word (across all books). */

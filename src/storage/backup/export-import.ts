@@ -5,7 +5,7 @@ import {
     mergeMemoryStats,
     mergeWords,
     stripLocalCoverUri,
-} from "@/storage/export-format";
+} from "@/storage/backup/export-format";
 import { getAnalysisHistory, setAnalysisHistory } from "@/storage/analysis-storage";
 import { clearAllBookData, getReadList, ReadListBook, setReadList } from "@/storage/read-list-storage";
 import { getMemoryStats, setMemoryStats } from "@/storage/memory-stats-storage";
@@ -13,7 +13,7 @@ import { getWords, setWords } from "@/storage/words-storage";
 
 import type { ExportedBook, ImportMode, ImportResult, WordBankExport } from "@/models/export-import";
 
-import { version as appVersion } from "../../package.json";
+import { version as appVersion } from "../../../package.json";
 import { WordStat } from "@/models/word-stat";
 import { AnalysisHistoryEntry } from "@/models/sentence-analysis";
 

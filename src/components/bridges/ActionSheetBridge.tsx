@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/context/theme-context";
 import { Colors } from "@/styles/global";
-import { registerActionSheet } from "@/utils/show-action-sheet";
+import { registerActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 /**
  * Connects the imperative showActionSheet() util to `@expo/react-native-action-sheet`.

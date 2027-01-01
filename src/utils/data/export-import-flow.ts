@@ -4,17 +4,17 @@ import * as Sharing from "expo-sharing";
 
 import { Platform } from "react-native";
 
-import { ImportFormatError, parseImportFile } from "@/storage/export-format";
-import { applyImport, buildExport, hasExistingData } from "@/storage/export-import";
+import { ImportFormatError, parseImportFile } from "@/storage/backup/export-format";
+import { applyImport, buildExport, hasExistingData } from "@/storage/backup/export-import";
 
-import { alertDialog } from "@/utils/alert-dialog";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import type { ExportedBook, ImportMode, ImportResult, SanitizedImport, WordBankExport } from "@/models/export-import";
 
 // The flows behind More → "Your data" → Export/Import Data: file I/O and user prompts,
-// on web and native. The data handling is in storage/export-import.ts and
-// storage/export-format.ts.
+// on web and native. The data handling is in storage/backup/export-import.ts and
+// storage/backup/export-format.ts.
 
 /**
  * Pluralizes a count for a summary line, e.g. count(1, "book") → "1 book".

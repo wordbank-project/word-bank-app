@@ -24,9 +24,9 @@ import { upsertReadListBook } from "@/storage/read-list-storage";
 
 import { Colors } from "@/styles/global";
 
-import { coverUri as toCoverUri } from "@/utils/cover-uri";
-import { openBook } from "@/utils/open-book";
-import { pickCoverImage } from "@/utils/pick-cover-image";
+import { coverUri as toCoverUri } from "@/utils/book/cover-uri";
+import { openBook } from "@/utils/book/open-book";
+import { pickCoverImage } from "@/utils/book/pick-cover-image";
 import { fetchCoverId } from "@/utils/api/book-cover-api";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";

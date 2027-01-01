@@ -9,7 +9,7 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 
-import { openWord } from "@/utils/open-book";
+import { openWord } from "@/utils/book/open-book";
 
 import { Fonts } from "@/styles/global";
 

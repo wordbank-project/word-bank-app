@@ -1,7 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
-import { alertDialog } from "@/utils/alert-dialog";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
 
 import type { RoundSize } from "@/models/round-size";
 

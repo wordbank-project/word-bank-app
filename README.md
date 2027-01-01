@@ -91,10 +91,16 @@ src/
     ui/           # small display parts (icons, text helpers)
   hooks/          # reusable hooks (search, scroll, placeholder typewriter…)
   context/        # theme, language, and scroll providers
-  storage/        # AsyncStorage data layer (read list, words, stats, settings)
+  storage/        # AsyncStorage data layer (read list, words, stats)
+    settings/     # theme, language, reminders and other choices
+    backup/       # export/import file format
   models/         # TypeScript types + constant data
   utils/          # pure helpers
     api/          # API clients (dictionary, translate, feed, analyze, suggestions)
+    book/         # opening books, covers, ratings
+    word/         # practice deck, streak, reminder, sharing
+    dialogs/      # alerts and action sheets
+    data/         # export, import and test data
 ```
 
 More detail lives in [`docs/`](docs/): [dictionary API](docs/dictionary-api.md),

@@ -1,5 +1,5 @@
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
-import { timedFetch } from "@/utils/dict-utils";
+import { timedFetch } from "@/utils/word/dict-utils";
 import { isAbortError } from "@/utils/is-abort-error";
 
 /**

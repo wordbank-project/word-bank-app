@@ -11,9 +11,9 @@ import type { WordEntry } from "@/models/word-entry";
 import { getWordOfTheDay, setWordOfTheDay } from "@/storage/engagement-storage";
 import { ACCENT, Colors, Fonts } from "@/styles/global";
 
-import { alertDialog } from "@/utils/alert-dialog";
-import { capitalizePosLabel } from "@/utils/part-of-speech";
-import { dayKey } from "@/utils/streak";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { capitalizePosLabel } from "@/utils/word/part-of-speech";
+import { dayKey } from "@/utils/word/streak";
 import { fetchDefinition } from "@/utils/api/words-api";
 import { fetchMostSavedWords } from "@/utils/api/words-feed-api";
 

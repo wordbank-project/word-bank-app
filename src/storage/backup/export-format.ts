@@ -12,7 +12,7 @@ import type {
     WordMergeResult,
 } from "@/models/export-import";
 import type { WordStat } from "@/models/word-stat";
-import { roundToQuarter } from "@/utils/star-rating";
+import { roundToQuarter } from "@/utils/book/star-rating";
 
 /**
  * Thrown by parseImportFile for a file-level problem (not valid JSON, wrong

@@ -1,6 +1,6 @@
 import { Alert, Platform } from "react-native";
 
-import { dismissAlert, isAlertDismissed } from "@/storage/dismissed-alerts-storage";
+import { dismissAlert, isAlertDismissed } from "@/storage/settings/dismissed-alerts-storage";
 import type { DontShowAgainOptions } from "@/models/dont-show-again";
 
 // Alert that works the same on every platform. Native alerts render through

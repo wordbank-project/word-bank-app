@@ -22,23 +22,23 @@ code — once you know *why* it's split this way, every function's location
 makes sense:
 
 ```
-src/storage/export-format.ts        "the rulebook" — what a backup file looks like,
-                                     and how to turn untrusted JSON into safe data.
-                                     No AsyncStorage, no React Native. Pure functions only.
+src/storage/backup/export-format.ts    "the rulebook" — what a backup file looks like,
+                                       and how to turn untrusted JSON into safe data.
+                                       No AsyncStorage, no React Native. Pure functions only.
 
-src/storage/export-import.ts        "the bridge to storage" — reads your books/words/
-                                     analyses/memory stats out of AsyncStorage into a
-                                     backup object, and writes a parsed backup back into
-                                     AsyncStorage.
+src/storage/backup/export-import.ts    "the bridge to storage" — reads your books/words/
+                                       analyses/memory stats out of AsyncStorage into a
+                                       backup object, and writes a parsed backup back into
+                                       AsyncStorage.
 
-src/utils/export-import-flow.ts     "the user-facing plumbing" — picking a file, writing
-                                     a file, the native share sheet vs. a web download,
-                                     and the result/error alerts. No AsyncStorage reads/
-                                     writes of its own — it calls into export-import.ts.
+src/utils/data/export-import-flow.ts   "the user-facing plumbing" — picking a file, writing
+                                       a file, the native share sheet vs. a web download,
+                                       and the result/error alerts. No AsyncStorage reads/
+                                       writes of its own — it calls into export-import.ts.
 
-src/app/(tabs)/more.tsx             "the entry point" — the two rows you actually tap,
-                                     each showing a one-time "here's what this does"
-                                     notice before calling into export-import-flow.ts.
+src/app/(tabs)/more.tsx                "the entry point" — the two rows you actually tap,
+                                       each showing a one-time "here's what this does"
+                                       notice before calling into export-import-flow.ts.
 ```
 
 There's a fifth, smaller file worth knowing about too:
@@ -63,7 +63,7 @@ plumbing → entry point" — as you read the rest of this doc.
 
 ---
 
-## Part 1 — The rulebook: [`export-format.ts`](../src/storage/export-format.ts)
+## Part 1 — The rulebook: [`export-format.ts`](../src/storage/backup/export-format.ts)
 
 This file answers two questions: *"what does a valid backup file look like?"*
 and *"if I hand you an untrusted file someone edited by hand (or a corrupted
@@ -344,7 +344,7 @@ oversight.
 
 ---
 
-## Part 2 — The storage bridge: [`export-import.ts`](../src/storage/export-import.ts)
+## Part 2 — The storage bridge: [`export-import.ts`](../src/storage/backup/export-import.ts)
 
 This is the *only* file in the whole feature that actually reads or writes
 AsyncStorage for import/export — its header comment says so explicitly. It has
@@ -483,7 +483,7 @@ pointless question, so `importData()` (Part 3) uses this to skip it.
 
 ---
 
-## Part 3 — The user-facing plumbing: [`export-import-flow.ts`](../src/utils/export-import-flow.ts)
+## Part 3 — The user-facing plumbing: [`export-import-flow.ts`](../src/utils/data/export-import-flow.ts)
 
 This file is where "the abstract data operation" turns into "an actual button
 that does something you can see." Its header comment calls out its scope
@@ -617,7 +617,7 @@ whole import, but you're still told something didn't make it in.
 
 Everything above happens *after* one more step you'd actually see first: a
 one-time explainer alert, using the shared `alertDialog` helper's
-`dontShowAgain` option (see [alert-dialog.ts](../src/utils/alert-dialog.ts)):
+`dontShowAgain` option (see [alert-dialog.ts](../src/utils/dialogs/alert-dialog.ts)):
 
 ```ts
 function handleExportData(): void {
@@ -643,7 +643,7 @@ own explainer text. Two things worth noticing here:
    about the layer directly below it.
 2. **`dontShowAgain` is a real persisted preference**, not just in-memory
    state — `alertDialog` checks `dismissed-alerts-storage.ts` up front
-   ([alert-dialog.ts:70](../src/utils/alert-dialog.ts#L70)) and skips
+   ([alert-dialog.ts:70](../src/utils/dialogs/alert-dialog.ts#L70)) and skips
    straight to `onAcknowledge()` if you've previously ticked the checkbox for
    that exact `id`. So after the first time, tapping "Export Data" or "Import
    Data" goes straight to the real action with no dialog at all.
@@ -752,11 +752,11 @@ And **Import Data**:
   `getMemoryStats`/`setMemoryStats`, this feature's other "bulk read/bulk
   overwrite" pair, alongside the normal one-word-at-a-time
   `recordRating`/`removeMemoryStat` used by the Memory tab and Stats screen.
-- [`alert-dialog.ts`](../src/utils/alert-dialog.ts) and
-  [`show-action-sheet.ts`](../src/utils/show-action-sheet.ts) — the shared,
+- [`alert-dialog.ts`](../src/utils/dialogs/alert-dialog.ts) and
+  [`show-action-sheet.ts`](../src/utils/dialogs/show-action-sheet.ts) — the shared,
   platform-safe dialog/action-sheet helpers this feature (and most of the
   rest of the app) is built on.
-- [`export-format.ts`](../src/storage/export-format.ts)'s own file-header
+- [`export-format.ts`](../src/storage/backup/export-format.ts)'s own file-header
   comment, [`models/export-import.ts`](../src/models/export-import.ts)'s own
   header comment, and [AGENTS.md](../AGENTS.md)'s "Data layer" table are the
   places this contract is summarized even more tersely, if you want the

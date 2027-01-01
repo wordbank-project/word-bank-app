@@ -1,6 +1,6 @@
 import { useScrollContext } from "@/context/scroll-context";
 import { useTabBarHeight } from "@/hooks/use-tab-bar-height";
-import { openAddBookMenu } from "@/utils/open-add-book-menu";
+import { openAddBookMenu } from "@/utils/book/open-add-book-menu";
 import { usePathname } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, Text } from "react-native";

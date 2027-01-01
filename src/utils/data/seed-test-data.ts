@@ -277,7 +277,7 @@ const SEED_BOOKS: SeedBookSource[] = [
 ];
 
 // Curated word pool — enough spread across the four main parts of speech
-// (see utils/part-of-speech.ts's POS_ORDER) that the Words List's POS filter
+// (see utils/word/part-of-speech.ts's POS_ORDER) that the Words List's POS filter
 // has real variety. Phonetic/exampleSentence are only on some entries, same
 // as real dictionary data.
 const SEED_WORDS: SeedWord[] = [

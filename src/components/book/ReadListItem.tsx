@@ -3,7 +3,7 @@ import { READ_STATUS_LABELS } from "@/models/read-list-book";
 
 import { useColorScheme } from "@/context/theme-context";
 import { Colors, Fonts } from "@/styles/global";
-import { coverUri } from "@/utils/cover-uri";
+import { coverUri } from "@/utils/book/cover-uri";
 import { Pressable, Text, View } from "react-native";
 
 import CoverImage from "@/components/book/CoverImage";

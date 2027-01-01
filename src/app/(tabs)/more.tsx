@@ -5,18 +5,18 @@ import { useColorScheme } from "@/context/theme-context";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import type { SeedSize } from "@/models/seed";
 import { clearAllBookData } from "@/storage/read-list-storage";
-import { getWordSharing, setWordSharing } from "@/storage/word-sharing-storage";
+import { getWordSharing, setWordSharing } from "@/storage/settings/word-sharing-storage";
 import { hasStoredWords } from "@/storage/words-storage";
 import { Colors } from "@/styles/global";
-import { alertDialog } from "@/utils/alert-dialog";
-import { exportData, importData } from "@/utils/export-import-flow";
-import { seedTestData } from "@/utils/seed-test-data";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { exportData, importData } from "@/utils/data/export-import-flow";
+import { seedTestData } from "@/utils/data/seed-test-data";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import SwitchRow from "@/components/controls/SwitchRow";
 import IconSymbol from "@/components/ui/IconSymbol";
 
 import { license, version } from "../../../package.json";
-import { hasExistingData } from "@/storage/export-import";
+import { hasExistingData } from "@/storage/backup/export-import";
 
 // The services that power the app. `future` providers are placeholders for a future
 type SourceProvider = { name: string; future?: boolean };
