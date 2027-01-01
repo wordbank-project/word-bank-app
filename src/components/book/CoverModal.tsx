@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { useCoverSource } from "@/hooks/use-cover-source";
 import { largeCoverUri } from "@/utils/book/cover-uri";
 
 const DEFAULT_ASPECT_RATIO = 2 / 3; // width / height, until the real one is known
@@ -17,7 +18,8 @@ type CoverModalProps = {
  * Shows a book cover large and centered on a dark background. Tapping anywhere (or the
  * Android back button) closes it.
  */
-export default function CoverModal({ uri, visible, onClose }: CoverModalProps) {
+export default function CoverModal({ uri: coverUri, visible, onClose }: CoverModalProps) {
+    const uri = useCoverSource(coverUri);
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const [aspectRatio, setAspectRatio] = useState<number>(DEFAULT_ASPECT_RATIO);
 

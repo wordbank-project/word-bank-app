@@ -328,6 +328,8 @@ export default function BookDetail() {
                     setMetaTitle(entry.title);
                     setMetaAuthor(entry.author);
                     setMetaYear(entry.year);
+                    // The cover may have been changed since this page's URL was made.
+                    setCoverUri(coverImageUri(entry.cover_i, "M"));
                 }
             })
             .catch(() => setEntryFailed(true))
