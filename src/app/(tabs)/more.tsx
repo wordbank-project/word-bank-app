@@ -46,9 +46,10 @@ const SOURCES: BookSource[] = [
     },
     {
         category: "Suggestions:",
-        description: "Where the app gets word suggestions.",
-        active: "Datamuse",
-        providers: [{ name: "Datamuse" }, { name: "Typesense", future: true }],
+        description:
+            "Where the app gets word suggestions. Our word lists are made from FrequencyWords (film subtitles) and Wiktionary, both CC BY-SA 4.0.",
+        active: "Word Bank",
+        providers: [{ name: "Word Bank" }, { name: "Typesense", future: true }],
     },
     {
         category: "Translation:",
@@ -65,7 +66,10 @@ const SOURCES: BookSource[] = [
 const API_LINKS: ApiLink[] = [
     { label: "Open Library API (visit documentation)", href: "https://openlibrary.org/developers/api" },
     { label: "Wiktionary API (visit documentation)", href: "https://github.com/wordbank-project/wiktapi.dev" },
-    { label: "Datamuse API (visit documentation)", href: "https://www.datamuse.com/api/" },
+    {
+        label: "Word lists for suggestions (sources and license)",
+        href: "https://github.com/wordbank-project/word-bank-server/tree/main/word-lists",
+    },
     {
         label: "Google Translate (unofficial — see source code)",
         href: "https://github.com/wordbank-project/word-bank-app/blob/main/src/utils/api/translate-api.ts",

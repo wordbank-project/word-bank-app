@@ -253,11 +253,9 @@ point `EXPO_PUBLIC_DICT_API_URL` at that instance. The tradeoff this reintroduce
 English edition's size and the heavier refresh cycle it implies, previously the whole reason
 English was kept off self-hosting — is a known, accepted cost of this path, not an oversight.
 
-One still-unclaimed quality win: wiktapi.dev's own `/search` would give English autocomplete real
-dictionary words instead of Datamuse's word-frequency-based suggestions (which
-`fetchWordSuggestions`'s own comment already flags as occasionally containing misspellings) — not
-available yet, since `/search` still hangs on the public instance regardless of the English
-definitions question above.
+As-you-type suggestions for `en`, `nl`, `fr` and `el` don't come from wiktapi.dev's `/search` but from
+`word-bank-server`'s `GET /v1/words/suggest`, which ranks words by how common they are. Its lists are built from
+this dictionary, so a suggested word always has a definition.
 
 ## Alternative dictionary APIs considered
 

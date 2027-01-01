@@ -1,6 +1,8 @@
 # Typesense — a future search upgrade path
 
-Not integrated anywhere yet. [Typesense](https://github.com/typesense/typesense) is an open-source,
+Not integrated anywhere yet. The first idea below, word suggestions, was solved without it: since January 2027
+`word-bank-server` serves them from [its own word lists](https://github.com/wordbank-project/word-bank-server/tree/main/word-lists).
+ [Typesense](https://github.com/typesense/typesense) is an open-source,
 typo-tolerant search engine (self-hosted or Typesense Cloud) built for sub-50ms search-as-you-type —
 positioned as an easier-to-run alternative to Algolia/Elasticsearch. Three of its own hosted demos map
 almost one-to-one onto shapes this app already has, which is what makes it worth a written-down look:
