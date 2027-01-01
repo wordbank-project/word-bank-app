@@ -45,12 +45,12 @@ import { waitFor } from "@/utils/date";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 import { pickCoverImage } from "@/utils/pick-cover-image";
+import { shareWord } from "@/utils/share-word";
 import { showActionSheet } from "@/utils/show-action-sheet";
 import { analyzeBookNotes, analyzeBookReview } from "@/utils/api/analyze-api";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { translateWord } from "@/utils/api/translate-api";
 import { fetchDefinition } from "@/utils/api/words-api";
-import { postWordToFeed } from "@/utils/api/words-feed-api";
 import { alertDialog } from "@/utils/alert-dialog";
 
 import { useBookTextAnalysis } from "@/hooks/use-book-text-analysis";
@@ -767,13 +767,9 @@ export default function BookDetail() {
 
             // Added timestamp for sorting by "Recently added" in the Words List
             await persistWords([{ ...newEntry, addedAt: Date.now(), sourceLanguage: language.code }, ...words]);
-            // Fire-and-forget: contribute the word + its public dictionary definition
-            // to the floating-words feed (no user-authored sentence/notes).
-            postWordToFeed(newEntry.word, {
-                definition: newEntry.definition,
-                partOfSpeech: newEntry.partOfSpeech,
-                phonetic: newEntry.phonetic,
-            });
+            // Adds the word to the public word wall if the user agreed to that. The first time it
+            // asks, so wait for the answer before the edit form below opens the keyboard.
+            await shareWord(newEntry);
             setWordAdded(true);
             setInput("");
 

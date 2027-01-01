@@ -6,7 +6,8 @@ import { useColorScheme } from "@/context/theme-context";
 import { Colors } from "@/styles/global";
 import { registerAlertDialog } from "@/utils/alert-dialog";
 
-// Renders every native alertDialog() call as a centered Modal. Alert.alert can't offer
+// Renders every native alertDialog() call as a centered Modal, and on web the ones with
+// their own button labels. Alert.alert can't offer
 // tap-outside to dismiss on iOS, or a "don't show again" checkbox. Mounted once at the
 // app root, like ActionSheetBridge.
 
@@ -15,10 +16,16 @@ type PendingAlert = {
     message?: string;
     /** Leave out for no checkbox row. */
     checkboxLabel?: string;
+    /** Defaults to "OK". */
+    confirmLabel?: string;
+    /** Defaults to "Cancel". */
+    cancelLabel?: string;
+    /** Ignores the backdrop, the Android back button and Escape. */
+    mustChoose?: boolean;
     onDismiss: (result: { confirmed: boolean; checked: boolean }) => void;
 };
 
-/** Root-mounted bridge rendering alertDialog()'s native dialog. Shows nothing while no alert is pending. */
+/** Root-mounted bridge rendering alertDialog()'s own dialog. Shows nothing while no alert is pending. */
 export default function AlertDialogBridge() {
     const colors = Colors[useColorScheme()];
     const [pending, setPending] = useState<PendingAlert | null>(null);
@@ -43,13 +50,21 @@ export default function AlertDialogBridge() {
         setPending(null);
     }
 
+    /** Closes the dialog as Cancel, unless it has to be answered with a button. */
+    function closeWithoutButton(): void {
+        if (pending?.mustChoose) {
+            return;
+        }
+        close(false);
+    }
+
     if (!pending) {
         return null;
     }
 
     return (
-        <Modal transparent animationType="fade" visible onRequestClose={() => close(false)}>
-            <Pressable className="flex-1 items-center justify-center bg-black/40 p-6" onPress={() => close(false)}>
+        <Modal transparent animationType="fade" visible onRequestClose={closeWithoutButton}>
+            <Pressable className="flex-1 items-center justify-center bg-black/40 p-6" onPress={closeWithoutButton}>
                 {/* No onPress here — an interactive child absorbing the touch is what keeps
                     taps inside the card from bubbling up to the backdrop's onPress above
                     (same trick LanguageModal.tsx's bottom sheet uses). */}
@@ -76,10 +91,12 @@ export default function AlertDialogBridge() {
                     ) : null}
                     <View className="flex-row justify-end gap-2">
                         <Pressable className="px-3 py-1.5" onPress={() => close(false)} hitSlop={8}>
-                            <Text className="text-[15px] text-muted">Cancel</Text>
+                            <Text className="text-[15px] text-muted">{pending.cancelLabel ?? "Cancel"}</Text>
                         </Pressable>
                         <Pressable className="px-3 py-1.5" onPress={() => close(true)} hitSlop={8}>
-                            <Text className="text-[15px] font-semibold text-accent">OK</Text>
+                            <Text className="text-[15px] font-semibold text-accent">
+                                {pending.confirmLabel ?? "OK"}
+                            </Text>
                         </Pressable>
                     </View>
                 </Pressable>

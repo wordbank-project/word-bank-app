@@ -39,7 +39,9 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   rating. The rest works as for book notes: its own heads-up, an in-memory cache on the server, and
   the result saved on the device (`bookReviewAnalysis`). The comparison comes from what the AI
   model learned, not from a lookup of real reviews.
-- **Always on:** saving a word always posts it to the feed. There is no setting to turn that off yet.
+- **Only after a yes:** the feed gets a saved word only if the user agreed. [`share-word.ts`](../src/utils/share-word.ts)
+  asks once, at the first saved word, and remembers the answer (`share_saved_words`). A switch under More → "Your data"
+  changes it. Words shared before stay on the word wall.
 - **Offline-safe:** the server is set at build time with `EXPO_PUBLIC_WORDS_FEED_API_URL`, its URL
   including `/v1`. Unset, it falls back to a local dev server: `http://localhost:4000/v1` on the
   iOS simulator and web, `http://10.0.2.2:4000/v1` on the Android emulator. A physical device

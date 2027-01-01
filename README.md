@@ -116,7 +116,7 @@ The app talks to the network only for the features you use, and sends only what 
 | Analyze book notes (AI) | your word-bank-server instance | your notes on that book + its title and author — only when you tap "Analyze notes" |
 | Compare a review (AI) | your word-bank-server instance | your review of that book + its title and author — only when you tap "Compare with other readers" |
 | AI suggestions (titles/words/example sentences) | your word-bank-server instance | nothing personal — just your dictionary language, to fetch placeholder suggestions |
-| Community word feed | your word-bank-server instance | each word you save + its public dictionary data, added to the public word wall (there is no setting to turn this off yet) — never your sentences, notes, books, or identity |
+| Community word feed | your word-bank-server instance | only if you agree: each word you save + its public dictionary data, added to the public word wall (the app asks once; change it under More) — never your sentences, notes, books, or identity |
 
 The streak, daily goal, and practice stats are computed and stored entirely on-device — they involve no network call at all.
 

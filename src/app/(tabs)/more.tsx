@@ -1,16 +1,17 @@
+import { useCallback, useState } from "react";
+import { Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Link, router, useFocusEffect, type Href } from "expo-router";
 import { useColorScheme } from "@/context/theme-context";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import type { SeedSize } from "@/models/seed";
 import { clearAllBookData } from "@/storage/read-list-storage";
+import { getWordSharing, setWordSharing } from "@/storage/word-sharing-storage";
 import { hasStoredWords } from "@/storage/words-storage";
-import { Colors } from "@/styles/global";
+import { ACCENT, Colors } from "@/styles/global";
 import { alertDialog } from "@/utils/alert-dialog";
 import { exportData, importData } from "@/utils/export-import-flow";
 import { seedTestData } from "@/utils/seed-test-data";
 import { showActionSheet } from "@/utils/show-action-sheet";
-import { Link, router, type Href } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
-
 import IconSymbol from "@/components/ui/IconSymbol";
 
 import { license, version } from "../../../package.json";
@@ -119,6 +120,62 @@ function Row({ label, value, href, onPress, chevron, first, danger, icon, extern
         return <Pressable onPress={onPress}>{inner}</Pressable>;
     }
     return inner;
+}
+
+/**
+ * The switch for sharing saved words on the public word wall. Off until the user agrees, here or
+ * when shareWord asks on the book screen.
+ */
+function WordSharingRow() {
+    const colors = Colors[useColorScheme()];
+    const [sharing, setSharing] = useState(false);
+
+    // Read on every focus, because the question on the book screen changes it too.
+    useFocusEffect(
+        useCallback(() => {
+            getWordSharing().then((saved) => setSharing(saved === true));
+        }, []),
+    );
+
+    /**
+     * Saves the new choice. Puts the switch back if that fails, so it never shows something
+     * that isn't saved.
+     *
+     * @param next - Whether to share saved words.
+     */
+    async function handleToggle(next: boolean): Promise<void> {
+        setSharing(next);
+        try {
+            await setWordSharing(next);
+        } catch (error) {
+            console.error(error);
+            setSharing(!next);
+            alertDialog("Something went wrong", "Could not save your choice. Please try again.");
+        }
+    }
+
+    // Web only, where the knob is green by default. Cast because SwitchProps doesn't declare it.
+    const webSwitchProps = Platform.OS === "web" ? ({ activeThumbColor: "#fff" } as object) : {};
+
+    return (
+        <View className="flex-row items-center justify-between gap-3 border-t border-border p-3.5">
+            <View className="flex-1 gap-0.5">
+                <Text className="text-[15px] text-fg">Share words on the word wall</Text>
+                <Text className="text-[13px] text-muted">
+                    Adds the words you save to wordbankapp.com, with their dictionary information. Never your books,
+                    sentences or notes.
+                </Text>
+            </View>
+            <Switch
+                value={sharing}
+                onValueChange={handleToggle}
+                accessibilityLabel="Share words on the word wall"
+                trackColor={{ false: colors.borderInput, true: ACCENT }}
+                thumbColor={Platform.OS === "android" ? colors.background : undefined}
+                {...webSwitchProps}
+            />
+        </View>
+    );
 }
 
 /** A titled card that groups related rows. */
@@ -310,6 +367,7 @@ export default function MoreScreen() {
                 <Row label="Export Data" icon="square.and.arrow.up" chevron first onPress={handleExportData} />
                 <Row label="Import Data" icon="square.and.arrow.down" chevron onPress={handleImportData} />
                 <Row label="Delete all data" icon="trash.fill" danger onPress={handleDeleteAll} />
+                <WordSharingRow />
             </Section>
 
             <Section title="Sources">
