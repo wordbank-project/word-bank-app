@@ -1,12 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WordEntry } from "@/models/word-entry";
 
+import { liveRecords, trackChanges, type StoredList } from "@/storage/change-tracking";
 import { getJSON, setJSON } from "@/storage/helpers";
 import { SORT_MODE_KEY } from "@/storage/settings/words-list-storage";
 
 export type { WordEntry, EditDraft } from "@/models/word-entry";
 
 const WORDS_KEY_PREFIX = "words_";
+
+type StoredWords = StoredList<WordEntry, "word">;
 
 /**
  * Builds the storage key for a book's words.
@@ -25,21 +28,24 @@ function wordKey(bookKey: string): string {
  * @returns The words, or `[]` if there are none or they can't be read.
  */
 export async function getWords(bookKey: string): Promise<WordEntry[]> {
-    return getJSON<WordEntry[]>(wordKey(bookKey), []);
+    return liveRecords(await getJSON<StoredWords>(wordKey(bookKey), []));
 }
 
 /**
- * Saves a book's words, replacing the ones that were there.
+ * Saves a book's words, replacing the ones that were there. Also keeps track of what changed
+ * and what was deleted, see trackChanges.
  *
  * @param bookKey - The book's key.
  * @param words - The full new list of words.
  */
 export async function setWords(bookKey: string, words: WordEntry[]): Promise<void> {
-    await setJSON(wordKey(bookKey), words);
+    const stored = await getJSON<StoredWords>(wordKey(bookKey), []);
+    await setJSON(wordKey(bookKey), trackChanges(stored, words, "word", Date.now()));
 }
 
 /**
- * Removes all words of the given books, in a single storage call.
+ * Removes all words of the given books, in a single storage call. Doesn't keep track of the
+ * separate words: the deleted book already says that they are gone.
  *
  * @param bookKeys - The keys of the books.
  */
@@ -96,7 +102,7 @@ export async function getWordCounts(bookKeys: string[]): Promise<Record<string, 
     const counts: Record<string, number> = {};
     pairs.forEach(([, raw], i) => {
         try {
-            counts[bookKeys[i]] = raw ? (JSON.parse(raw) as unknown[]).length : 0;
+            counts[bookKeys[i]] = raw ? liveRecords(JSON.parse(raw) as StoredWords).length : 0;
         } catch (error) {
             console.error(`[words-storage] Failed to read word count for "${bookKeys[i]}":`, error);
             counts[bookKeys[i]] = 0;

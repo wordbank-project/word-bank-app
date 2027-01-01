@@ -139,6 +139,7 @@ function sanitizeWordEntry(raw: unknown): WordEntry | null {
         sentence: optionalString(raw.sentence),
         notes: optionalString(raw.notes),
         addedAt: optionalNumber(raw.addedAt),
+        updatedAt: optionalNumber(raw.updatedAt),
         sourceLanguage: optionalString(raw.sourceLanguage),
     };
 }
@@ -203,6 +204,7 @@ function sanitizeReadListBook(raw: unknown): ReadListBook | null {
         cover_i: stripLocalCoverUri(optionalString(raw.cover_i) ?? ""),
         status,
         addedAt: optionalNumber(raw.addedAt) ?? Date.now(),
+        updatedAt: optionalNumber(raw.updatedAt),
         review: optionalString(raw.review),
         bookNotes: optionalString(raw.bookNotes),
         // Ratings go in quarter steps, so anything in between is rounded to the nearest one.

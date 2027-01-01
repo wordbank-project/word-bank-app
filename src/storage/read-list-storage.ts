@@ -6,6 +6,7 @@ import { WordWithBook } from "@/models/word-entry";
 
 import { clearAnalysisHistory } from "@/storage/analysis-storage";
 import { clearMemoryStats } from "@/storage/memory-stats-storage";
+import { liveRecords, trackChanges, type StoredList } from "@/storage/change-tracking";
 import { getJSON, setJSON } from "@/storage/helpers";
 import { getWords, removeAllWords, removeWords } from "@/storage/words-storage";
 
@@ -15,20 +16,25 @@ const READ_LIST_KEY = "read_list";
 
 const READ_LIST_FILTER_KEY = "read_list_filter";
 
+type StoredBooks = StoredList<ReadListBook, "key">;
+
 /**
- * Loads the read list. Books saved by an older version are updated to the current shape first,
- * and saved again.
+ * Loads the read list as it is in storage, so with what's left of deleted books. Books saved by
+ * an older version are updated to the current shape first, and saved again.
  *
- * @returns The books, or `[]` if there are none or they can't be read.
+ * @returns The stored list, or `[]` if there is none or it can't be read.
  */
-export async function getReadList(): Promise<ReadListBook[]> {
-    const books = await getJSON<ReadListBook[]>(READ_LIST_KEY, []);
+async function getStoredBooks(): Promise<StoredBooks> {
+    const books = await getJSON<StoredBooks>(READ_LIST_KEY, []);
 
     // One-time migrations for books saved by older versions:
     //  - the "reading" status was renamed to "currently_reading"
     //  - the book-level "notes" field was renamed to "bookNotes"
     let changed = false;
     const migrated = books.map((book) => {
+        if ("deletedAt" in book) {
+            return book;
+        }
         const legacy = book as ReadListBook & { notes?: string };
 
         let status = book.status;
@@ -51,18 +57,29 @@ export async function getReadList(): Promise<ReadListBook[]> {
     });
 
     if (changed) {
-        await setReadList(migrated);
+        // Not setReadList: a migration isn't an edit, so it must not change `updatedAt`.
+        await setJSON(READ_LIST_KEY, migrated);
     }
     return migrated;
 }
 
 /**
- * Saves the read list, replacing the one that was there.
+ * Loads the read list.
+ *
+ * @returns The books, or `[]` if there are none or they can't be read.
+ */
+export async function getReadList(): Promise<ReadListBook[]> {
+    return liveRecords(await getStoredBooks());
+}
+
+/**
+ * Saves the read list, replacing the one that was there. Also keeps track of what changed and
+ * what was deleted, see trackChanges.
  *
  * @param books - The full new list of books.
  */
 export async function setReadList(books: ReadListBook[]): Promise<void> {
-    await setJSON(READ_LIST_KEY, books);
+    await setJSON(READ_LIST_KEY, trackChanges(await getStoredBooks(), books, "key", Date.now()));
 }
 
 /**
@@ -155,11 +172,11 @@ export async function setBookAnalysis(
 
 /**
  * Delete all book data, including the read list, words, analysis history, and
- * Memory-tab practice stats.
+ * Memory-tab practice stats. Nothing stays behind, also not which books or words were deleted.
  */
 export async function clearAllBookData(): Promise<void> {
     await removeAllWords();
-    await setReadList([]);
+    await AsyncStorage.removeItem(READ_LIST_KEY);
     await clearAnalysisHistory();
     await clearMemoryStats();
 }

@@ -49,6 +49,7 @@ export type ReadListBook = {
     cover_i: string;
     status: ReadStatus;
     addedAt: number;
+    updatedAt?: number; // when the book last changed, not its words; set by storage, see change-tracking.ts
     review?: string; // user's overall review of the book (optional)
     bookNotes?: string; // general notes about the book (optional)
     rating?: number; // 0–5 star rating of the book, in steps of 0.25 (optional)

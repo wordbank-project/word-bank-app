@@ -403,7 +403,7 @@ if (mode === "replace") {
 ```
 
 `clearAllBookData()` (in [read-list-storage.ts](../src/storage/read-list-storage.ts#L128))
-is the same function More → "Delete all data" uses — it empties the read
+is the same function More → "Delete all data" uses — it removes the read
 list, removes every book's word collection, and clears both the analysis
 history *and* the Memory-tab practice stats. The comment right above this
 code block explains why that's still correct here even though it looks

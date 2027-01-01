@@ -18,6 +18,7 @@ export type WordEntry = {
     sentence?: string; // the user's own example sentence
     notes?: string;
     addedAt?: number; // ms epoch when the word was added; drives the "Recently added" sort
+    updatedAt?: number; // when the word last changed; set by storage, see change-tracking.ts
     // The dictionary language when this word was added, so "Translate to" keeps the right
     // source language after the user switches. Missing on older words, which fall back to
     // the current dictionary language.

@@ -168,6 +168,7 @@ Saved data sits loose in the folder, settings go in `settings/`, and the export/
 | Module | Keys | Exports |
 |---|---|---|
 | `helpers.ts` | — | `getJSON(key, fallback)` / `setJSON(key, value)` — shared parse/stringify helpers |
+| `change-tracking.ts` | — (pure, no AsyncStorage) | `trackChanges` (sets `updatedAt`/`deletedAt` by comparing the new list with the stored one), `liveRecords` (leaves out deleted records), `StoredList` — see "Change tracking" below |
 | `read-list-storage.ts` | `read_list`, `read_list_filter` | `getReadList` (runs one-time migrations, see below), `setReadList`, `upsertReadListBook`, `removeReadListBook` (also deletes the book's words), `setReadBookStatus`, `clearAllBookData`, `getReadListFilter`/`setReadListFilter` (the Read List's persisted status filter), `getAllWords` (every saved word across every book, each tagged with its source book — the shared pool used by `words-list.tsx` and `memory-words.tsx`) |
 | `words-storage.ts` | `words_<bookKey>` | `getWords`, `setWords`, `removeWords`, `removeAllWords`/`hasStoredWords` (find words by key prefix, so also those of books no longer on the read list; they skip the `words_list_sort` setting), `getWordCounts` (batched `multiGet`) |
 | `settings/language-storage.ts` | `dictionary_language`, `translation_language` | `getLanguageCode`/`setLanguageCode` (the dictionary language — see `useSavedLanguage`), `getTranslationLanguageCode`/`setTranslationLanguageCode` (the book screen's independent "Translate to" preference) |
@@ -183,7 +184,15 @@ Saved data sits loose in the folder, settings go in `settings/`, and the export/
 
 `upsertReadListBook` takes `Omit<ReadListBook, 'addedAt'>` — `addedAt` is owned by storage (stamped on insert, preserved on update).
 
-`clearAllBookData` (used by More → "Delete all data") removes every `words_<key>` entry (also of books no longer on the read list), empties `read_list`, and clears analysis history + Memory-tab practice stats — leaving settings (theme, dictionary language, notification preferences) intact.
+`clearAllBookData` (used by More → "Delete all data") removes every `words_<key>` entry (also of books no longer on the read list), removes `read_list` (so also what's left of deleted books), and clears analysis history + Memory-tab practice stats — leaving settings (theme, dictionary language, notification preferences) intact.
+
+### Change tracking
+
+Books and words keep what a later sync needs (word-bank issue #5). Nothing reads it yet. `setReadList` and `setWords` do this by themselves, so screens just save the full new list:
+- `updatedAt` changes only when the content does. It's missing on records from older versions that weren't edited since; use `addedAt` for those.
+- A deleted record stays in the stored array as only its `key` or `word` plus `deletedAt`, so its content is really gone. `getReadList`, `getWords` and `getWordCounts` leave these out: **never read `read_list` or `words_<key>` directly.**
+- Deleting a book removes its `words_<key>` entry; the deleted book stands for its words.
+- Backups contain `updatedAt`, but not deleted records.
 
 ### Data migrations
 
