@@ -40,7 +40,7 @@ External services:
 
 - **Definitions & IPA** — [wiktapi.dev](https://github.com/TheAlexLichter/wiktapi.dev), for every language including English. Defaults to our own instance at `dict.wordbankapp.com`; override with `EXPO_PUBLIC_DICT_API_URL`.
 - **Book search & covers** — [Open Library](https://openlibrary.org).
-- **As-you-type word suggestions** — [Datamuse](https://www.datamuse.com/api/) for English (it ranks by frequency, which reads far better in an autocomplete), wiktapi's `/search` for other languages.
+- **As-you-type word suggestions** — most common words first, from [our own word lists](https://github.com/wordbank-project/word-bank-server/tree/main/word-lists) on word-bank-server (English, Dutch, French, Greek), and wiktapi's `/search` for other languages.
 - **Translation** — the unofficial, keyless `translate.googleapis.com` endpoint, on tap only.
 - **AI + community feed** — a [word-bank-server](https://github.com/wordbank-project/word-bank-server) instance, via `EXPO_PUBLIC_WORDS_FEED_API_URL`.
 
@@ -109,7 +109,7 @@ The app talks to the network only for the features you use, and sends only what 
 |---|---|---|
 | Book search & covers | openlibrary.org · covers.openlibrary.org | your search text, or the title and author of a suggested book |
 | Definitions & IPA | dict.wordbankapp.com (wiktapi.dev) | the word you look up |
-| As-you-type suggestions | api.datamuse.com (English) · wiktapi search | the typed prefix |
+| As-you-type suggestions | your word-bank-server instance (English, Dutch, French, Greek) · wiktapi search | the typed prefix |
 | Translate (tap-to-reveal) | translate.googleapis.com (unofficial, keyless) | the word + two language codes — only when you tap |
 | Word of the day | your [word-bank-server](https://github.com/wordbank-project/word-bank-server) instance | nothing — it only reads the most-saved word list |
 | Analyze a sentence (AI) | your word-bank-server instance | the sentence you type — only when you tap "Analyze" |

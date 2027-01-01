@@ -230,8 +230,8 @@ export default function BookDetail() {
         isFocused && !input && !editingWord && suggestionWords !== null,
     );
 
-    // As-you-type dictionary suggestions (debounced): real words from Datamuse
-    // (English) or the self-hosted wiktapi /search (other languages). Empty on
+    // As-you-type dictionary suggestions (debounced): real dictionary words, most
+    // common first for the languages with a word list (see words-api.ts). Empty on
     // any failure — the chip row simply doesn't render.
     const suggestions: string[] = useWordSuggestions(input, language.code, isFocused && !editingWord && !loading);
 

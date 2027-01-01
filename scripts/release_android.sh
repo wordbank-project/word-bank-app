@@ -64,6 +64,9 @@ for route in /analyze/sentences /analyze/book-notes /analyze/book-review; do
   [[ "$code" == "400" ]] || fail "POST $PUBLIC_API$route gave $code (expected 400). Deploy the server first: word-bank-server/scripts/deploy_production_server.sh"
 done
 
+answer="$(curl -s --max-time 20 "$PUBLIC_API/words/suggest?lang=en&q=flo" || true)"
+[[ "$answer" == '{"words":["'* ]] || fail "GET $PUBLIC_API/words/suggest gave no words. Deploy the server first: word-bank-server/scripts/deploy_production_server.sh"
+
 VERSION_NOW="$(node -p "require('./package.json').version")"
 
 # ---- update ----------------------------------------------------------------------

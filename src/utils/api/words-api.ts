@@ -1,4 +1,5 @@
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
+import { FEED_API_BASE_URL } from "@/utils/api/feed-api-base";
 import { timedFetch } from "@/utils/dict-utils";
 import { isAbortError } from "@/utils/is-abort-error";
 
@@ -195,13 +196,36 @@ export async function fetchDefinition(word: string, language = "en"): Promise<Wo
 
 const SUGGESTIONS_TIMEOUT_MS = 3000;
 
+// The languages word-bank-server has a word list for (its src/word/word-list.ts).
+const WORD_LIST_LANGUAGES: string[] = ["en", "nl", "fr", "el"];
+
+// word-bank-server answers { words: [...] }, wiktapi's /search { results: [{ word }] }.
+type SuggestionsResponse = { words?: string[]; results?: { word?: string }[] };
+
 /**
- * Finds dictionary words that start with a prefix, for autocomplete. Never throws.
+ * Builds the URL that suggests words for a language.
  *
  * @remarks
- * English uses Datamuse, which ranks by frequency (`flo` → flourish, flow). Our own
- * `/search` returns storage order (`flo` → FLO, FLO/FLO), which looks broken here.
- * Other languages do use it, and get `[]` if the instance lacks their edition.
+ * Our word lists are ranked by how common a word is (`flo` → floor, flowers) and leave out
+ * misspellings and swear words. wiktapi's `/search` does neither, so it's only for the
+ * languages without a list, and never a backup for the others.
+ *
+ * @param prefix - The characters typed so far.
+ * @param language - The dictionary language code.
+ * @param limit - The maximum number of suggestions to ask for.
+ * @returns The full request URL.
+ */
+function suggestionsUrl(prefix: string, language: string, limit: number): string {
+    const typed: string = encodeURIComponent(prefix);
+    const lang: string = encodeURIComponent(language);
+    if (WORD_LIST_LANGUAGES.includes(language)) {
+        return `${FEED_API_BASE_URL}/words/suggest?lang=${lang}&q=${typed}&limit=${limit}`;
+    }
+    return `${API_BASE_URL}/v1/${lang}/search?q=${typed}&lang=${lang}&limit=${limit}`;
+}
+
+/**
+ * Finds dictionary words that start with a prefix, for autocomplete. Never throws.
  *
  * @param prefix - The characters typed so far.
  * @param language - The dictionary language code.
@@ -223,23 +247,17 @@ export async function fetchWordSuggestions(
     const onOuterAbort = (): void => controller.abort();
     signal?.addEventListener("abort", onOuterAbort);
     try {
-        const url =
-            language === "en"
-                ? `https://api.datamuse.com/sug?s=${encodeURIComponent(prefix)}&max=${limit}`
-                : `${API_BASE_URL}/v1/${language}/search?q=${encodeURIComponent(prefix)}&lang=${encodeURIComponent(language)}&limit=${limit}`;
-
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(suggestionsUrl(prefix, language, limit), { signal: controller.signal });
         if (!res.ok) {
             return [];
         }
-        // Datamuse: [{ word, score }] — wiktapi: { results: [{ word, ... }] }.
-        const data = await res.json();
-        const rows: { word?: string }[] = Array.isArray(data) ? data : (data?.results ?? []);
+        const data: SuggestionsResponse = await res.json();
+        const found: (string | undefined)[] = data.words ?? data.results?.map((row) => row.word) ?? [];
 
         const seen = new Set<string>();
         const words: string[] = [];
-        for (const row of rows) {
-            const word = row.word?.trim().toLowerCase(); // the app stores words lowercased
+        for (const entry of found) {
+            const word = entry?.trim().toLowerCase(); // the app stores words lowercased
             if (word && !seen.has(word)) {
                 seen.add(word);
                 words.push(word);
