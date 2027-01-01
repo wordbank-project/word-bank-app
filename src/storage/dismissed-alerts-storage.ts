@@ -1,4 +1,4 @@
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 // Tracks which "don't show again" alerts (see utils/alert-dialog.ts's
 // DontShowAgainOptions) the user has permanently dismissed, keyed by a

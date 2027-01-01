@@ -1,4 +1,4 @@
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 import type { RoundSize } from "@/models/round-size";
 

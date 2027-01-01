@@ -6,7 +6,7 @@ import { WordWithBook } from "@/models/word-entry";
 
 import { clearAnalysisHistory } from "@/storage/analysis-storage";
 import { clearMemoryStats } from "@/storage/memory-stats-storage";
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 import { getWords, removeWords } from "@/storage/words-storage";
 
 export type { ReadListBook, ReadStatus, ReadListFilter } from "@/models/read-list-book";

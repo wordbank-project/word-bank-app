@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
 import { MAX_ANALYSES_ENTRIES } from "@/models/sentence-analysis";
 
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 // Saves and restores the user's sentence analyses history across sessions.
 

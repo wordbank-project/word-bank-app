@@ -1,4 +1,4 @@
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 // Engagement state: the daily word goal and the word-of-the-day reveal.
 // Both are small, local-only values (AsyncStorage), in line with the app's

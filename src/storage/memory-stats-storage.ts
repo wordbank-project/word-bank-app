@@ -1,4 +1,4 @@
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 // Saves and restores how often each word was marked "Still learning" or "Knew it",
 // across all sessions (memory-words.tsx's knownThisSession resets on restart).

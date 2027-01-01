@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { getJSON, setJSON } from "@/storage/storage";
+import { getJSON, setJSON } from "@/storage/helpers";
 
 import type { RoundSize } from "@/models/round-size";
 import type { ReminderTime } from "@/models/reminder-time";

@@ -125,7 +125,7 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 
 | Module | Keys | Exports |
 |---|---|---|
-| `storage.ts` | — | `getJSON(key, fallback)` / `setJSON(key, value)` — shared parse/stringify helpers |
+| `helpers.ts` | — | `getJSON(key, fallback)` / `setJSON(key, value)` — shared parse/stringify helpers |
 | `read-list-storage.ts` | `read_list`, `read_list_filter` | `getReadList` (runs one-time migrations, see below), `setReadList`, `upsertReadListBook`, `removeReadListBook`, `setReadBookStatus`, `clearAllBookData`, `getReadListFilter`/`setReadListFilter` (the Read List's persisted status filter), `getAllWords` (every saved word across every book, each tagged with its source book — the shared pool used by `words-list.tsx` and `memory-words.tsx`) |
 | `words-storage.ts` | `words_<bookKey>` | `getWords`, `setWords`, `removeWords`, `getWordCounts` (batched `multiGet`) |
 | `language-storage.ts` | `dictionary_language`, `translation_language` | `getLanguageCode`/`setLanguageCode` (the dictionary language — see `useSavedLanguage`), `getTranslationLanguageCode`/`setTranslationLanguageCode` (the book screen's independent "Translate to" preference) |
@@ -257,7 +257,7 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
   The one case to skip it: a callee documented as "never throws" (it already swallows
   its own errors and resolves instead of rejecting — `translate-api.ts`,
   `words-api.ts`, `suggestions-api.ts`, `analyze-api.ts`, `words-feed-api.ts`,
-  `book-cover-api.ts`, and every `get*` storage function built on [storage.ts](src/storage/storage.ts)'s `getJSON`).
+  `book-cover-api.ts`, and every `get*` storage function built on [helpers.ts](src/storage/helpers.ts)'s `getJSON`).
   **`set*`/write storage functions are not on that list** — none of them wrap their
   `AsyncStorage` call in a try/catch (`setJSON` itself doesn't either), so every one of
   them can genuinely reject and needs a `.catch()` at its fire-and-forget call sites.
@@ -269,12 +269,12 @@ Shared with the sibling `word-bank-server` and `word-bank-site` repos:
   the fire-and-forget one. This matters most for the "never throws" utility functions
   (`translate-api.ts`, `words-api.ts`, `suggestions-api.ts`, `analyze-api.ts`,
   `words-feed-api.ts`, `book-cover-api.ts`, and every `get*` storage function built on
-  [storage.ts](src/storage/storage.ts)'s `getJSON`) — their `catch` block is
+  [helpers.ts](src/storage/helpers.ts)'s `getJSON`) — their `catch` block is
   the *only* place a real failure could ever be observed, since they're deliberately
   built to swallow it and resolve to a safe fallback instead of rejecting. A bare
   `catch {}` there doesn't just skip logging, it makes that failure permanently
   invisible — no caller, no matter how carefully it's written, could ever see it
-  either. See `getJSON` in [storage.ts](src/storage/storage.ts) for the canonical shape.
+  either. See `getJSON` in [helpers.ts](src/storage/helpers.ts) for the canonical shape.
   (`set*`/write storage functions don't get this treatment at all — they have no
   `catch` block of their own, per the rule above.)
 - **Logging a caught error is not the same decision as showing the user one — don't
