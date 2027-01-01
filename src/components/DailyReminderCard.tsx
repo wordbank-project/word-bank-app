@@ -1,14 +1,11 @@
-import { Platform, Pressable, Switch, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-
-import { useColorScheme } from "@/context/theme-context";
-
-import { ACCENT, Colors } from "@/styles/global";
 
 import { dateFromTime, formatTime } from "@/utils/date";
 
 import SizeChipRow from "@/components/SizeChipRow";
+import SwitchRow from "@/components/SwitchRow";
 
 import type { RoundSize } from "@/models/round-size";
 
@@ -47,22 +44,12 @@ export default function DailyReminderCard({
     onIosTimeChange,
     onCloseIosTimePicker,
 }: DailyReminderCardProps) {
-    const colors = Colors[useColorScheme()];
-
     return (
-        <View className="mb-4 gap-3 rounded-xl bg-card p-3.5">
-            <View className="flex-row items-center justify-between">
-                <Text className="text-fg">Daily practice reminder</Text>
-                <Switch
-                    value={enabled}
-                    onValueChange={onToggleEnabled}
-                    trackColor={{ false: colors.borderInput, true: ACCENT }}
-                    thumbColor={Platform.OS === "android" ? colors.background : undefined}
-                />
-            </View>
+        <View className="mb-4 rounded-xl bg-card">
+            <SwitchRow label="Daily practice reminder" value={enabled} onValueChange={onToggleEnabled} first />
 
             {enabled ? (
-                <View className="gap-3 border-t border-border pt-3">
+                <View className="mx-3.5 gap-3 border-t border-border pb-3.5 pt-3">
                     <Pressable onPress={onOpenTimePicker} className="flex-row items-center justify-between">
                         <Text className="text-sm text-muted">Remind me at:</Text>
                         <Text className="text-sm font-semibold text-accent">{formatTime(hour, minute)} ›</Text>
