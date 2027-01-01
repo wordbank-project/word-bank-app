@@ -1,3 +1,5 @@
+const { withGradleProperties } = require("expo/config-plugins");
+
 const { version } = require("./package.json");
 
 const IS_DEV = process.env.APP_VARIANT === "development";
@@ -13,6 +15,22 @@ const packageName = IS_DEV
     : IS_PREVIEW
       ? "com.jensrot.wordbank.preview"
       : "com.jensrot.wordbank";
+
+/**
+ * Raises how much AsyncStorage can hold on Android. The default is 6 MB for everything together,
+ * and saving fails once it's full.
+ *
+ * @param config - The Expo config.
+ * @returns The config with the limit set in gradle.properties.
+ */
+function withAsyncStorageLimit(config) {
+    const key = "AsyncStorage_db_size_in_MB";
+    return withGradleProperties(config, (gradle) => {
+        gradle.modResults = gradle.modResults.filter((item) => item.key !== key);
+        gradle.modResults.push({ type: "property", key, value: "50" });
+        return gradle;
+    });
+}
 
 module.exports = {
     expo: {
@@ -94,6 +112,7 @@ module.exports = {
             // No options needed — the plugin only customizes optional Android
             // picker-dialog theming; default OS styling is fine.
             "@react-native-community/datetimepicker",
+            withAsyncStorageLimit,
         ],
         experiments: {
             typedRoutes: true,
