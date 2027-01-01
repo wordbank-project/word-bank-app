@@ -8,7 +8,7 @@ import { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-c
 
 import { getAllWords } from "@/storage/read-list-storage";
 import { recordRating } from "@/storage/memory-stats-storage";
-import { getRoundSize, setRoundSize as persistRoundSize } from "@/storage/memory-round-size-storage";
+import { getRoundSize, setRoundSize as persistRoundSize } from "@/storage/settings/memory-round-size-storage";
 import {
     areNotificationsEnabled,
     getReminderTime,
@@ -16,23 +16,23 @@ import {
     setNotificationsEnabled as persistNotificationsEnabled,
     setReminderTime as persistReminderTime,
     setReminderWordCount as persistReminderWordCount,
-} from "@/storage/notifications-storage";
+} from "@/storage/settings/notifications-storage";
 
 import { ACCENT } from "@/styles/global";
 
-import { buildDeck } from "@/utils/build-deck";
+import { buildDeck } from "@/utils/word/build-deck";
 import {
     cancelDailyReminder,
     defaultReminderBody,
     requestReminderPermission,
     rescheduleDailyReminder,
     scheduleDailyReminder,
-} from "@/utils/daily-reminder";
+} from "@/utils/word/daily-reminder";
 import { dateFromTime } from "@/utils/date";
 
-import DailyReminderCard from "@/components/DailyReminderCard";
-import FlashCard from "@/components/FlashCard";
-import SizeChipRow from "@/components/SizeChipRow";
+import DailyReminderCard from "@/components/word/DailyReminderCard";
+import FlashCard from "@/components/word/FlashCard";
+import SizeChipRow from "@/components/controls/SizeChipRow";
 
 import type { WordWithBook } from "@/models/word-entry";
 import type { RoundSize } from "@/models/round-size";

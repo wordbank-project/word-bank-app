@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { type AccessibilityActionEvent, Pressable, View } from "react-native";
 import { Gesture, GestureDetector, PanGesture } from "react-native-gesture-handler";
 
-import { RATING_STEP, clampRating, ratingAtPosition, starFill } from "@/utils/star-rating";
+import { RATING_STEP, clampRating, ratingAtPosition, starFill } from "@/utils/book/star-rating";
 
 import Star, { STAR_POSITIONS } from "@/components/star/Star";
 

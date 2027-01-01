@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 import type { Language } from "@/models/language";
 import { LANGUAGES } from "@/models/language";
-import { getLanguageCode, setLanguageCode } from "@/storage/language-storage";
+import { getLanguageCode, setLanguageCode } from "@/storage/settings/language-storage";
 import { getDefaultDictionaryLanguage } from "@/utils/device-language";
 
 export type SavedLanguage = {

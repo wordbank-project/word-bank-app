@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Appearance, Platform, useColorScheme as useSystemColorScheme } from "react-native";
 
-import { getTheme, setTheme } from "@/storage/theme-storage";
+import { getTheme, setTheme } from "@/storage/settings/theme-storage";
 
 import type { ColorScheme } from "@/models/theme";
 

@@ -81,15 +81,26 @@ src/
   app/            # expo-router routes (file = route); book.tsx is the book detail
     (tabs)/       # Search · Words · Read · Memory · More  (+ custom-book, about, support, analyze, stats)
   components/     # presentational + small stateful UI
-    modal/        # bottom-sheet pickers (language, definition)
+    book/         # book rows, covers, search field
+    word/         # word rows, flash card, definitions
+    ai/           # AI answers
+    controls/     # buttons, inputs, chips, switches
+    star/         # star rating
     skeletons/    # pulsing loading placeholders
-    ui/           # IconSymbol (SF Symbols on iOS, Material elsewhere)
+    bridges/      # mounted once in _layout.tsx (dialogs, notifications)
+    ui/           # small display parts (icons, text helpers)
   hooks/          # reusable hooks (search, scroll, placeholder typewriter…)
   context/        # theme, language, and scroll providers
-  storage/        # AsyncStorage data layer (read list, words, stats, settings)
+  storage/        # AsyncStorage data layer (read list, words, stats)
+    settings/     # theme, language, reminders and other choices
+    backup/       # export/import file format
   models/         # TypeScript types + constant data
   utils/          # pure helpers
     api/          # API clients (dictionary, translate, feed, analyze, suggestions)
+    book/         # opening books, covers, ratings
+    word/         # practice deck, streak, reminder, sharing
+    dialogs/      # alerts and action sheets
+    data/         # export, import and test data
 ```
 
 More detail lives in [`docs/`](docs/): [dictionary API](docs/dictionary-api.md),

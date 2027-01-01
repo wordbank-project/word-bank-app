@@ -21,7 +21,7 @@ almost one-to-one onto shapes this app already has, which is what makes it worth
 
 ### 1. Word suggestion autocomplete — closest fit, cheapest to try
 
-`useWordSuggestions` → `fetchWordSuggestions` ([src/utils/words-api.ts](../src/utils/words-api.ts))
+`useWordSuggestions` → `fetchWordSuggestions` ([src/utils/api/words-api.ts](../src/utils/api/words-api.ts))
 backs the add-word suggestion chips on `book.tsx`. Today: Datamuse for English (word-frequency based —
 the code's own comment already flags it as "occasionally containing misspellings"), and wiktapi.dev's
 `/search` for every other language — which [doesn't currently work on the public

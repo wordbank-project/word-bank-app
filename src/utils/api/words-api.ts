@@ -1,6 +1,6 @@
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
 import { FEED_API_BASE_URL } from "@/utils/api/feed-api-base";
-import { timedFetch } from "@/utils/dict-utils";
+import { timedFetch } from "@/utils/word/dict-utils";
 import { isAbortError } from "@/utils/is-abort-error";
 
 /**

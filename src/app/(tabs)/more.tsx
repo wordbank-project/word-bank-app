@@ -1,21 +1,22 @@
 import { useCallback, useState } from "react";
-import { Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Link, router, useFocusEffect, type Href } from "expo-router";
 import { useColorScheme } from "@/context/theme-context";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import type { SeedSize } from "@/models/seed";
 import { clearAllBookData } from "@/storage/read-list-storage";
-import { getWordSharing, setWordSharing } from "@/storage/word-sharing-storage";
+import { getWordSharing, setWordSharing } from "@/storage/settings/word-sharing-storage";
 import { hasStoredWords } from "@/storage/words-storage";
-import { ACCENT, Colors } from "@/styles/global";
-import { alertDialog } from "@/utils/alert-dialog";
-import { exportData, importData } from "@/utils/export-import-flow";
-import { seedTestData } from "@/utils/seed-test-data";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { Colors } from "@/styles/global";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { exportData, importData } from "@/utils/data/export-import-flow";
+import { seedTestData } from "@/utils/data/seed-test-data";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
+import SwitchRow from "@/components/controls/SwitchRow";
 import IconSymbol from "@/components/ui/IconSymbol";
 
 import { license, version } from "../../../package.json";
-import { hasExistingData } from "@/storage/export-import";
+import { hasExistingData } from "@/storage/backup/export-import";
 
 // The services that power the app. `future` providers are placeholders for a future
 type SourceProvider = { name: string; future?: boolean };
@@ -131,7 +132,6 @@ function Row({ label, value, href, onPress, chevron, first, danger, icon, extern
  * when shareWord asks on the book screen.
  */
 function WordSharingRow() {
-    const colors = Colors[useColorScheme()];
     const [sharing, setSharing] = useState(false);
 
     // Read on every focus, because the question on the book screen changes it too.
@@ -158,27 +158,13 @@ function WordSharingRow() {
         }
     }
 
-    // Web only, where the knob is green by default. Cast because SwitchProps doesn't declare it.
-    const webSwitchProps = Platform.OS === "web" ? ({ activeThumbColor: "#fff" } as object) : {};
-
     return (
-        <View className="flex-row items-center justify-between gap-3 border-t border-border p-3.5">
-            <View className="flex-1 gap-0.5">
-                <Text className="text-[15px] text-fg">Share words on the word wall</Text>
-                <Text className="text-[13px] text-muted">
-                    Adds the words you save to wordbankapp.com, with their dictionary information. Never your books,
-                    sentences or notes.
-                </Text>
-            </View>
-            <Switch
-                value={sharing}
-                onValueChange={handleToggle}
-                accessibilityLabel="Share words on the word wall"
-                trackColor={{ false: colors.borderInput, true: ACCENT }}
-                thumbColor={Platform.OS === "android" ? colors.background : undefined}
-                {...webSwitchProps}
-            />
-        </View>
+        <SwitchRow
+            label="Share words on the word wall"
+            description="Adds the words you save to wordbankapp.com, with their dictionary information. Never your books, sentences or notes."
+            value={sharing}
+            onValueChange={handleToggle}
+        />
     );
 }
 

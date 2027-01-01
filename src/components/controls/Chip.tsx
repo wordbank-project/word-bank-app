@@ -1,0 +1,29 @@
+import { Pressable } from "react-native";
+
+import FitText from "@/components/ui/FitText";
+
+type ChipProps = {
+    label: string;
+    selected: boolean;
+    onPress: () => void;
+};
+
+/**
+ * One selectable pill — the shared visual for every chip in a SizeChipRow,
+ * whether it's a fixed preset or the "Custom" action chip, so both look and
+ * behave identically.
+ */
+export default function Chip({ label, selected, onPress }: ChipProps) {
+    return (
+        <Pressable
+            onPress={onPress}
+            className={`flex-1 items-center justify-center rounded-lg border px-1 py-1.75 ${selected ? "border-accent bg-accent" : "border-border-input bg-input"}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+        >
+            <FitText className={`text-xs font-semibold ${selected ? "text-white" : "text-muted"}`} fontSize={12}>
+                {label}
+            </FitText>
+        </Pressable>
+    );
+}

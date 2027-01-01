@@ -29,7 +29,7 @@ import { LANGUAGES } from "@/models/language";
 import type { BookNotesAnalysis, BookReviewAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
-import { getTranslationLanguageCode, setTranslationLanguageCode } from "@/storage/language-storage";
+import { getTranslationLanguageCode, setTranslationLanguageCode } from "@/storage/settings/language-storage";
 import {
     getReadList,
     removeReadListBook,
@@ -39,19 +39,19 @@ import {
 } from "@/storage/read-list-storage";
 import { getWords, setWords } from "@/storage/words-storage";
 
-import { coverUri as coverImageUri } from "@/utils/cover-uri";
+import { coverUri as coverImageUri } from "@/utils/book/cover-uri";
 import { getDeviceLanguage } from "@/utils/device-language";
 import { waitFor } from "@/utils/date";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
-import { capitalizePosLabel } from "@/utils/part-of-speech";
-import { pickCoverImage } from "@/utils/pick-cover-image";
-import { shareWord } from "@/utils/share-word";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { capitalizePosLabel } from "@/utils/word/part-of-speech";
+import { pickCoverImage } from "@/utils/book/pick-cover-image";
+import { shareWord } from "@/utils/word/share-word";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import { analyzeBookNotes, analyzeBookReview } from "@/utils/api/analyze-api";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { translateWord } from "@/utils/api/translate-api";
 import { fetchDefinition } from "@/utils/api/words-api";
-import { alertDialog } from "@/utils/alert-dialog";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
 
 import { useBookTextAnalysis } from "@/hooks/use-book-text-analysis";
 import { HIGHLIGHT_BORDER_STYLE, type HighlightFlash, useHighlightFlash } from "@/hooks/use-highlight-flash";
@@ -73,16 +73,16 @@ import {
     AddButtonSkeleton,
     AddWordInputSkeleton,
 } from "@/components/skeletons/BookDetailSkeletons";
-import BookTextInsight from "@/components/BookTextInsight";
-import ClearableTextInput from "@/components/ClearableTextInput";
-import CoverImage from "@/components/CoverImage";
-import CoverPlaceholder from "@/components/CoverPlaceholder";
-import DefinitionModal from "@/components/modal/DefinitionModal";
-import LanguageModal from "@/components/modal/LanguageModal";
-import ReadStatusSelector from "@/components/ReadStatusSelector";
+import BookTextInsight from "@/components/ai/BookTextInsight";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
+import DefinitionModal from "@/components/word/DefinitionModal";
+import LanguageModal from "@/components/controls/LanguageModal";
+import ReadStatusSelector from "@/components/book/ReadStatusSelector";
 import StarRating from "@/components/star/StarRating";
-import CoverModal from "@/components/modal/CoverModal";
-import UprightEmojis from "@/components/UprightEmojis";
+import CoverModal from "@/components/book/CoverModal";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
 // their key; the "__" prefix keeps these from ever clashing with a saved word.

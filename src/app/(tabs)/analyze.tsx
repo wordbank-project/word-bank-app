@@ -22,17 +22,17 @@ import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-a
 import { addAnalysis, getAnalysisHistory, removeAnalysis } from "@/storage/analysis-storage";
 
 import { MAX_SENTENCE_LENGTH, analyzeSentence } from "@/utils/api/analyze-api";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 
 import { Colors } from "@/styles/global";
 
-import AnalysisResult from "@/components/AnalysisResult";
-import ClearableTextInput from "@/components/ClearableTextInput";
+import AnalysisResult from "@/components/ai/AnalysisResult";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
 import ExampleSentenceSkeletons from "@/components/skeletons/ExampleSentenceSkeletons";
-import LanguageModal from "@/components/modal/LanguageModal";
-import SearchButton from "@/components/SearchButton";
-import UprightEmojis from "@/components/UprightEmojis";
+import LanguageModal from "@/components/controls/LanguageModal";
+import SearchButton from "@/components/controls/SearchButton";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 /**
  * The Analyze screen: the AI explains what a sentence means, and recent analyses are kept

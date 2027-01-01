@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WordEntry } from "@/models/word-entry";
 
 import { getJSON, setJSON } from "@/storage/helpers";
-import { SORT_MODE_KEY } from "@/storage/words-list-storage";
+import { SORT_MODE_KEY } from "@/storage/settings/words-list-storage";
 
 export type { WordEntry, EditDraft } from "@/models/word-entry";
 

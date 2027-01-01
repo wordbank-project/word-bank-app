@@ -1,0 +1,84 @@
+import { Platform, Pressable, Text, View } from "react-native";
+
+import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+
+import { dateFromTime, formatTime } from "@/utils/date";
+
+import SizeChipRow from "@/components/controls/SizeChipRow";
+import SwitchRow from "@/components/controls/SwitchRow";
+
+import type { RoundSize } from "@/models/round-size";
+
+type DailyReminderCardProps = {
+    enabled: boolean;
+    onToggleEnabled: (next: boolean) => void;
+    hour: number;
+    minute: number;
+    onOpenTimePicker: () => void;
+    wordCountTarget: RoundSize;
+    onWordCountChange: (value: RoundSize) => void;
+    /**
+     * Caps the word-count target's custom input at the actual pool size —
+     * passed straight through to this card's own SizeChipRow.
+     */
+    maxAllowedInputValue: number;
+    showIosTimePicker: boolean;
+    onIosTimeChange: (event: DateTimePickerEvent, selectedDate?: Date) => void;
+    onCloseIosTimePicker: () => void;
+};
+
+/**
+ * The Memory tab's "Daily practice reminder" card: an on/off toggle and, once
+ * enabled, the time and a word-count target. All state lives in memory-words.tsx.
+ */
+export default function DailyReminderCard({
+    enabled,
+    onToggleEnabled,
+    hour,
+    minute,
+    onOpenTimePicker,
+    wordCountTarget,
+    onWordCountChange,
+    maxAllowedInputValue,
+    showIosTimePicker,
+    onIosTimeChange,
+    onCloseIosTimePicker,
+}: DailyReminderCardProps) {
+    return (
+        <View className="mb-4 rounded-xl bg-card">
+            <SwitchRow label="Daily practice reminder" value={enabled} onValueChange={onToggleEnabled} first />
+
+            {enabled ? (
+                <View className="mx-3.5 gap-3 border-t border-border pb-3.5 pt-3">
+                    <Pressable onPress={onOpenTimePicker} className="flex-row items-center justify-between">
+                        <Text className="text-sm text-muted">Remind me at:</Text>
+                        <Text className="text-sm font-semibold text-accent">{formatTime(hour, minute)} ›</Text>
+                    </Pressable>
+
+                    <View className="gap-2">
+                        <Text className="text-sm text-muted">Words to practice</Text>
+                        <SizeChipRow
+                            value={wordCountTarget}
+                            onChange={onWordCountChange}
+                            maxAllowedInputValue={maxAllowedInputValue}
+                        />
+                    </View>
+
+                    {Platform.OS === "ios" && showIosTimePicker ? (
+                        <View className="items-end gap-1">
+                            <DateTimePicker
+                                value={dateFromTime(hour, minute)}
+                                mode="time"
+                                display="spinner"
+                                onChange={onIosTimeChange}
+                            />
+                            <Pressable onPress={onCloseIosTimePicker} hitSlop={8}>
+                                <Text className="text-[13px] font-medium text-accent">Done</Text>
+                            </Pressable>
+                        </View>
+                    ) : null}
+                </View>
+            ) : null}
+        </View>
+    );
+}
