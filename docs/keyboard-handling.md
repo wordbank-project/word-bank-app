@@ -9,7 +9,7 @@ Already installed. `KeyboardProvider` wraps the entire app in `src/app/_layout.t
 > **Web:** native-only keyboard APIs must be guarded. `book.tsx`'s `keepInputAboveKeyboard`
 > checks `typeof Keyboard.metrics === "function"` and no-ops on web (`react-native-web` has no
 > `Keyboard.metrics` and no floating keyboard to avoid) — otherwise editing Book Notes crashes
-> on web. See `web.md` for the broader web-readiness story.
+> on web.
 
 ## Pattern: screens with regular inputs
 
