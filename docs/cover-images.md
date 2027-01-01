@@ -9,6 +9,15 @@ Custom books can **take a photo** or **pick from the library** for their cover. 
 
 **Convention:** use `showActionSheet` for any new multi-choice or confirm dialog so iOS gets a native sheet (already used for the cover picker and the remove-word / remove-book confirmations). Keep pure single-message notifications (e.g. the camera-permission-denied notice) as `alertDialog` — an action sheet is the wrong control for a plain message.
 
+## Picked covers on web
+
+The browser only gives a temporary `blob:` link to a picked file, which stops working after a reload. So `pickCoverImage` keeps a resized JPEG copy (at most 800 × 1200) in IndexedDB and resolves with a short `web-cover://<id>` reference, which is stored as the book's `cover_i`. See [web-cover-storage.ts](../src/storage/web-cover-storage.ts).
+
+- **Showing it:** `CoverImage` and `CoverModal` load the image through `useCoverSource`. A plain `Image` can't show a `web-cover://` reference.
+- **Cleaning up:** `setReadList` deletes images that no book uses after a day, and "Delete all data" deletes all of them.
+- **Backups:** the reference only works in this browser, so an export leaves it out, like a picked photo on native.
+- **Not in `localStorage`, and not as a `data:` URI:** `localStorage` has room for about 5 MB in total, and `cover_i` is also part of the book page's URL.
+
 ## Camera permission requires a rebuild
 
 Camera access is declared in [app.config.js](../app.config.js):

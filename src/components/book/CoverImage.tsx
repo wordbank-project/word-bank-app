@@ -1,4 +1,5 @@
 import { useColorScheme } from "@/context/theme-context";
+import { useCoverSource } from "@/hooks/use-cover-source";
 import { usePulse } from "@/hooks/use-pulse";
 import { ACCENT, Colors } from "@/styles/global";
 import { useState, type ReactNode } from "react";
@@ -22,19 +23,22 @@ export default function CoverImage({ uri, className, placeholder }: Props) {
     const [loaded, setLoaded] = useState(false);
     const [error, setError] = useState(false);
 
-    const showPlaceholder = !uri && !!placeholder;
+    // `undefined` while a cover picked on web is still being loaded.
+    const source = useCoverSource(uri);
+
+    const showPlaceholder = source === null && !!placeholder;
 
     // Pulse while an image is loading; for the empty state only pulse when there's no static placeholder.
-    const skeletonStyle = usePulse(uri ? !loaded : !placeholder);
+    const skeletonStyle = usePulse(source === null ? !placeholder : !loaded);
 
     // Spin only while an actual image is still in flight (not for missing/failed covers).
-    const isLoading = !!uri && !loaded && !error;
+    const isLoading = source !== null && !loaded && !error;
 
     return (
         <View className={`overflow-hidden ${className ?? ""}`}>
-            {uri ? (
+            {source ? (
                 <Image
-                    source={{ uri }}
+                    source={{ uri: source }}
                     style={StyleSheet.absoluteFill}
                     onLoad={() => setLoaded(true)}
                     onError={() => setError(true)}
