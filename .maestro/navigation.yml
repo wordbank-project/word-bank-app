@@ -1,0 +1,28 @@
+# Opens every screen in light and dark, with screenshots to compare between SDKs.
+appId: com.jensrot.wordbank.preview
+---
+- runFlow: subflows/launch-clean.yml
+# One book with a word, so the screenshots show more than empty screens.
+- runFlow:
+    file: subflows/create-book.yml
+    env:
+      TITLE: "The Screenshot Book"
+- runFlow:
+    file: subflows/add-word.yml
+    env:
+      WORD: "lantern"
+      SENTENCE: "She carried a lantern."
+- runFlow: subflows/go-back.yml
+
+- runFlow:
+    file: subflows/screenshot-all-screens.yml
+    env:
+      THEME: "light"
+- tapOn:
+    id: "theme-toggle-light"
+- assertVisible:
+    id: "theme-toggle-dark"
+- runFlow:
+    file: subflows/screenshot-all-screens.yml
+    env:
+      THEME: "dark"

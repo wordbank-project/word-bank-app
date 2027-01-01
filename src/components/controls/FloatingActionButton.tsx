@@ -55,6 +55,7 @@ export default function FloatingActionButton() {
                     elevation: 6,
                 }}
                 onPress={handlePress}
+                testID="add-book-button"
                 hitSlop={8}
             >
                 <Text className="text-2xl font-bold leading-7 text-white">{showScrollTop ? "↑" : "+"}</Text>

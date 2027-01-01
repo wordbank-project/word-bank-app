@@ -69,6 +69,7 @@ export default function FlashCard({ word, onRate }: FlashCardProps) {
     return (
         <View className="gap-4">
             <Pressable
+                testID="flash-card"
                 onPress={handleFlip}
                 className="min-h-56 justify-center rounded-2xl border border-accent bg-card p-6"
             >

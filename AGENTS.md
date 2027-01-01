@@ -373,6 +373,14 @@ The sections below are intentionally short — each links to a separate doc with
 
 Two tracks: **local** (`npm run dev` day-to-day, `npm run android`/`ios` after a native change) for fast personal iteration, and **EAS cloud** (`npm run build:apk`, OTA via `npm run update:preview`) for anything distributed to testers or the store. Three build variants — `development`/`preview`/`production` — each get a distinct app name/package id via `app.config.js`'s `APP_VARIANT`. → **[docs/build-and-deploy.md](docs/build-and-deploy.md)** for the full decision matrix, every npm script, local APK builds, and build-variant gotchas. Public Android releases go through `scripts/release_android.sh` (`update "<msg>"` for OTA, `release <tag>` for a checked APK + draft GitHub release) — see **[docs/production_deploy.md](docs/production_deploy.md)**.
 
+## Expo SDK upgrade
+
+Not started: the app is on SDK 55, and the guide covers going to 58 one SDK at a time. It has the tests to add first, the code changes per SDK, the release stages, and the two main risks (OTA updates reaching builds with other native code, and NativeWind v5 being a pre-release). → **[docs/expo-sdk-upgrade.md](docs/expo-sdk-upgrade.md)**.
+
+## Tests
+
+Jest unit tests in `__tests__/` (`npm test`; pure logic, storage and API fallbacks, no components) and Maestro flows in `.maestro/` (`npm run test:e2e`, on a release build that talks to a local fake server). New screens and fields the flows use need a `testID`. → **[docs/expo-sdk-upgrade.md](docs/expo-sdk-upgrade.md)**, section "Tests", for what each covers and how to run them.
+
 ## Keyboard handling
 
 Uses `react-native-keyboard-controller` (`KeyboardAwareScrollView` + `KeyboardToolbar`) to keep inputs visible above the keyboard — requires the dev client, doesn't work in Expo Go. → **[docs/keyboard-handling.md](docs/keyboard-handling.md)** for the exact patterns (regular inputs, excluding inputs from toolbar navigation, autoFocus).

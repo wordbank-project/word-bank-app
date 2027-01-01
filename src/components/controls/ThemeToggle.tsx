@@ -8,7 +8,8 @@ import IconSymbol from "@/components/ui/IconSymbol";
 export default function ThemeToggle() {
     const { colorScheme, toggleTheme } = useTheme();
     return (
-        <Pressable onPress={toggleTheme} className="mr-4 p-0.5" hitSlop={10}>
+        // The testID holds the theme, so the Maestro tests can check which one is on.
+        <Pressable testID={`theme-toggle-${colorScheme}`} onPress={toggleTheme} className="mr-4 p-0.5" hitSlop={10}>
             <IconSymbol
                 name={colorScheme === "dark" ? "sun.max.fill" : "moon.fill"}
                 size={22}
