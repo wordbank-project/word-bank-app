@@ -1,3 +1,4 @@
+import { saveWebCover } from "@/storage/web-cover-storage";
 import { alertDialog } from "@/utils/dialogs/alert-dialog";
 import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import type { ActionSheetButton } from "@/models/action-sheet-button";
@@ -40,10 +41,15 @@ async function takePhoto(): Promise<string | null> {
 async function pickFromLibrary(): Promise<string | null> {
     try {
         const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-        return result.canceled ? null : result.assets[0].uri;
+        if (result.canceled) {
+            return null;
+        }
+        const uri = result.assets[0].uri;
+        // On web this is a temporary link, so keep a copy of the image itself.
+        return Platform.OS === "web" ? await saveWebCover(uri) : uri;
     } catch (error) {
         console.error(error);
-        alertDialog("Something went wrong", "Could not open your photo library. Please try again.");
+        alertDialog("Something went wrong", "Could not use an image from your photo library. Please try again.");
         return null;
     }
 }

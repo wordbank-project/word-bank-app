@@ -7,6 +7,7 @@ import { WordWithBook } from "@/models/word-entry";
 import { clearAnalysisHistory } from "@/storage/analysis-storage";
 import { clearMemoryStats } from "@/storage/memory-stats-storage";
 import { getJSON, setJSON } from "@/storage/helpers";
+import { clearWebCovers, pruneWebCovers } from "@/storage/web-cover-storage";
 import { getWords, removeAllWords, removeWords } from "@/storage/words-storage";
 
 export type { ReadListBook, ReadStatus, ReadListFilter } from "@/models/read-list-book";
@@ -57,12 +58,14 @@ export async function getReadList(): Promise<ReadListBook[]> {
 }
 
 /**
- * Saves the read list, replacing the one that was there.
+ * Saves the read list, replacing the one that was there. On web this also deletes the picked
+ * cover images that no book uses anymore.
  *
  * @param books - The full new list of books.
  */
 export async function setReadList(books: ReadListBook[]): Promise<void> {
     await setJSON(READ_LIST_KEY, books);
+    await pruneWebCovers(books.map((book) => book.cover_i));
 }
 
 /**
@@ -154,12 +157,13 @@ export async function setBookAnalysis(
 }
 
 /**
- * Delete all book data, including the read list, words, analysis history, and
+ * Delete all book data, including the read list, words, picked covers on web, analysis history, and
  * Memory-tab practice stats.
  */
 export async function clearAllBookData(): Promise<void> {
     await removeAllWords();
     await setReadList([]);
+    await clearWebCovers();
     await clearAnalysisHistory();
     await clearMemoryStats();
 }
