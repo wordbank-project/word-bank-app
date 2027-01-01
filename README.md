@@ -11,6 +11,10 @@ _Part of the [Word Bank](https://github.com/wordbank-project/word-bank) project.
 
 _[iOS](https://www.apple.com/app-store/) — coming soon · [F-Droid](https://f-droid.org/) — planned_
 
+<p align="center">
+  <img src="demo/demo.gif" width="300" alt="Searching for Dracula, saving the word precipice with a sentence, having AI explain a note about the book, rating the book 4.5 stars, and opening the library in dark mode">
+</p>
+
 ## What it is
 
 - **Track every book you read** — search millions of titles via Open Library (or add a custom book with a cover photo) and sort them into _Want to read_, _Currently reading_, or _Have read_.
@@ -78,15 +82,26 @@ src/
   app/            # expo-router routes (file = route); book.tsx is the book detail
     (tabs)/       # Search · Words · Read · Memory · More  (+ custom-book, about, support, analyze, stats)
   components/     # presentational + small stateful UI
-    modal/        # bottom-sheet pickers (language, definition)
+    book/         # book rows, covers, search field
+    word/         # word rows, flash card, definitions
+    ai/           # AI answers
+    controls/     # buttons, inputs, chips, switches
+    star/         # star rating
     skeletons/    # pulsing loading placeholders
-    ui/           # IconSymbol (SF Symbols on iOS, Material elsewhere)
+    bridges/      # mounted once in _layout.tsx (dialogs, notifications)
+    ui/           # small display parts (icons, text helpers)
   hooks/          # reusable hooks (search, scroll, placeholder typewriter…)
   context/        # theme, language, and scroll providers
-  storage/        # AsyncStorage data layer (read list, words, stats, settings)
+  storage/        # AsyncStorage data layer (read list, words, stats)
+    settings/     # theme, language, reminders and other choices
+    backup/       # export/import file format
   models/         # TypeScript types + constant data
   utils/          # pure helpers
     api/          # API clients (dictionary, translate, feed, analyze, suggestions)
+    book/         # opening books, covers, ratings
+    word/         # practice deck, streak, reminder, sharing
+    dialogs/      # alerts and action sheets
+    data/         # export, import and test data
 ```
 
 More detail lives in [`docs/`](docs/): [dictionary API](docs/dictionary-api.md),
@@ -113,7 +128,7 @@ The app talks to the network only for the features you use, and sends only what 
 | Analyze book notes (AI) | your word-bank-server instance | your notes on that book + its title and author — only when you tap "Analyze notes" |
 | Compare a review (AI) | your word-bank-server instance | your review of that book + its title and author — only when you tap "Compare with other readers" |
 | AI suggestions (titles/words/example sentences) | your word-bank-server instance | nothing personal — just your dictionary language, to fetch placeholder suggestions |
-| Community word feed (**opt-in**) | your word-bank-server instance | the saved word + its public dictionary data — never your sentences, notes, books, or identity |
+| Community word feed | your word-bank-server instance | only if you agree: each word you save + its public dictionary data, added to the public word wall (the app asks once; change it under More) — never your sentences, notes, books, or identity |
 
 The streak, daily goal, and practice stats are computed and stored entirely on-device — they involve no network call at all.
 

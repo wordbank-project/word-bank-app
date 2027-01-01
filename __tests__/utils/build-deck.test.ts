@@ -1,6 +1,6 @@
 import type { WordWithBook } from "@/models/word-entry";
 
-import { buildDeck } from "@/utils/build-deck";
+import { buildDeck } from "@/utils/word/build-deck";
 
 /**
  * Builds a saved word with only its text filled in.

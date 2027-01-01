@@ -1,4 +1,4 @@
-import { clampRating, ratingAtPosition, roundToQuarter, starFill } from "@/utils/star-rating";
+import { clampRating, ratingAtPosition, roundToQuarter, starFill } from "@/utils/book/star-rating";
 
 describe("roundToQuarter", () => {
     it.each([

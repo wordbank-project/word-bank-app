@@ -5,6 +5,12 @@ appId: com.jensrot.wordbank.preview
     id: "add-word-input"
 - inputText: "${WORD}"
 - tapOn: "Add"
+# The first word after a clean start brings up the word wall question.
+- runFlow:
+    when:
+      visible: "Keep private"
+    commands:
+      - tapOn: "Keep private"
 - extendedWaitUntil:
     visible:
       id: "word-sentence-input"

@@ -29,7 +29,7 @@ import { LANGUAGES } from "@/models/language";
 import type { BookNotesAnalysis, BookReviewAnalysis, ReadListBook, ReadStatus } from "@/models/read-list-book";
 import type { EditDraft, WordEntry } from "@/models/word-entry";
 
-import { getTranslationLanguageCode, setTranslationLanguageCode } from "@/storage/language-storage";
+import { getTranslationLanguageCode, setTranslationLanguageCode } from "@/storage/settings/language-storage";
 import {
     getReadList,
     removeReadListBook,
@@ -37,20 +37,21 @@ import {
     setReadBookStatus as persistReadStatus,
     upsertReadListBook,
 } from "@/storage/read-list-storage";
-import { getWords, removeWords, setWords } from "@/storage/words-storage";
+import { getWords, setWords } from "@/storage/words-storage";
 
-import { coverUri as coverImageUri } from "@/utils/cover-uri";
+import { coverUri as coverImageUri } from "@/utils/book/cover-uri";
+import { getDeviceLanguage } from "@/utils/device-language";
 import { waitFor } from "@/utils/date";
 import { sanitizeYearInput } from "@/utils/numeric-text-input";
-import { capitalizePosLabel } from "@/utils/part-of-speech";
-import { pickCoverImage } from "@/utils/pick-cover-image";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { capitalizePosLabel } from "@/utils/word/part-of-speech";
+import { pickCoverImage } from "@/utils/book/pick-cover-image";
+import { shareWord } from "@/utils/word/share-word";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 import { analyzeBookNotes, analyzeBookReview } from "@/utils/api/analyze-api";
 import { fetchSuggestions } from "@/utils/api/suggestions-api";
 import { translateWord } from "@/utils/api/translate-api";
 import { fetchDefinition } from "@/utils/api/words-api";
-import { postWordToFeed } from "@/utils/api/words-feed-api";
-import { alertDialog } from "@/utils/alert-dialog";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
 
 import { useBookTextAnalysis } from "@/hooks/use-book-text-analysis";
 import { HIGHLIGHT_BORDER_STYLE, type HighlightFlash, useHighlightFlash } from "@/hooks/use-highlight-flash";
@@ -72,16 +73,16 @@ import {
     AddButtonSkeleton,
     AddWordInputSkeleton,
 } from "@/components/skeletons/BookDetailSkeletons";
-import BookTextInsight from "@/components/BookTextInsight";
-import ClearableTextInput from "@/components/ClearableTextInput";
-import CoverImage from "@/components/CoverImage";
-import CoverPlaceholder from "@/components/CoverPlaceholder";
-import DefinitionModal from "@/components/modal/DefinitionModal";
-import LanguageModal from "@/components/modal/LanguageModal";
-import ReadStatusSelector from "@/components/ReadStatusSelector";
-import StarRating from "@/components/StarRating";
-import CoverModal from "@/components/modal/CoverModal";
-import UprightEmojis from "@/components/UprightEmojis";
+import BookTextInsight from "@/components/ai/BookTextInsight";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
+import DefinitionModal from "@/components/word/DefinitionModal";
+import LanguageModal from "@/components/controls/LanguageModal";
+import ReadStatusSelector from "@/components/book/ReadStatusSelector";
+import StarRating from "@/components/star/StarRating";
+import CoverModal from "@/components/book/CoverModal";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
 // their key; the "__" prefix keeps these from ever clashing with a saved word.
@@ -198,7 +199,7 @@ export default function BookDetail() {
 
     // Optional "translate to" language for the per-word
     // independent of the dictionary language above.
-    const [translateToLanguage, setTranslateToLanguage] = useState<Language>(LANGUAGES[0]); // Initial language is "nl"
+    const [translateToLanguage, setTranslateToLanguage] = useState<Language>(LANGUAGES[0]);
     // Mirrors useSavedLanguage's languageReady, but for this independent
     // preference — true once the mount-time restore below has resolved, so its
     // LanguageModal row can show a skeleton instead of flashing LANGUAGES[0].
@@ -272,13 +273,12 @@ export default function BookDetail() {
     // The word whose definition picker is currently open, if any.
     const definitionPickerEntry: WordEntry | undefined = words.find((w) => w.word === definitionPickerWord);
 
-    // On mount, restore the "translate to" language the user picked last time.
+    // On mount, restore the "translate to" language the user picked last time, or
+    // start with the device's language.
     useEffect(() => {
         getTranslationLanguageCode().then((code) => {
             const saved = code ? LANGUAGES.find((language) => language.code === code) : undefined;
-            if (saved) {
-                setTranslateToLanguage(saved);
-            }
+            setTranslateToLanguage(saved ?? getDeviceLanguage());
             setTranslateToLanguageReady(true);
         });
     }, []);
@@ -466,7 +466,6 @@ export default function BookDetail() {
      */
     async function handleDeleteReadListBook(key: string): Promise<void> {
         await removeReadListBook(key);
-        await removeWords([key]); // Clear all words associated with the book
     }
 
     /**
@@ -635,9 +634,7 @@ export default function BookDetail() {
         await setBookAnalysis(key!, { bookNotesAnalysis: analysis });
     }
 
-    /**
-     * Same as handleAnalyzeBookNotes, for the review.
-     */
+    /** Same as handleAnalyzeBookNotes, for the review. */
     function handleAnalyzeReview(): void {
         alertDialog(
             "Compare your review",
@@ -770,13 +767,9 @@ export default function BookDetail() {
 
             // Added timestamp for sorting by "Recently added" in the Words List
             await persistWords([{ ...newEntry, addedAt: Date.now(), sourceLanguage: language.code }, ...words]);
-            // Fire-and-forget: contribute the word + its public dictionary definition
-            // to the floating-words feed (no user-authored sentence/notes).
-            postWordToFeed(newEntry.word, {
-                definition: newEntry.definition,
-                partOfSpeech: newEntry.partOfSpeech,
-                phonetic: newEntry.phonetic,
-            });
+            // Adds the word to the public word wall if the user agreed to that. The first time it
+            // asks, so wait for the answer before the edit form below opens the keyboard.
+            await shareWord(newEntry);
             setWordAdded(true);
             setInput("");
 
@@ -1579,10 +1572,12 @@ export default function BookDetail() {
                                 )}
                             </View>
                             <View className="flex-row items-center gap-2 pb-1">
-                                <StarRating rating={rating} onChange={handleSetRating} size={32} />
-                                {rating === 0 && !loadingEntry && (
-                                    <Text className="text-[12px] text-muted">Tap or slide to rate</Text>
-                                )}
+                                <StarRating
+                                    rating={rating}
+                                    onChange={handleSetRating}
+                                    size={32}
+                                    showRateLink={!loadingEntry}
+                                />
                             </View>
                             {loadingEntry ? (
                                 <NoteCardSkeleton />

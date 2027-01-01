@@ -1,8 +1,8 @@
 import "../../global.css";
 
-import ActionSheetBridge from "@/components/ActionSheetBridge";
-import AlertDialogBridge from "@/components/AlertDialogBridge";
-import NotificationResponseBridge from "@/components/NotificationResponseBridge";
+import ActionSheetBridge from "@/components/bridges/ActionSheetBridge";
+import AlertDialogBridge from "@/components/bridges/AlertDialogBridge";
+import NotificationResponseBridge from "@/components/bridges/NotificationResponseBridge";
 import { AppLanguageProvider } from "@/context/language-context";
 import { AppThemeProvider, useTheme } from "@/context/theme-context";
 import { ReadListFilterProvider } from "@/context/read-list-filter-context";
@@ -25,6 +25,12 @@ enableScreens(true);
 // export would bake in the light theme's background. See docs/web-theming.md.
 const TRANSPARENT_LIGHT_NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: "transparent" } };
 const TRANSPARENT_DARK_NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: "transparent" } };
+
+// Puts the tabs under a screen opened straight from its URL (a reload or a link to /book on
+// web). Without it the book screen is alone in the stack and its header has no back arrow.
+export const unstable_settings = {
+    anchor: "(tabs)",
+};
 
 /** The root navigator in the current light or dark theme, with the matching status bar. */
 function ThemedStack() {

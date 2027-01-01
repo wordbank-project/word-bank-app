@@ -16,15 +16,16 @@ import {
 
 import { getReadList, removeReadListBook, setReadBookStatus } from "@/storage/read-list-storage";
 import { getWordCounts } from "@/storage/words-storage";
-import { showActionSheet } from "@/utils/show-action-sheet";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import { ACCENT } from "@/styles/global";
 
-import { openSavedBook } from "@/utils/open-book";
-import { openAddBookMenu } from "@/utils/open-add-book-menu";
+import { openSavedBook } from "@/utils/book/open-book";
+import { openAddBookMenu } from "@/utils/book/open-add-book-menu";
 
-import FitText from "@/components/FitText";
-import ReadListItem from "@/components/ReadListItem";
+import FitText from "@/components/ui/FitText";
+import ReadListItem from "@/components/book/ReadListItem";
 
 import { useReadListFilter } from "@/context/read-list-filter-context";
 
@@ -91,18 +92,30 @@ export default function ReadListScreen() {
     }
 
     /**
-     * Asks for confirmation, then removes the book from the read list.
+     * Asks for confirmation,
+     * then removes the book and its words if there are any.
      *
      * @param item - The book to remove.
      */
     function handleRemove(item: ReadListBook): void {
-        showActionSheet("Remove from read list?", `Remove "${item.title}"?`, [
+        const wordCount: number = wordCounts[item.key] ?? 0;
+        const message: string =
+            wordCount > 0
+                ? `This permanently removes "${item.title}" and its ${wordCount} ${wordCount === 1 ? "word" : "words"}. This cannot be undone!`
+                : `Remove "${item.title}"?`;
+
+        showActionSheet("Remove from read list?", message, [
             {
-                text: "Remove",
+                text: wordCount > 0 ? "Remove book and its words" : "Remove",
                 style: "destructive",
                 onPress: async () => {
-                    const updated = await removeReadListBook(item.key);
-                    setReadList(updated);
+                    try {
+                        const updated = await removeReadListBook(item.key);
+                        setReadList(updated);
+                    } catch (error) {
+                        console.error(error);
+                        alertDialog("Something went wrong", "Could not remove your book. Please try again.");
+                    }
                 },
             },
             { text: "Cancel", style: "cancel" },

@@ -19,6 +19,11 @@ export type BookSearchState = {
     retryLoadMore: () => void;
 };
 
+/**
+ * Searches OpenLibrary for books, one page at a time.
+ *
+ * @returns The results, the loading and error state, and the functions to search and load more.
+ */
 export function useBookSearch(): BookSearchState {
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(false);
@@ -33,6 +38,11 @@ export function useBookSearch(): BookSearchState {
     const activeQueryRef = useRef("");
     const abortRef = useRef<AbortController | null>(null);
 
+    /**
+     * Starts a new search, and cancels the one that is still running. Does nothing when empty.
+     *
+     * @param query - The text to search for.
+     */
     async function search(query: string): Promise<void> {
         const trimmed = query.trim();
         if (!trimmed) {
@@ -72,6 +82,7 @@ export function useBookSearch(): BookSearchState {
         }
     }
 
+    /** Loads the next page of the current search and adds it to the results. */
     async function fetchNextPage(): Promise<void> {
         setLoadingMore(true);
         setLoadMoreError(false);
@@ -94,6 +105,7 @@ export function useBookSearch(): BookSearchState {
         }
     }
 
+    /** Loads the next page when the list reaches its end. Waits for `retryLoadMore` after an error. */
     function loadMore(): void {
         if (loadingMore || loading || loadMoreError || offsetRef.current >= totalRef.current) {
             return;
@@ -101,6 +113,7 @@ export function useBookSearch(): BookSearchState {
         fetchNextPage();
     }
 
+    /** Tries the next page again after it failed to load. */
     function retryLoadMore(): void {
         if (loadingMore || loading || offsetRef.current >= totalRef.current) {
             return;

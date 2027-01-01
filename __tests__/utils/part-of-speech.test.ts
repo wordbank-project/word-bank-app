@@ -1,5 +1,5 @@
 import { ACCENT } from "@/styles/global";
-import { capitalizePosLabel, normalizePos, POS_COLORS, posColor } from "@/utils/part-of-speech";
+import { capitalizePosLabel, normalizePos, POS_COLORS, posColor } from "@/utils/word/part-of-speech";
 
 describe("part of speech", () => {
     it.each([

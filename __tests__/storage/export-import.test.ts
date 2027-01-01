@@ -7,8 +7,8 @@ import type { WordEntry } from "@/models/word-entry";
 import type { WordStat } from "@/models/word-stat";
 
 import { getAnalysisHistory, setAnalysisHistory } from "@/storage/analysis-storage";
-import { ImportFormatError, parseImportFile } from "@/storage/export-format";
-import { applyImport, buildExport } from "@/storage/export-import";
+import { ImportFormatError, parseImportFile } from "@/storage/backup/export-format";
+import { applyImport, buildExport } from "@/storage/backup/export-import";
 import { getMemoryStats, setMemoryStats } from "@/storage/memory-stats-storage";
 import { getReadList, setReadList } from "@/storage/read-list-storage";
 import { getWords, setWords } from "@/storage/words-storage";

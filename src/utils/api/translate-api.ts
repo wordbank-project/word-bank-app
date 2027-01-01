@@ -27,7 +27,8 @@ export async function translateWord(
 ): Promise<string | null> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
-    const onOuterAbort = () => controller.abort();
+    /** Passes the caller's abort on to this request. */
+    const onOuterAbort = (): void => controller.abort();
     signal?.addEventListener("abort", onOuterAbort);
     try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&dt=t&q=${encodeURIComponent(word)}`;

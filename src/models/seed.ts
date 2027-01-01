@@ -1,4 +1,4 @@
-// Which preset size utils/seed-test-data.ts's seedTestData() generates.
+// Which preset size utils/data/seed-test-data.ts's seedTestData() generates.
 export type SeedSize = "small" | "medium" | "large";
 
 // How many books/words/analyses/stat-carrying words a seed run wrote —

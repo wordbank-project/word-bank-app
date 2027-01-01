@@ -1,4 +1,4 @@
-import { computeStreak, countToday, dayKey } from "@/utils/streak";
+import { computeStreak, countToday, dayKey } from "@/utils/word/streak";
 
 /**
  * Gives a moment in June 2026, in local time.

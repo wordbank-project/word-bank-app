@@ -1,19 +1,22 @@
+import { useCallback, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { Link, router, useFocusEffect, type Href } from "expo-router";
 import { useColorScheme } from "@/context/theme-context";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import type { SeedSize } from "@/models/seed";
 import { clearAllBookData } from "@/storage/read-list-storage";
+import { getWordSharing, setWordSharing } from "@/storage/settings/word-sharing-storage";
+import { hasStoredWords } from "@/storage/words-storage";
 import { Colors } from "@/styles/global";
-import { alertDialog } from "@/utils/alert-dialog";
-import { exportData, importData } from "@/utils/export-import-flow";
-import { seedTestData } from "@/utils/seed-test-data";
-import { showActionSheet } from "@/utils/show-action-sheet";
-import { Link, router, type Href } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
-
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { exportData, importData } from "@/utils/data/export-import-flow";
+import { seedTestData } from "@/utils/data/seed-test-data";
+import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
+import SwitchRow from "@/components/controls/SwitchRow";
 import IconSymbol from "@/components/ui/IconSymbol";
 
 import { license, version } from "../../../package.json";
-import { hasExistingData } from "@/storage/export-import";
+import { hasExistingData } from "@/storage/backup/export-import";
 
 // The services that power the app. `future` providers are placeholders for a future
 type SourceProvider = { name: string; future?: boolean };
@@ -120,6 +123,47 @@ function Row({ label, value, href, onPress, chevron, first, danger, icon, extern
     return inner;
 }
 
+/**
+ * The switch for sharing saved words on the public word wall. Off until the user agrees, here or
+ * when shareWord asks on the book screen.
+ */
+function WordSharingRow() {
+    const [sharing, setSharing] = useState(false);
+
+    // Read on every focus, because the question on the book screen changes it too.
+    useFocusEffect(
+        useCallback(() => {
+            getWordSharing().then((saved) => setSharing(saved === true));
+        }, []),
+    );
+
+    /**
+     * Saves the new choice. Puts the switch back if that fails, so it never shows something
+     * that isn't saved.
+     *
+     * @param next - Whether to share saved words.
+     */
+    async function handleToggle(next: boolean): Promise<void> {
+        setSharing(next);
+        try {
+            await setWordSharing(next);
+        } catch (error) {
+            console.error(error);
+            setSharing(!next);
+            alertDialog("Something went wrong", "Could not save your choice. Please try again.");
+        }
+    }
+
+    return (
+        <SwitchRow
+            label="Share words on the word wall"
+            description="Adds the words you save to wordbankapp.com, with their dictionary information. Never your books, sentences or notes."
+            value={sharing}
+            onValueChange={handleToggle}
+        />
+    );
+}
+
 /** A titled card that groups related rows. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -209,7 +253,7 @@ function handleImportData(): void {
  */
 async function handleDeleteAll(): Promise<void> {
     // No need to show the action sheet if there is no data to delete
-    if (!(await hasExistingData())) {
+    if (!(await hasExistingData()) && !(await hasStoredWords())) {
         alertDialog(
             "No data to delete",
             "You haven't saved any books or analyzed any sentences yet, so there's nothing to delete.",
@@ -219,7 +263,7 @@ async function handleDeleteAll(): Promise<void> {
 
     showActionSheet(
         "Delete all data?",
-        "This permanently deletes every book and all analyzed sentences. This cannot be undone!",
+        "This permanently deletes every book, all your words and all analyzed sentences. This cannot be undone!",
         [
             {
                 text: "Delete everything",
@@ -309,6 +353,7 @@ export default function MoreScreen() {
                 <Row label="Export Data" icon="square.and.arrow.up" chevron first onPress={handleExportData} />
                 <Row label="Import Data" icon="square.and.arrow.down" chevron onPress={handleImportData} />
                 <Row label="Delete all data" icon="trash.fill" danger onPress={handleDeleteAll} />
+                <WordSharingRow />
             </Section>
 
             <Section title="Sources">

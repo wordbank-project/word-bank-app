@@ -1,5 +1,5 @@
 import type { WordDefinition, WordEntry } from "@/models/word-entry";
-import { timedFetch } from "@/utils/dict-utils";
+import { timedFetch } from "@/utils/word/dict-utils";
 import { isAbortError } from "@/utils/is-abort-error";
 
 /**
@@ -219,7 +219,8 @@ export async function fetchWordSuggestions(
     // AbortSignal.any isn't reliably available on Hermes).
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SUGGESTIONS_TIMEOUT_MS);
-    const onOuterAbort = () => controller.abort();
+    /** Passes the caller's abort on to this request. */
+    const onOuterAbort = (): void => controller.abort();
     signal?.addEventListener("abort", onOuterAbort);
     try {
         const url =

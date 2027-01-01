@@ -4,9 +4,9 @@ import type { WordEntry } from "@/models/word-entry";
 import type { WordStat } from "@/models/word-stat";
 
 // The shapes behind the Word Bank backup export/import feature (More →
-// "Your data" → Export/Import Data) — see storage/export-format.ts (the file
-// format + validation logic that builds/consumes these), storage/export-import.ts
-// (the AsyncStorage side), and utils/export-import-flow.ts (the user-facing flow).
+// "Your data" → Export/Import Data) — see storage/backup/export-format.ts (the file
+// format + validation logic that builds/consumes these), storage/backup/export-import.ts
+// (the AsyncStorage side), and utils/data/export-import-flow.ts (the user-facing flow).
 
 /** One book plus its saved words, as stored in a backup file. */
 export type ExportedBook = {

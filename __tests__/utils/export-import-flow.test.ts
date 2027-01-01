@@ -2,8 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Sharing from "expo-sharing";
 
 import { setReadList } from "@/storage/read-list-storage";
-import { alertDialog } from "@/utils/alert-dialog";
-import { exportData } from "@/utils/export-import-flow";
+import { alertDialog } from "@/utils/dialogs/alert-dialog";
+import { exportData } from "@/utils/data/export-import-flow";
 
 // What is on the fake disk, by uri.
 const mockDisk = new Map<string, string>();
@@ -43,8 +43,8 @@ jest.mock("expo-file-system", () => {
 
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
-jest.mock("@/utils/alert-dialog", () => ({ alertDialog: jest.fn() }));
-jest.mock("@/utils/show-action-sheet", () => ({ showActionSheet: jest.fn() }));
+jest.mock("@/utils/dialogs/alert-dialog", () => ({ alertDialog: jest.fn() }));
+jest.mock("@/utils/dialogs/show-action-sheet", () => ({ showActionSheet: jest.fn() }));
 
 beforeEach(async () => {
     await AsyncStorage.clear();

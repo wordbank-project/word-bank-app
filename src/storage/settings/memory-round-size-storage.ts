@@ -1,0 +1,26 @@
+import { getJSON, setJSON } from "@/storage/helpers";
+
+import type { RoundSize } from "@/models/round-size";
+
+// Saves and restores the Memory tab's in-session practice round size.
+
+const ROUND_SIZE_KEY = "memory_round_size";
+
+/**
+ * Reads back the saved practice round size.
+ *
+ * @returns The saved size, or `null` if none is
+ * set yet (the caller falls back to a default of its own).
+ */
+export async function getRoundSize(): Promise<RoundSize | null> {
+    return getJSON<RoundSize | null>(ROUND_SIZE_KEY, null);
+}
+
+/**
+ * Saves the chosen practice round size.
+ *
+ * @param size - The round size to save ("all" for the whole pool).
+ */
+export async function setRoundSize(size: RoundSize): Promise<void> {
+    await setJSON(ROUND_SIZE_KEY, size);
+}

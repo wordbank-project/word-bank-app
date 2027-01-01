@@ -144,7 +144,7 @@ Set `eslint-config-expo` to the matching SDK version, run the checklist below, c
 
 **3. SDK 58**
 - NativeWind rc.2 pair. Its release notes list changed behavior for gradients, shadows, `leading-*`, transforms and `px-*`/`py-*` on Android inputs.
-- `src/utils/export-import-flow.ts:75`: `file.write(json)` becomes async. Add `await`, otherwise the share sheet can open before the backup is written.
+- `src/utils/data/export-import-flow.ts:75`: `file.write(json)` becomes async. Add `await`, otherwise the share sheet can open before the backup is written.
 - `book.tsx:274`: `usePreventRemove` is imported from `expo-router`, and callbacks that replace the blocked action need changes. Ours does (it goes to the Read List).
 - `_layout.tsx`: `<Head>` no longer ends up in the static HTML; move the page title to `generateMetadata()`.
 - Headers are transparent by default on iOS 26+. Check the tab header and the book screen.

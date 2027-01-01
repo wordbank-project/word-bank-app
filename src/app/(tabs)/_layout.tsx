@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
-import FloatingActionButton from "@/components/FloatingActionButton";
-import ThemeToggle from "@/components/ThemeToggle";
+import FloatingActionButton from "@/components/controls/FloatingActionButton";
+import ThemeToggle from "@/components/controls/ThemeToggle";
 
 import { ScrollProvider } from "@/context/scroll-context";
 import { useColorScheme } from "@/context/theme-context";

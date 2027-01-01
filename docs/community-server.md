@@ -8,12 +8,12 @@ in the app bundle. Unlike `/analyze`, `/v1/suggestions` is **not** rate-limited 
 server-side — every call is a live, parallel pair of LLM completions — which is why the app
 caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGENTS.md](../AGENTS.md)'s Utils section).
 
-- **Touch points:** [`words-feed-api.ts`](../src/utils/words-feed-api.ts) `postWordToFeed()`
-  contributes a word on add; [`analyze-api.ts`](../src/utils/analyze-api.ts) `analyzeSentence()`
-  powers the Analyze screen and `analyzeBookNotes()` the book screen's "Analyze notes" button; [`suggestions-api.ts`](../src/utils/suggestions-api.ts)
+- **Touch points:** [`words-feed-api.ts`](../src/utils/api/words-feed-api.ts) `postWordToFeed()`
+  contributes a word on add; [`analyze-api.ts`](../src/utils/api/analyze-api.ts) `analyzeSentence()`
+  powers the Analyze screen and `analyzeBookNotes()` the book screen's "Analyze notes" button; [`suggestions-api.ts`](../src/utils/api/suggestions-api.ts)
   `fetchSuggestions()` powers the AI-generated word/book/sentence placeholder on `book.tsx`
   (words), `SearchBar.tsx`/`custom-book.tsx` (book titles, author/year), and `analyze.tsx`
-  (example sentences). All resolve the host through [`feed-api-base.ts`](../src/utils/feed-api-base.ts).
+  (example sentences). All resolve the host through [`feed-api-base.ts`](../src/utils/api/feed-api-base.ts).
 - **Privacy — the feed:** only the bare word and its **public** dictionary values (definition,
   part of speech, phonetic) are ever sent — never your sentence, notes, book, language, or any
   identity.
@@ -39,7 +39,10 @@ caches successful results in memory per `lang` (see `suggestions-api.ts` in [AGE
   rating. The rest works as for book notes: its own heads-up, an in-memory cache on the server, and
   the result saved on the device (`bookReviewAnalysis`). The comparison comes from what the AI
   model learned, not from a lookup of real reviews.
-- **Opt-in + offline-safe:** enabled by `EXPO_PUBLIC_WORDS_FEED_API_URL`, the server's URL
+- **Only after a yes:** the feed gets a saved word only if the user agreed. [`share-word.ts`](../src/utils/word/share-word.ts)
+  asks once, at the first saved word, and remembers the answer (`share_saved_words`). A switch under More → "Your data"
+  changes it. Words shared before stay on the word wall.
+- **Offline-safe:** the server is set at build time with `EXPO_PUBLIC_WORDS_FEED_API_URL`, its URL
   including `/v1`. Unset, it falls back to a local dev server: `http://localhost:4000/v1` on the
   iOS simulator and web, `http://10.0.2.2:4000/v1` on the Android emulator. A physical device
   always needs the variable (`http://<your-LAN-IP>:4000/v1`). Every call is fire-and-forget / `[]`-or-`null`-on-failure, so a missing or

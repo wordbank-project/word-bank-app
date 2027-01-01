@@ -44,20 +44,29 @@ export function useBookTextAnalysis(failedMessage: string): BookTextAnalysis {
         return () => abortRef.current?.abort();
     }, []);
 
+    /** Opens or closes the saved result. */
     function toggleExpanded(): void {
         setExpanded((open) => !open);
     }
 
+    /** Clears the error, and stops the countdown if that is what it shows. */
     function clearError(): void {
         clearRateLimitCountdown();
         setError("");
     }
 
+    /** Stops a running request, so its result is ignored. */
     function cancel(): void {
         abortRef.current?.abort();
         setAnalyzing(false);
     }
 
+    /**
+     * Runs a request, and cancels the one that is still running. Shows an error when it fails.
+     *
+     * @param request - Calls the AI. Gets a signal that aborts when the request is cancelled.
+     * @returns The AI's text, or `null` when the request failed or was cancelled.
+     */
     async function run(
         request: (signal: AbortSignal) => Promise<SentenceAnalysis | null | "rate-limited">,
     ): Promise<string | null> {
