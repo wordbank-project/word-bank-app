@@ -52,7 +52,7 @@ Opens at `http://localhost:8081`. Hot reload works like native.
 | `react-native-gesture-handler`, `react-native-screens` | ✅ | no-op/supported on web |
 | `expo-image` | ✅ | covers render fine |
 | `@expo/vector-icons` / `IconSymbol` | ✅ | web uses [IconSymbol.tsx](src/components/ui/IconSymbol.tsx) MaterialIcons fallback; the SF-Symbols `IconSymbol.ios.tsx` is iOS-only |
-| `@expo/react-native-action-sheet` (via [ActionSheetBridge](src/components/ActionSheetBridge.tsx)) | ✅ | renders a web sheet; all our menus work |
+| `@expo/react-native-action-sheet` (via [ActionSheetBridge](src/components/bridges/ActionSheetBridge.tsx)) | ✅ | renders a web sheet; all our menus work |
 | `react-native-keyboard-controller` 1.20.7 | ⚠️ verify | has web fallbacks (Aware scroll ≈ ScrollView, toolbar ≈ nothing); no soft keyboard on web so avoidance is moot. Smoke-test it. |
 | `expo-image-picker` camera | ⚠️ guard | "Take Photo" is unreliable on web; library pick works via a file input |
 | `Alert.alert` | ⚠️ replace | react-native-web does **not** implement `Alert` (no-op) |
@@ -67,8 +67,8 @@ Opens at `http://localhost:8081`. Hot reload works like native.
 `KeyboardProvider` / `KeyboardAwareScrollView` / `KeyboardToolbar` (in
 [_layout.tsx](src/app/_layout.tsx), [book.tsx](src/app/book.tsx),
 [custom-book.tsx](src/app/(tabs)/custom-book.tsx),
-[LanguageModal.tsx](src/components/LanguageModal.tsx),
-[DefinitionModal.tsx](src/components/DefinitionModal.tsx)) have web fallbacks in
+[LanguageModal.tsx](src/components/controls/LanguageModal.tsx),
+[DefinitionModal.tsx](src/components/word/DefinitionModal.tsx)) have web fallbacks in
 v1.20 — the aware scroll view behaves like a `ScrollView` and the toolbar renders
 nothing. Run `npm run web` and exercise the add-word / edit forms. If anything throws
 on web, create platform shims (e.g. `KeyboardAware.tsx` + `KeyboardAware.web.tsx`

@@ -11,8 +11,8 @@ import type { BookTextKind } from "@/models/book-text-kind";
 import { ACCENT, Colors } from "@/styles/global";
 
 import IconSymbol from "@/components/ui/IconSymbol";
-import FormattedText from "@/components/FormattedText";
-import LoadingDots from "@/components/LoadingDots";
+import FormattedText from "@/components/ai/FormattedText";
+import LoadingDots from "@/components/ui/LoadingDots";
 
 // The AI part under a book's notes or review on the book screen: a button to ask for an
 // analysis, then the collapsible "AI insight" section with the result. Purely

@@ -6,7 +6,7 @@ import { Fonts } from "@/styles/global";
 
 import { capitalizePosLabel } from "@/utils/part-of-speech";
 
-import UprightEmojis from "@/components/UprightEmojis";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 import type { WordWithBook } from "@/models/word-entry";
 

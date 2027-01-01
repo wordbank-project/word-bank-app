@@ -4,8 +4,8 @@ import DateTimePicker, { type DateTimePickerEvent } from "@react-native-communit
 
 import { dateFromTime, formatTime } from "@/utils/date";
 
-import SizeChipRow from "@/components/SizeChipRow";
-import SwitchRow from "@/components/SwitchRow";
+import SizeChipRow from "@/components/controls/SizeChipRow";
+import SwitchRow from "@/components/controls/SwitchRow";
 
 import type { RoundSize } from "@/models/round-size";
 

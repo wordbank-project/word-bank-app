@@ -15,7 +15,7 @@ import { ACCENT } from "@/styles/global";
 import { openWord } from "@/utils/open-book";
 import { showActionSheet } from "@/utils/show-action-sheet";
 
-import WordStatRow from "@/components/WordStatRow";
+import WordStatRow from "@/components/word/WordStatRow";
 
 import type { WordWithBook } from "@/models/word-entry";
 import type { WordStat } from "@/models/word-stat";

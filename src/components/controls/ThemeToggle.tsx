@@ -1,8 +1,8 @@
 import { Colors } from "@/styles/global";
 import { Pressable } from "react-native";
-import { useTheme } from "../context/theme-context";
+import { useTheme } from "@/context/theme-context";
 
-import IconSymbol from "./ui/IconSymbol";
+import IconSymbol from "@/components/ui/IconSymbol";
 
 /** The header button that switches between the light and dark theme. */
 export default function ThemeToggle() {

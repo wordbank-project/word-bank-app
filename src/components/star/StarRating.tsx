@@ -6,7 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { starFill } from "@/utils/star-rating";
 
 import Star, { STAR_POSITIONS } from "@/components/star/Star";
-import RatingModal from "@/components/modal/RatingModal";
+import RatingModal from "@/components/star/RatingModal";
 import StarInput from "@/components/star/StarInput";
 
 type StarRatingProps = {

@@ -12,7 +12,7 @@ import { alertDialog } from "@/utils/alert-dialog";
 import { exportData, importData } from "@/utils/export-import-flow";
 import { seedTestData } from "@/utils/seed-test-data";
 import { showActionSheet } from "@/utils/show-action-sheet";
-import SwitchRow from "@/components/SwitchRow";
+import SwitchRow from "@/components/controls/SwitchRow";
 import IconSymbol from "@/components/ui/IconSymbol";
 
 import { license, version } from "../../../package.json";

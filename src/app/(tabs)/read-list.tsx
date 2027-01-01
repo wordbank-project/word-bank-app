@@ -24,8 +24,8 @@ import { ACCENT } from "@/styles/global";
 import { openSavedBook } from "@/utils/open-book";
 import { openAddBookMenu } from "@/utils/open-add-book-menu";
 
-import FitText from "@/components/FitText";
-import ReadListItem from "@/components/ReadListItem";
+import FitText from "@/components/ui/FitText";
+import ReadListItem from "@/components/book/ReadListItem";
 
 import { useReadListFilter } from "@/context/read-list-filter-context";
 

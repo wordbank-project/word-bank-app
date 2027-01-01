@@ -6,8 +6,8 @@ import { useColorScheme } from "@/context/theme-context";
 
 import { Colors } from "@/styles/global";
 
-import Chip from "@/components/Chip";
-import ClearableTextInput from "@/components/ClearableTextInput";
+import Chip from "@/components/controls/Chip";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
 
 import { ROUND_SIZE_OPTIONS, type RoundSize } from "@/models/round-size";
 

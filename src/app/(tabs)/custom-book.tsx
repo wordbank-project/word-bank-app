@@ -5,11 +5,11 @@ import { randomBooks } from "random-reads";
 import { Platform, Pressable, Text, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardToolbar } from "react-native-keyboard-controller";
 
-import ClearableTextInput from "@/components/ClearableTextInput";
-import CoverImage from "@/components/CoverImage";
-import CoverPlaceholder from "@/components/CoverPlaceholder";
-import CoverModal from "@/components/modal/CoverModal";
-import ReadStatusSelector from "@/components/ReadStatusSelector";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
+import CoverModal from "@/components/book/CoverModal";
+import ReadStatusSelector from "@/components/book/ReadStatusSelector";
 
 import { useColorScheme } from "@/context/theme-context";
 import { useReadListFilter } from "@/context/read-list-filter-context";

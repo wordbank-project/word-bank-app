@@ -1,6 +1,6 @@
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
-import LoadingDots from "@/components/LoadingDots";
+import LoadingDots from "@/components/ui/LoadingDots";
 
 type SearchButtonProps = {
     onPress: () => void;

@@ -4,8 +4,8 @@ import { Text, View } from "react-native";
 
 import type { SentenceAnalysis } from "@/models/sentence-analysis";
 
-import FormattedText from "@/components/FormattedText";
-import UprightEmojis from "@/components/UprightEmojis";
+import FormattedText from "@/components/ai/FormattedText";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 type AnalysisResultProps = {
     sentence: string;

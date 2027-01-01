@@ -1,6 +1,6 @@
 import { Pressable } from "react-native";
 
-import FitText from "@/components/FitText";
+import FitText from "@/components/ui/FitText";
 
 type ChipProps = {
     label: string;

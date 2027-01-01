@@ -1,8 +1,8 @@
 import "../../global.css";
 
-import ActionSheetBridge from "@/components/ActionSheetBridge";
-import AlertDialogBridge from "@/components/AlertDialogBridge";
-import NotificationResponseBridge from "@/components/NotificationResponseBridge";
+import ActionSheetBridge from "@/components/bridges/ActionSheetBridge";
+import AlertDialogBridge from "@/components/bridges/AlertDialogBridge";
+import NotificationResponseBridge from "@/components/bridges/NotificationResponseBridge";
 import { AppLanguageProvider } from "@/context/language-context";
 import { AppThemeProvider, useTheme } from "@/context/theme-context";
 import { ReadListFilterProvider } from "@/context/read-list-filter-context";

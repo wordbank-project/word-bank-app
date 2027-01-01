@@ -30,9 +30,9 @@ import {
 } from "@/utils/daily-reminder";
 import { dateFromTime } from "@/utils/date";
 
-import DailyReminderCard from "@/components/DailyReminderCard";
-import FlashCard from "@/components/FlashCard";
-import SizeChipRow from "@/components/SizeChipRow";
+import DailyReminderCard from "@/components/word/DailyReminderCard";
+import FlashCard from "@/components/word/FlashCard";
+import SizeChipRow from "@/components/controls/SizeChipRow";
 
 import type { WordWithBook } from "@/models/word-entry";
 import type { RoundSize } from "@/models/round-size";

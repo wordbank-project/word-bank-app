@@ -28,7 +28,7 @@ app/                         # expo-router routes (file = route)
     support.tsx               # /support — donate/share screen, reached from More → About (href: null)
     analyze.tsx               # /analyze — sentence analysis, reached from More → Tools (href: null)
     stats.tsx                  # /stats — Memory-tab practice history, reached from Memory tab + More → Tools (href: null)
-components/                  # presentational + small stateful UI
+components/                  # presentational + small stateful UI, one folder per topic (see Components)
 hooks/                       # reusable hooks
 context/                     # React context providers
 storage/                    # AsyncStorage wrappers (the data layer)
@@ -60,6 +60,10 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 
 ## Components (`src/components/`)
 
+Every component lives in a folder, none loose in the root. Import with the full path: `@/components/<folder>/<Name>`. A component about books or words goes in that topic's folder, modals included; one that any screen could use goes in `controls/` or `ui/`.
+
+### `book/` — shows or finds a book
+
 | Component | Purpose |
 |---|---|
 | `BooksList` | `FlatList` of search results: pulsing skeletons while loading, infinite scroll, empty/retry states |
@@ -67,37 +71,72 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 | `CoverImage` | Cover with a pulsing skeleton, loading spinner, and graceful fallback on error |
 | `ReadListItem` | `React.memo` card for a saved book: cover, status badge, word count, `StarRating` (read-only, when the book has a rating; opens the book at the review), notes icon (when it has notes; opens the book at them), remove |
 | `ReadStatusSelector` | Three-pill selector for Want / Currently reading / Have Read |
-| `WordListItem` | `React.memo` card on the Words List: word + phonetic + part of speech + definition + the saved sentence (when present) + source-book label |
-| `ClearableTextInput` | `TextInput` wrapper with a ✕ button that appears while there's text, clears the field and focuses it again; reused by all search/add inputs. Applies `SELECTION_PROPS` (brand-blue selection) by default. On web it sets `dir="rtl"` while empty with a right-to-left placeholder (Persian, Arabic, …), since the browser's `dir="auto"` only looks at typed text |
-| `SearchButton` | The accent action button shared by Search, Words List, and Analyze. `label`/`loadingLabel` customize the idle/loading text (defaults `"Search"`/`"Searching"`); `suggestion` (the live typewriter word/title/sentence) echoes what an empty-field press will actually submit, e.g. `Analyze "…"` |
-| `LoadingDots` | The rippling "..." (three staggered fading dots, `ReduceMotion.Never` so they still animate with system animations off) placed after a loading label — shared by `SearchButton` ("Searching...") and the book screen's notes analysis ("Analyzing..."); `className` matches the label's text style |
 | `SearchBar` | Book search field; types out an example title as a placeholder, accepted on empty submit. Starts with a built-in (English) title from the `random-reads` package so there's no wait; AI-generated titles (in the saved dictionary language, via `useSavedLanguage`) load in the background and are used from the next pick, never replacing a title that's on screen |
-| `LanguageModal` | Bottom-sheet dictionary-language picker with search; a self-contained trigger row (label + current selection) + the picker itself. Reused on `book.tsx` (dictionary language + "Translate to") and `analyze.tsx` |
 | `CoverModal` | Shows a book cover large and centered on a dark background; tap anywhere or Android back closes it. Used on `book.tsx` and `custom-book.tsx` |
-| `DefinitionModal` | Bottom-sheet picker to search and switch among a word's definitions, grouped under part-of-speech headers color-coded via the shared `utils/part-of-speech.ts` palette (same colours as the Words List filter) |
-| `RatingModal` | Bottom sheet to pick a 0–5 rating in quarter steps, with a slider (drag or tap) or on the stars (`StarInput`), and a live number. Every way of closing it saves (Save, ✕, tapping outside, Android back); Clear sets it to 0. Opened by `StarRating` |
-| `FloatingActionButton` | Scrolls to top when scrolled; otherwise opens the shared "Add a book" menu via `open-add-book-menu.ts` |
 | `CoverPlaceholder` | Book-glyph placeholder shown for a book with no cover image |
-| `star/Star` | One star, filled from 0 to 1 (a filled `IconSymbol` star clipped over an outline); also exports `STAR_POSITIONS`. Used by `StarInput` and the read-only `StarRating` |
-| `star/StarInput` | The row of stars as an input: tap a star's left half for a half, its right half for a whole; tapping the current value clears it; slide sideways for quarters. The parent keeps the value under the finger (`onSlide`) and gets the result on release or tap (`onChange`). Needs a `GestureHandlerRootView` around it. Used by `StarRating` and `RatingModal` |
-| `star/StarRating` | 0–5 star rating row in quarter steps, with the number next to it (maths in `utils/star-rating.ts`); interactive (`StarInput`, saved on release or tap; press the number, or "Rate" without a rating, for the `RatingModal` slider) when given `onChange`, otherwise a read-only display. Used for the book screen's review rating and its Read List display |
-| `BookDetailSkeletons` | Pulsing (`usePulse`) placeholder set for `book.tsx` while its data loads: `WordCardSkeletons`, `ReadStatusSkeleton`, `AddWordInputSkeleton`, `AddButtonSkeleton`, `SaveButtonSkeleton`, `WordCountSkeleton`, `EditDetailsSkeleton`, `NoteCardSkeleton`, `LanguageModalSkeleton` — each mirrors the real content's layout so nothing flashes a default value before loading |
-| `AnalysisResult` | Purely presentational result card for `analyze.tsx`: the quoted sentence + the AI's plain-language "Meaning" |
-| `FormattedText` | Renders the Markdown the AI replies with as native text: `***bold italic***`, `**bold**`/`__bold__`, `*italic*`/`_italic_` (not inside words), `` `code` `` (backticks dropped), `[text](url)` (text only), `#` headings, `-`/`*`/`+`/`•`/`1.` list lines (indented ones nest), `>` quotes, `---` dividers (hidden), blank-line paragraphs; tables etc. stay plain. The server prompts ask for only bold/italic/bullets, so the rest is a safety net. Used for the meaning in `AnalysisResult` and `BookTextInsight` |
-| `UprightEmojis` | Keeps emojis upright inside italic text (`italic` would slant them too): wraps each run of emojis in a `not-italic` `<Text>`. Render it inside the italic `<Text>`, e.g. `“<UprightEmojis text={sentence} />”`. Use it wherever user, dictionary or AI text is shown in italics |
-| `BookTextInsight` | The AI part under the book screen's notes and review (`kind`: `"notes"` or `"review"`, which only changes the texts): the analyze button, then a collapsible "AI insight" section with the saved result, a "changed" hint when stale and a "Re-analyze" link, plus the request error. The review version says it's the AI's impression, not actual reviews. Presentational: `book.tsx` owns the saved result, `useBookTextAnalysis` the request state |
+
+### `word/` — shows or practises words
+
+| Component | Purpose |
+|---|---|
+| `WordListItem` | `React.memo` card on the Words List: word + phonetic + part of speech + definition + the saved sentence (when present) + source-book label |
+| `DefinitionModal` | Bottom-sheet picker to search and switch among a word's definitions, grouped under part-of-speech headers color-coded via the shared `utils/part-of-speech.ts` palette (same colours as the Words List filter) |
 | `FlashCard` | Tap-to-flip word card (word/phonetic front, phonetic/definition/part-of-speech/example sentence back — the user's own saved sentence when there is one, else the dictionary's, reanimated `rotateY`); shows "Still learning" / "Knew it" once flipped. Always shows a "From: {book} ›" tap-through (opens the book, focused on the word) and a "Your round stays paused — come back anytime" hint below the card, regardless of flip state. Used by `memory-words.tsx` |
 | `WordStatRow` | `React.memo` card on `stats.tsx`'s "Still struggling with" list: word + its "Still learning"/"Knew it" counts + source-book label; tap opens the book |
 | `DailyReminderCard` | `memory-words.tsx`'s "Daily practice reminder" card: on/off toggle, and — once enabled — the fire-time row (opens the native time picker) and a word-count target (`SizeChipRow`). Purely presentational/fully-controlled — the screen keeps the actual state itself, since it also needs the enabled/hour/minute values to reschedule the reminder when a round finishes |
+
+### `ai/` — shows AI answers
+
+| Component | Purpose |
+|---|---|
+| `AnalysisResult` | Purely presentational result card for `analyze.tsx`: the quoted sentence + the AI's plain-language "Meaning" |
+| `FormattedText` | Renders the Markdown the AI replies with as native text: `***bold italic***`, `**bold**`/`__bold__`, `*italic*`/`_italic_` (not inside words), `` `code` `` (backticks dropped), `[text](url)` (text only), `#` headings, `-`/`*`/`+`/`•`/`1.` list lines (indented ones nest), `>` quotes, `---` dividers (hidden), blank-line paragraphs; tables etc. stay plain. The server prompts ask for only bold/italic/bullets, so the rest is a safety net. Used for the meaning in `AnalysisResult` and `BookTextInsight` |
+| `BookTextInsight` | The AI part under the book screen's notes and review (`kind`: `"notes"` or `"review"`, which only changes the texts): the analyze button, then a collapsible "AI insight" section with the saved result, a "changed" hint when stale and a "Re-analyze" link, plus the request error. The review version says it's the AI's impression, not actual reviews. Presentational: `book.tsx` owns the saved result, `useBookTextAnalysis` the request state |
+
+### `controls/` — things you press or type in, usable on any screen
+
+| Component | Purpose |
+|---|---|
+| `ClearableTextInput` | `TextInput` wrapper with a ✕ button that appears while there's text, clears the field and focuses it again; reused by all search/add inputs. Applies `SELECTION_PROPS` (brand-blue selection) by default. On web it sets `dir="rtl"` while empty with a right-to-left placeholder (Persian, Arabic, …), since the browser's `dir="auto"` only looks at typed text |
+| `SearchButton` | The accent action button shared by Search, Words List, and Analyze. `label`/`loadingLabel` customize the idle/loading text (defaults `"Search"`/`"Searching"`); `suggestion` (the live typewriter word/title/sentence) echoes what an empty-field press will actually submit, e.g. `Analyze "…"` |
+| `LanguageModal` | Bottom-sheet dictionary-language picker with search; a self-contained trigger row (label + current selection) + the picker itself. Reused on `book.tsx` (dictionary language + "Translate to") and `analyze.tsx` |
+| `FloatingActionButton` | Scrolls to top when scrolled; otherwise opens the shared "Add a book" menu via `open-add-book-menu.ts` |
 | `SizeChipRow` | A row of "5 / 10 / 20 / All / Custom" chips — shared by `memory-words.tsx`'s in-session round-size picker and `DailyReminderCard`'s word-count target. "Custom" reveals an inline number field (capped at the caller-supplied `maxAllowedInputValue`) rather than being a value itself; composes `Chip` |
-| `FitText` | One-line label that shrinks to fit a `flex-1` pill — the Read List filters, `ReadStatusSelector`, `Chip`. Native: `adjustsFontSizeToFit`. Web (which ignores that prop): measures the space available via a `w-full` wrapper (width from the pill, never from the label) and the label's natural width via canvas `measureText`, scales the font down (4% headroom for measure-vs-render drift) to `minimumFontScale` (0.7), then wraps to a second line rather than clipping. On web the font size is always set inline, so pass `fontSize` = the px size in `className` (12 for `text-xs` pills, 13 for `ReadStatusSelector`). See "⚠️ `adjustsFontSizeToFit` does nothing on web" below |
 | `SwitchRow` | A settings row with a label, an optional description and a switch; pressing anywhere on the row moves it. Used by `more.tsx`'s word wall setting and `DailyReminderCard` |
 | `Chip` | One selectable pill (label/selected/press handler) — the shared visual for every chip in `SizeChipRow` |
+| `ThemeToggle` | Header light/dark switch |
+
+### `star/` — the star rating
+
+| Component | Purpose |
+|---|---|
+| `RatingModal` | Bottom sheet to pick a 0–5 rating in quarter steps, with a slider (drag or tap) or on the stars (`StarInput`), and a live number. Every way of closing it saves (Save, ✕, tapping outside, Android back); Clear sets it to 0. Opened by `StarRating` |
+| `Star` | One star, filled from 0 to 1 (a filled `IconSymbol` star clipped over an outline); also exports `STAR_POSITIONS`. Used by `StarInput` and the read-only `StarRating` |
+| `StarInput` | The row of stars as an input: tap a star's left half for a half, its right half for a whole; tapping the current value clears it; slide sideways for quarters. The parent keeps the value under the finger (`onSlide`) and gets the result on release or tap (`onChange`). Needs a `GestureHandlerRootView` around it. Used by `StarRating` and `RatingModal` |
+| `StarRating` | 0–5 star rating row in quarter steps, with the number next to it (maths in `utils/star-rating.ts`); interactive (`StarInput`, saved on release or tap; press the number, or "Rate" without a rating, for the `RatingModal` slider) when given `onChange`, otherwise a read-only display. Used for the book screen's review rating and its Read List display |
+
+### `skeletons/` — pulsing placeholders while a screen loads
+
+| Component | Purpose |
+|---|---|
+| `BookDetailSkeletons` | Pulsing (`usePulse`) placeholder set for `book.tsx` while its data loads: `WordCardSkeletons`, `ReadStatusSkeleton`, `AddWordInputSkeleton`, `AddButtonSkeleton`, `SaveButtonSkeleton`, `WordCountSkeleton`, `EditDetailsSkeleton`, `NoteCardSkeleton`, `LanguageModalSkeleton` — each mirrors the real content's layout so nothing flashes a default value before loading |
+
+### `bridges/` — mounted once in `_layout.tsx`
+
+| Component | Purpose |
+|---|---|
 | `ActionSheetBridge` | Root-mounted (in `_layout.tsx`) bridge that backs the imperative `showActionSheet` helper, themed for dark mode |
 | `AlertDialogBridge` | Root-mounted (in `_layout.tsx`) bridge rendering every native `alertDialog()` call (and, on web, those with their own button labels) as its own centered `Modal` (Cancel + OK, dismissable by tapping the backdrop or the Android back button unless `mustChoose` is set, plus an optional "don't show again" checkbox) — `Alert.alert` can't offer either consistently on both platforms (no backdrop to tap on iOS) or host custom UI at all |
 | `NotificationResponseBridge` | Root-mounted (in `_layout.tsx`, after the `Stack`) bridge with no UI: routes to the screen a tapped local notification's `data.type` points at (Memory tab for the daily reminder), covering both a live tap while the app's running/backgrounded and a cold start launched by the tap |
-| `ThemeToggle` | Header light/dark switch |
-| `ui/IconSymbol(.ios)` | SF Symbols on iOS, Material-icon fallback elsewhere |
+
+### `ui/` — small building blocks for display
+
+| Component | Purpose |
+|---|---|
+| `LoadingDots` | The rippling "..." (three staggered fading dots, `ReduceMotion.Never` so they still animate with system animations off) placed after a loading label — shared by `SearchButton` ("Searching...") and the book screen's notes analysis ("Analyzing..."); `className` matches the label's text style |
+| `UprightEmojis` | Keeps emojis upright inside italic text (`italic` would slant them too): wraps each run of emojis in a `not-italic` `<Text>`. Render it inside the italic `<Text>`, e.g. `“<UprightEmojis text={sentence} />”`. Use it wherever user, dictionary or AI text is shown in italics |
+| `FitText` | One-line label that shrinks to fit a `flex-1` pill — the Read List filters, `ReadStatusSelector`, `Chip`. Native: `adjustsFontSizeToFit`. Web (which ignores that prop): measures the space available via a `w-full` wrapper (width from the pill, never from the label) and the label's natural width via canvas `measureText`, scales the font down (4% headroom for measure-vs-render drift) to `minimumFontScale` (0.7), then wraps to a second line rather than clipping. On web the font size is always set inline, so pass `fontSize` = the px size in `className` (12 for `text-xs` pills, 13 for `ReadStatusSelector`). See "⚠️ `adjustsFontSizeToFit` does nothing on web" below |
+| `IconSymbol(.ios)` | SF Symbols on iOS, Material-icon fallback elsewhere |
 
 > **Lists & performance:** the Read List and Words List render **local** data through `FlatList`, which already virtualizes (only visible rows render). They intentionally have **no infinite scroll** — that pattern exists only for the **remote, paginated** book search (`useBookSearch` → OpenLibrary `offset`/`limit`). If a local list ever feels slow, tune `FlatList` (`initialNumToRender`, `windowSize`, `removeClippedSubviews`, `getItemLayout`) rather than paginating.
 
@@ -197,7 +236,7 @@ The built-in suggestions come from our own npm package [`random-reads`](https://
 
 Styling uses **NativeWind v5** (`className`, Tailwind v4). Dark mode is driven by **semantic CSS-variable tokens** defined in [global.css](global.css): a light `@theme` block plus a `@media (prefers-color-scheme: dark)` block that redefines the same `--color-*` vars. Use the semantic utilities everywhere — `bg-background`, `bg-card`, `bg-input`, `text-fg`, `text-secondary`, `text-muted`, `text-body`, `text-meta`, `text-faded`, `border-border`, `border-border-input`, `border-border-edit`, `bg-accent`/`text-accent`, `text-error`, etc. — so a single class flips automatically between light and dark. The persisted theme toggle is bridged to NativeWind in [theme-context.tsx](src/context/theme-context.tsx) via `Appearance.setColorScheme(...)`, so the manual choice (not just the OS) drives the flip.
 
-**What stays as `style` (not `className`):** reanimated/`Animated` animated styles (e.g. `usePulse` in [CoverImage.tsx](src/components/CoverImage.tsx)/[BooksList.tsx](src/components/BooksList.tsx)/[FloatingActionButton.tsx](src/components/FloatingActionButton.tsx)), `StyleSheet.absoluteFill`, safe-area-inset paddings, RN-only props (`textAlignVertical`, `includeFontPadding`), color-value props (`placeholderTextColor`, `ActivityIndicator`/icon `color`), and inline `fontFamily: Fonts.*`. Third-party components without `className` support (e.g. `KeyboardAwareScrollView`) keep `style`/`contentContainerStyle` and are wrapped in a `bg-background` `View` for theming. Dynamic per-status styling (e.g. [ReadListItem.tsx](src/components/ReadListItem.tsx)) uses small `className` record maps.
+**What stays as `style` (not `className`):** reanimated/`Animated` animated styles (e.g. `usePulse` in [CoverImage.tsx](src/components/book/CoverImage.tsx)/[BooksList.tsx](src/components/book/BooksList.tsx)/[FloatingActionButton.tsx](src/components/controls/FloatingActionButton.tsx)), `StyleSheet.absoluteFill`, safe-area-inset paddings, RN-only props (`textAlignVertical`, `includeFontPadding`), color-value props (`placeholderTextColor`, `ActivityIndicator`/icon `color`), and inline `fontFamily: Fonts.*`. Third-party components without `className` support (e.g. `KeyboardAwareScrollView`) keep `style`/`contentContainerStyle` and are wrapped in a `bg-background` `View` for theming. Dynamic per-status styling (e.g. [ReadListItem.tsx](src/components/book/ReadListItem.tsx)) uses small `className` record maps.
 
 ### ⚠️ On web, prefer CSS for themed colors
 
@@ -223,7 +262,7 @@ The odd numbers are the previous values preserved: NativeWind resolves `1rem` to
 
 ### ⚠️ `adjustsFontSizeToFit` does nothing on web
 
-React Native Web ignores `adjustsFontSizeToFit`/`minimumFontScale`, so a label that shrinks to fit on iOS/Android is simply ellipsized on web (seen on the Read List's "Currently reading" filter). For any label that must fit a fixed-width pill, use [`FitText`](src/components/FitText.tsx) instead of a bare `<Text adjustsFontSizeToFit>` — it keeps the native prop on iOS/Android and measures + scales on web.
+React Native Web ignores `adjustsFontSizeToFit`/`minimumFontScale`, so a label that shrinks to fit on iOS/Android is simply ellipsized on web (seen on the Read List's "Currently reading" filter). For any label that must fit a fixed-width pill, use [`FitText`](src/components/ui/FitText.tsx) instead of a bare `<Text adjustsFontSizeToFit>` — it keeps the native prop on iOS/Android and measures + scales on web.
 
 Two pitfalls it already avoids, worth knowing if you touch it:
 - **Measure the container, never the text.** An earlier version measured a `self-stretch` wrapper that ended up shrink-wrapping the label: each shrink narrowed the measured width, which shrank the label again — a feedback loop down to the minimum (even "All" rendered tiny). The wrapper is `w-full` so its width comes from the `flex-1` pill alone.

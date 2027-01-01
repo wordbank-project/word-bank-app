@@ -15,8 +15,8 @@ import { fetchSuggestions } from "@/utils/api/suggestions-api";
 
 import { Keyboard, View } from "react-native";
 
-import ClearableTextInput from "@/components/ClearableTextInput";
-import SearchButton from "@/components/SearchButton";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import SearchButton from "@/components/controls/SearchButton";
 
 type SearchBarProps = {
     onSearch: (query: string) => void;

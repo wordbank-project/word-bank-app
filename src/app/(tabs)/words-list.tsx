@@ -16,11 +16,11 @@ import { openWord } from "@/utils/open-book";
 import { normalizePos, POS_ORDER, posColor, capitalizePosLabel } from "@/utils/part-of-speech";
 import { showActionSheet } from "@/utils/show-action-sheet";
 
-import StreakBar from "@/components/StreakBar";
-import WordListItem from "@/components/WordListItem";
-import WordOfTheDayCard from "@/components/WordOfTheDayCard";
-import ClearableTextInput from "@/components/ClearableTextInput";
-import SearchButton from "@/components/SearchButton";
+import StreakBar from "@/components/word/StreakBar";
+import WordListItem from "@/components/word/WordListItem";
+import WordOfTheDayCard from "@/components/word/WordOfTheDayCard";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import SearchButton from "@/components/controls/SearchButton";
 
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 

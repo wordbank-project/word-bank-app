@@ -2,7 +2,7 @@ import React from "react";
 
 import { Text, View } from "react-native";
 
-import UprightEmojis from "@/components/UprightEmojis";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // Renders the Markdown in AI replies as native text. The server's prompts ask for only
 // bold, italic and "- " bullets; the rest catches what slips through. Supported:

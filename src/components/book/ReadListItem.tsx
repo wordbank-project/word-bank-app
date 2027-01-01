@@ -6,8 +6,8 @@ import { Colors, Fonts } from "@/styles/global";
 import { coverUri } from "@/utils/cover-uri";
 import { Pressable, Text, View } from "react-native";
 
-import CoverImage from "@/components/CoverImage";
-import CoverPlaceholder from "@/components/CoverPlaceholder";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
 import StarRating from "@/components/star/StarRating";
 import IconSymbol from "@/components/ui/IconSymbol";
 

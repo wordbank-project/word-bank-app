@@ -13,7 +13,7 @@ import { Link } from "expo-router";
 
 import { Book } from "@/models/book";
 
-import BookItem from "./BookItem";
+import BookItem from "@/components/book/BookItem";
 
 const SKELETON_TITLE_WIDTHS = ["72%", "58%", "80%", "65%", "75%", "50%", "68%", "78%"] as const;
 const SKELETON_AUTHOR_WIDTHS = ["45%", "38%", "52%", "42%", "48%", "35%", "44%", "50%"] as const;

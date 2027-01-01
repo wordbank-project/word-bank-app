@@ -3,7 +3,7 @@ import { READ_STATUS_LABELS, READ_STATUS_ORDER } from "@/models/read-list-book";
 
 import { Pressable, View } from "react-native";
 
-import FitText from "@/components/FitText";
+import FitText from "@/components/ui/FitText";
 
 type ReadStatusSelectorProps = {
     value: ReadStatus;

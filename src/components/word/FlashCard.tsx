@@ -15,7 +15,7 @@ import { Fonts } from "@/styles/global";
 
 import type { WordWithBook } from "@/models/word-entry";
 
-import UprightEmojis from "@/components/UprightEmojis";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // The Memory tab's tap-to-flip practice card
 

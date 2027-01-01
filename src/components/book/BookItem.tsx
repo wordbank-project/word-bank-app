@@ -4,8 +4,8 @@ import { coverUri } from "@/utils/cover-uri";
 import { openBook } from "@/utils/open-book";
 import { Pressable, Text, View } from "react-native";
 
-import CoverImage from "./CoverImage";
-import CoverPlaceholder from "./CoverPlaceholder";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
 
 /** One search result: the cover, title, author and year. Tapping opens the book. */
 export default function BookItem({ book }: { book: Book }) {

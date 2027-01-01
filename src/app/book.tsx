@@ -73,16 +73,16 @@ import {
     AddButtonSkeleton,
     AddWordInputSkeleton,
 } from "@/components/skeletons/BookDetailSkeletons";
-import BookTextInsight from "@/components/BookTextInsight";
-import ClearableTextInput from "@/components/ClearableTextInput";
-import CoverImage from "@/components/CoverImage";
-import CoverPlaceholder from "@/components/CoverPlaceholder";
-import DefinitionModal from "@/components/modal/DefinitionModal";
-import LanguageModal from "@/components/modal/LanguageModal";
-import ReadStatusSelector from "@/components/ReadStatusSelector";
+import BookTextInsight from "@/components/ai/BookTextInsight";
+import ClearableTextInput from "@/components/controls/ClearableTextInput";
+import CoverImage from "@/components/book/CoverImage";
+import CoverPlaceholder from "@/components/book/CoverPlaceholder";
+import DefinitionModal from "@/components/word/DefinitionModal";
+import LanguageModal from "@/components/controls/LanguageModal";
+import ReadStatusSelector from "@/components/book/ReadStatusSelector";
 import StarRating from "@/components/star/StarRating";
-import CoverModal from "@/components/modal/CoverModal";
-import UprightEmojis from "@/components/UprightEmojis";
+import CoverModal from "@/components/book/CoverModal";
+import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
 // their key; the "__" prefix keeps these from ever clashing with a saved word.
