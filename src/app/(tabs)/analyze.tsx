@@ -63,7 +63,9 @@ export default function AnalyzeScreen() {
 
     // Get the stored analysis history
     useEffect(() => {
-        getAnalysisHistory().then((entries: AnalysisHistoryEntry[]) => setHistory(entries));
+        getAnalysisHistory()
+            .then((entries: AnalysisHistoryEntry[]) => setHistory(entries))
+            .catch((error) => console.error(error));
         return () => {
             requestRef.current?.abort();
         };
@@ -148,7 +150,10 @@ export default function AnalyzeScreen() {
 
         setAnalysis(result);
         setAnalyzed(text);
-        setHistory(await addAnalysis(text, lang, result));
+        // Without saving it in the history, the result is still worth showing.
+        await addAnalysis(text, lang, result)
+            .then(setHistory)
+            .catch((error) => console.error(error));
         return true;
     }
 

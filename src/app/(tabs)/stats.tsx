@@ -16,6 +16,7 @@ import { openWord } from "@/utils/book/open-book";
 import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
 
 import WordStatRow from "@/components/word/WordStatRow";
+import LoadError from "@/components/ui/LoadError";
 
 import type { WordWithBook } from "@/models/word-entry";
 import type { WordStat } from "@/models/word-stat";
@@ -36,6 +37,7 @@ export default function StatsScreen() {
     const [words, setWords] = useState<WordWithBook[]>([]);
     const [stats, setStats] = useState<WordStat[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const [loadFailed, setLoadFailed] = useState<boolean>(false);
 
     // Opened from either the Memory tab or More,
     // We track the location with `from`
@@ -50,11 +52,14 @@ export default function StatsScreen() {
     // numbers without needing a reload — see the same fix in memory-words.tsx.
     useFocusEffect(
         useCallback(() => {
-            Promise.all([getAllWords(), getMemoryStats()]).then(([allWords, allStats]) => {
-                setWords(allWords);
-                setStats(allStats);
-                setLoading(false);
-            });
+            Promise.all([getAllWords(), getMemoryStats()])
+                .then(([allWords, allStats]) => {
+                    setWords(allWords);
+                    setStats(allStats);
+                    setLoadFailed(false);
+                })
+                .catch(() => setLoadFailed(true))
+                .finally(() => setLoading(false));
         }, []),
     );
 
@@ -135,6 +140,10 @@ export default function StatsScreen() {
                 <ActivityIndicator className="mt-12" color={ACCENT} />
             </View>
         );
+    }
+
+    if (loadFailed) {
+        return <LoadError />;
     }
 
     if (allRatedWords.length === 0) {

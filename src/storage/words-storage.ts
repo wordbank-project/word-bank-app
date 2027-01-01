@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WordEntry } from "@/models/word-entry";
 
-import { getJSON, setJSON } from "@/storage/helpers";
+import { getUserData, setJSON } from "@/storage/helpers";
 import { SORT_MODE_KEY } from "@/storage/settings/words-list-storage";
 
 export type { WordEntry, EditDraft } from "@/models/word-entry";
@@ -22,10 +22,11 @@ function wordKey(bookKey: string): string {
  * Loads a book's saved words.
  *
  * @param bookKey - The book's key.
- * @returns The words, or `[]` if there are none or they can't be read.
+ * @returns The words, or `[]` if there are none.
+ * @throws StorageError if they can't be read.
  */
 export async function getWords(bookKey: string): Promise<WordEntry[]> {
-    return getJSON<WordEntry[]>(wordKey(bookKey), []);
+    return getUserData<WordEntry[]>(wordKey(bookKey), []);
 }
 
 /**
@@ -33,9 +34,14 @@ export async function getWords(bookKey: string): Promise<WordEntry[]> {
  *
  * @param bookKey - The book's key.
  * @param words - The full new list of words.
+ * @throws StorageError if the words together are too large. Nothing is saved then.
  */
 export async function setWords(bookKey: string, words: WordEntry[]): Promise<void> {
-    await setJSON(wordKey(bookKey), words);
+    await setJSON(
+        wordKey(bookKey),
+        words,
+        "This book has reached the most words that can be saved on this device. This change wasn't saved.",
+    );
 }
 
 /**
@@ -86,20 +92,32 @@ export async function removeAllWords(): Promise<void> {
  * That keeps the Read List fast as it grows.
  *
  * @param bookKeys - The keys of the books.
- * @returns The number of words per book key. It's 0 for a book whose words can't be read.
+ * @returns The number of words per book key. A book whose words can't be read is left out.
  */
 export async function getWordCounts(bookKeys: string[]): Promise<Record<string, number>> {
     if (bookKeys.length === 0) {
         return {};
     }
-    const pairs = await AsyncStorage.multiGet(bookKeys.map(wordKey));
     const counts: Record<string, number> = {};
+    let pairs: readonly (readonly [string, string | null])[];
+    try {
+        pairs = await AsyncStorage.multiGet(bookKeys.map(wordKey));
+    } catch (error) {
+        // One unreadable book fails the whole read, so read them one by one.
+        console.error("[words-storage] Failed to read all word counts at once:", error);
+        for (const bookKey of bookKeys) {
+            const words = await getWords(bookKey).catch(() => null);
+            if (words) {
+                counts[bookKey] = words.length;
+            }
+        }
+        return counts;
+    }
     pairs.forEach(([, raw], i) => {
         try {
             counts[bookKeys[i]] = raw ? (JSON.parse(raw) as unknown[]).length : 0;
         } catch (error) {
             console.error(`[words-storage] Failed to read word count for "${bookKeys[i]}":`, error);
-            counts[bookKeys[i]] = 0;
         }
     });
     return counts;

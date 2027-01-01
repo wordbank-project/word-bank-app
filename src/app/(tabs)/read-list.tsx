@@ -25,6 +25,7 @@ import { openSavedBook } from "@/utils/book/open-book";
 import { openAddBookMenu } from "@/utils/book/open-add-book-menu";
 
 import FitText from "@/components/ui/FitText";
+import LoadError from "@/components/ui/LoadError";
 import ReadListItem from "@/components/book/ReadListItem";
 
 import { useReadListFilter } from "@/context/read-list-filter-context";
@@ -39,6 +40,7 @@ const FILTERS: { value: ReadListFilter; label: string }[] = READ_LIST_FILTERS.ma
 export default function ReadListScreen() {
     const [readList, setReadList] = useState<ReadListBook[]>([]); // all saved books
     const [readListLoading, setReadListLoading] = useState<boolean>(true); // true until the first load finishes
+    const [loadFailed, setLoadFailed] = useState<boolean>(false); // the saved books couldn't be read
     const [wordCounts, setWordCounts] = useState<Record<string, number>>({}); // how many words each book has, by key
 
     // Connects this list to the scroll-to-top button shared across tabs.
@@ -60,14 +62,17 @@ export default function ReadListScreen() {
     // elsewhere (e.g. adding a book or words) show up here.
     useFocusEffect(
         useCallback(() => {
-            getReadList().then((books) => {
-                // Show the list immediately; word counts are secondary, so fill them in after.
-                setReadList(books);
-                setReadListLoading(false);
+            getReadList()
+                .then((books) => {
+                    // Show the list immediately; word counts are secondary, so fill them in after.
+                    setReadList(books);
+                    setLoadFailed(false);
 
-                // Get word counts for all books in one go, then update. Keeps the list responsive as it grows.
-                getWordCounts(books.map((book) => book.key)).then(setWordCounts);
-            });
+                    // Get word counts for all books in one go, then update. Keeps the list responsive as it grows.
+                    getWordCounts(books.map((book) => book.key)).then(setWordCounts);
+                })
+                .catch(() => setLoadFailed(true))
+                .finally(() => setReadListLoading(false));
         }, []),
     );
 
@@ -98,15 +103,18 @@ export default function ReadListScreen() {
      * @param item - The book to remove.
      */
     function handleRemove(item: ReadListBook): void {
-        const wordCount: number = wordCounts[item.key] ?? 0;
+        // Unknown if the words can't be read, but they are removed too.
+        const wordCount: number | undefined = wordCounts[item.key];
+        const wordsLabel: string =
+            wordCount === undefined ? "all its words" : `its ${wordCount} ${wordCount === 1 ? "word" : "words"}`;
         const message: string =
-            wordCount > 0
-                ? `This permanently removes "${item.title}" and its ${wordCount} ${wordCount === 1 ? "word" : "words"}. This cannot be undone!`
+            wordCount !== 0
+                ? `This permanently removes "${item.title}" and ${wordsLabel}. This cannot be undone!`
                 : `Remove "${item.title}"?`;
 
         showActionSheet("Remove from read list?", message, [
             {
-                text: wordCount > 0 ? "Remove book and its words" : "Remove",
+                text: wordCount !== 0 ? "Remove book and its words" : "Remove",
                 style: "destructive",
                 onPress: async () => {
                     try {
@@ -129,6 +137,10 @@ export default function ReadListScreen() {
                 <ActivityIndicator className="mt-12" color={ACCENT} />
             </View>
         );
+    }
+
+    if (loadFailed) {
+        return <LoadError />;
     }
 
     return (
@@ -193,7 +205,7 @@ export default function ReadListScreen() {
                 renderItem={({ item }) => (
                     <ReadListItem
                         item={item}
-                        wordCount={wordCounts[item.key] ?? 0}
+                        wordCount={wordCounts[item.key]}
                         onPressRating={() => openSavedBook(item, "review")}
                         onPressNotes={() => openSavedBook(item, "notes")}
                         onPress={() => openSavedBook(item)}

@@ -21,6 +21,7 @@ import WordListItem from "@/components/word/WordListItem";
 import WordOfTheDayCard from "@/components/word/WordOfTheDayCard";
 import ClearableTextInput from "@/components/controls/ClearableTextInput";
 import SearchButton from "@/components/controls/SearchButton";
+import LoadError from "@/components/ui/LoadError";
 
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter-placeholder";
 
@@ -45,6 +46,7 @@ export default function WordsListScreen() {
 
     const [allWords, setAllWords] = useState<WordWithBook[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const [loadFailed, setLoadFailed] = useState<boolean>(false);
     const [search, setSearch] = useState<string>("");
 
     // Selected parts of speech (canonical keys)
@@ -68,11 +70,14 @@ export default function WordsListScreen() {
     // info so we can show it and open it. Runs each time the tab is opened.
     useFocusEffect(
         useCallback(() => {
-            getAllWords().then((flat) => {
-                // Ordering is handled by the `filtered` memo (depends on the sort mode).
-                setAllWords(flat);
-                setLoading(false);
-            });
+            getAllWords()
+                .then((flat) => {
+                    // Ordering is handled by the `filtered` memo (depends on the sort mode).
+                    setAllWords(flat);
+                    setLoadFailed(false);
+                })
+                .catch(() => setLoadFailed(true))
+                .finally(() => setLoading(false));
         }, []),
     );
 
@@ -181,6 +186,10 @@ export default function WordsListScreen() {
                 <ActivityIndicator className="mt-12" color={ACCENT} />
             </View>
         );
+    }
+
+    if (loadFailed) {
+        return <LoadError />;
     }
 
     return (

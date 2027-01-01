@@ -2,11 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import type { ReadListBook, ReadListFilter, ReadStatus } from "@/models/read-list-book";
 import { READ_LIST_FILTERS } from "@/models/read-list-book";
-import { WordWithBook } from "@/models/word-entry";
+import type { WordEntry, WordWithBook } from "@/models/word-entry";
 
 import { clearAnalysisHistory } from "@/storage/analysis-storage";
 import { clearMemoryStats } from "@/storage/memory-stats-storage";
-import { getJSON, setJSON } from "@/storage/helpers";
+import { getUserData, setJSON } from "@/storage/helpers";
 import { getWords, removeAllWords, removeWords } from "@/storage/words-storage";
 
 export type { ReadListBook, ReadStatus, ReadListFilter } from "@/models/read-list-book";
@@ -19,10 +19,11 @@ const READ_LIST_FILTER_KEY = "read_list_filter";
  * Loads the read list. Books saved by an older version are updated to the current shape first,
  * and saved again.
  *
- * @returns The books, or `[]` if there are none or they can't be read.
+ * @returns The books, or `[]` if there are none.
+ * @throws StorageError if they can't be read.
  */
 export async function getReadList(): Promise<ReadListBook[]> {
-    const books = await getJSON<ReadListBook[]>(READ_LIST_KEY, []);
+    const books = await getUserData<ReadListBook[]>(READ_LIST_KEY, []);
 
     // One-time migrations for books saved by older versions:
     //  - the "reading" status was renamed to "currently_reading"
@@ -67,14 +68,14 @@ export async function setReadList(books: ReadListBook[]): Promise<void> {
 
 /**
  * Loads every saved word across every book on the read list, each tagged with
- * its source book's info.
+ * its source book's info. Only for showing them: a book whose words can't be read is left out.
  *
  * @returns All words, denormalized with their book's
  * key/title/author/year/cover so callers can display or navigate without a second lookup.
  */
 export async function getAllWords(): Promise<WordWithBook[]> {
     const books = await getReadList();
-    const perBook = await Promise.all(books.map((book) => getWords(book.key)));
+    const perBook = await Promise.all(books.map((book) => getWords(book.key).catch((): WordEntry[] => [])));
     return books.flatMap((book, i) =>
         perBook[i].map((word) => ({
             ...word,

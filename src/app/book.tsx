@@ -37,6 +37,7 @@ import {
     setReadBookStatus as persistReadStatus,
     upsertReadListBook,
 } from "@/storage/read-list-storage";
+import { StorageError } from "@/storage/storage-error";
 import { getWords, setWords } from "@/storage/words-storage";
 
 import { coverUri as coverImageUri } from "@/utils/book/cover-uri";
@@ -82,6 +83,7 @@ import LanguageModal from "@/components/controls/LanguageModal";
 import ReadStatusSelector from "@/components/book/ReadStatusSelector";
 import StarRating from "@/components/star/StarRating";
 import CoverModal from "@/components/book/CoverModal";
+import LoadError from "@/components/ui/LoadError";
 import UprightEmojis from "@/components/ui/UprightEmojis";
 
 // Highlight keys for the two book-level cards. Word cards use the word itself as
@@ -144,6 +146,9 @@ export default function BookDetail() {
     // that do have content.
     const [loadingWords, setLoadingWords] = useState<boolean>(true);
     const [loadingEntry, setLoadingEntry] = useState<boolean>(true);
+    // The saved data exists but can't be read. It must not look empty, as saving would then replace it.
+    const [wordsFailed, setWordsFailed] = useState<boolean>(false);
+    const [entryFailed, setEntryFailed] = useState<boolean>(false);
 
     // Whether this screen's own storage reads (words + read-list entry) are done. Keeps
     // the language rows' skeletons up until then: their own data loads sooner, so they
@@ -294,6 +299,7 @@ export default function BookDetail() {
         if (key) {
             getWords(key)
                 .then(setWordsState)
+                .catch(() => setWordsFailed(true))
                 .finally(() => setLoadingWords(false));
         } else {
             setLoadingWords(false);
@@ -324,6 +330,7 @@ export default function BookDetail() {
                     setMetaYear(entry.year);
                 }
             })
+            .catch(() => setEntryFailed(true))
             .finally(() => setLoadingEntry(false));
     }, [key]);
 
@@ -727,7 +734,9 @@ export default function BookDetail() {
                 exampleSentence: def.exampleSentence,
             };
         });
-        await persistWords(updated);
+        if (!(await trySaveWords(updated))) {
+            return;
+        }
         revealUpdated(wordCardY(word), word, waitFor(PICKER_CLOSE_MS)).catch((error) => console.error(error));
     }
 
@@ -814,7 +823,7 @@ export default function BookDetail() {
                 text: "Remove",
                 style: "destructive",
                 onPress: async () => {
-                    await persistWords(words.filter((w) => w.word !== word));
+                    await trySaveWords(words.filter((w) => w.word !== word));
                 },
             },
             { text: "Cancel", style: "cancel" },
@@ -912,7 +921,9 @@ export default function BookDetail() {
                 ? { ...w, sentence: draft.sentence.trim() || undefined, notes: draft.notes.trim() || undefined }
                 : w,
         );
-        await persistWords(updated);
+        if (!(await trySaveWords(updated))) {
+            return; // the form stays open, so nothing typed is lost
+        }
         setEditingWord(null);
         revealUpdated(wordCardY(word), word, keyboardClosed).catch((error) => console.error(error));
     }
@@ -950,18 +961,46 @@ export default function BookDetail() {
     }
 
     /**
-     * Shows and saves the book's words. Also puts the book on the read list if it isn't there
+     * Saves and shows the book's words. Also puts the book on the read list if it isn't there
      * yet, so its words always belong to a saved book.
      *
      * @param updated - The full new list of words.
+     * @throws StorageError if they don't fit, or the current words couldn't be read. Nothing is saved then.
      */
     async function persistWords(updated: WordEntry[]): Promise<void> {
-        setWordsState(updated);
+        if (wordsFailed) {
+            throw new StorageError("The words of this book couldn't be read, so this change wasn't saved.");
+        }
         await setWords(key!, updated);
+        setWordsState(updated);
         // Single collection: ensure the book is on the read list so its words aren't orphaned.
         if (!inReadList) {
             await saveReadListEntry();
         }
+    }
+
+    /**
+     * Same as persistWords, but shows a message if it fails.
+     *
+     * @param updated - The full new list of words.
+     * @returns Whether they were saved.
+     */
+    async function trySaveWords(updated: WordEntry[]): Promise<boolean> {
+        try {
+            await persistWords(updated);
+            return true;
+        } catch (error) {
+            console.error(error);
+            alertDialog(
+                "Couldn't save",
+                error instanceof StorageError ? error.message : "Something went wrong. Please try again.",
+            );
+            return false;
+        }
+    }
+
+    if (entryFailed) {
+        return <LoadError />;
     }
 
     return (
@@ -979,7 +1018,7 @@ export default function BookDetail() {
             />
 
             <View className="flex-1 bg-background">
-                {!editingWord && (
+                {!editingWord && !wordsFailed && (
                     <View className="flex-row gap-2 p-3 pb-1">
                         {screenDataReady ? (
                             <React.Fragment>
@@ -1141,7 +1180,7 @@ export default function BookDetail() {
                                     {metaYear ? <Text className="text-sm text-muted">{metaYear}</Text> : null}
                                     {loadingWords ? (
                                         <WordCountSkeleton />
-                                    ) : (
+                                    ) : wordsFailed ? null : (
                                         <Text className="text-[13px] font-semibold text-accent">
                                             {words.length} {words.length === 1 ? "word" : "words"}
                                         </Text>
@@ -1210,6 +1249,11 @@ export default function BookDetail() {
                         </Text>
                         {loadingWords ? (
                             <WordCardSkeletons />
+                        ) : wordsFailed ? (
+                            <Text className="my-8 text-center text-[15px] text-error">
+                                The words of this book couldn&apos;t be read. They&apos;re still saved on this device,
+                                so you can&apos;t add or change words here, to keep them safe.
+                            </Text>
                         ) : words.length === 0 ? (
                             <Text className="my-8 text-center text-[15px] text-muted">
                                 No words added yet. Add one above. It will be saved to your{" "}

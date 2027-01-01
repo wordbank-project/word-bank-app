@@ -25,7 +25,7 @@ const STATUS_TEXT: Record<ReadStatus, string> = {
 
 type ReadListItemProps = {
     item: ReadListBook;
-    wordCount: number;
+    wordCount: number | undefined; // undefined while it's loading, or if the words can't be read
     onPress: () => void;
     onPressRating: () => void;
     onPressNotes: () => void;
@@ -105,7 +105,7 @@ export default function ReadListItem({
                     ) : null}
                 </View>
                 <View className="min-w-11 items-center">
-                    <Text className="text-xl font-bold text-accent">{wordCount}</Text>
+                    <Text className="text-xl font-bold text-accent">{wordCount ?? "–"}</Text>
                     <Text className="text-[11px] text-muted">{wordCount === 1 ? "word" : "words"}</Text>
                 </View>
             </Pressable>

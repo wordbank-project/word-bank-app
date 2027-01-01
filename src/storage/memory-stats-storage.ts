@@ -1,4 +1,4 @@
-import { getJSON, setJSON } from "@/storage/helpers";
+import { getUserData, setJSON } from "@/storage/helpers";
 
 // Saves and restores how often each word was marked "Still learning" or "Knew it",
 // across all sessions (memory-words.tsx's knownThisSession resets on restart).
@@ -12,11 +12,12 @@ const MEMORY_STATS_KEY = "memory_word_stats";
  * Reads back every word's saved practice counters.
  *
  * @returns Every word's counters, or `[]` if nothing has
- * been recorded yet, the value is unreadable, or it's still in the old
+ * been recorded yet, or it's still in the old
  * (pre-array) stored shape — no migration, it's simply treated as empty.
+ * @throws StorageError if they can't be read.
  */
 export async function getMemoryStats(): Promise<WordStat[]> {
-    const raw = await getJSON<unknown>(MEMORY_STATS_KEY, []);
+    const raw = await getUserData<unknown>(MEMORY_STATS_KEY, []);
     return Array.isArray(raw) ? (raw as WordStat[]) : [];
 }
 

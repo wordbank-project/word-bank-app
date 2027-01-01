@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AnalysisHistoryEntry, SentenceAnalysis } from "@/models/sentence-analysis";
 import { MAX_ANALYSES_ENTRIES } from "@/models/sentence-analysis";
 
-import { getJSON, setJSON } from "@/storage/helpers";
+import { getUserData, setJSON } from "@/storage/helpers";
 
 // Saves and restores the user's sentence analyses history across sessions.
 
@@ -12,10 +12,11 @@ const ANALYSES_KEY = "sentence_analyses";
 /**
  * Reads back the past analyses, newest first.
  *
- * @returns The list of entries (newest first, capped), or `[]` if none or unreadable.
+ * @returns The list of entries (newest first, capped), or `[]` if there are none.
+ * @throws StorageError if they can't be read.
  */
 export async function getAnalysisHistory(): Promise<AnalysisHistoryEntry[]> {
-    return getJSON<AnalysisHistoryEntry[]>(ANALYSES_KEY, []);
+    return getUserData<AnalysisHistoryEntry[]>(ANALYSES_KEY, []);
 }
 
 /**

@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 
 import { ImportFormatError, parseImportFile } from "@/storage/backup/export-format";
 import { applyImport, buildExport, hasExistingData } from "@/storage/backup/export-import";
+import { StorageError } from "@/storage/storage-error";
 
 import { alertDialog } from "@/utils/dialogs/alert-dialog";
 import { showActionSheet } from "@/utils/dialogs/show-action-sheet";
@@ -110,7 +111,12 @@ export async function exportData(): Promise<void> {
         await shareOnNative(json);
     } catch (error) {
         console.error(error);
-        alertDialog("Export failed", "Something went wrong while creating the backup. Please try again.");
+        alertDialog(
+            "Export failed",
+            error instanceof StorageError
+                ? error.message
+                : "Something went wrong while creating the backup. Please try again.",
+        );
     }
 }
 
@@ -163,7 +169,9 @@ async function runImport(parsed: SanitizedImport, mode: ImportMode): Promise<voi
         console.error(error);
         alertDialog(
             "Import failed",
-            "Something went wrong while importing. Your data may be incomplete — try importing again.",
+            error instanceof StorageError
+                ? error.message
+                : "Something went wrong while importing. Your data may be incomplete — try importing again.",
         );
     }
 }

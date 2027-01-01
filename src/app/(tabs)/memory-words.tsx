@@ -33,6 +33,7 @@ import { dateFromTime } from "@/utils/date";
 import DailyReminderCard from "@/components/word/DailyReminderCard";
 import FlashCard from "@/components/word/FlashCard";
 import SizeChipRow from "@/components/controls/SizeChipRow";
+import LoadError from "@/components/ui/LoadError";
 
 import type { WordWithBook } from "@/models/word-entry";
 import type { RoundSize } from "@/models/round-size";
@@ -57,6 +58,7 @@ export default function MemoryWordsScreen() {
     // Word pool are all saved words in total
     const [wordPool, setWordPool] = useState<WordWithBook[]>([]);
     const [poolLoading, setPoolLoading] = useState<boolean>(true);
+    const [loadFailed, setLoadFailed] = useState<boolean>(false);
     const [roundSize, setRoundSize] = useState<RoundSize>(10); // 10 words
     const [phase, setPhase] = useState<RoundPhase>("start");
     const [deck, setDeck] = useState<WordWithBook[]>([]);
@@ -100,10 +102,13 @@ export default function MemoryWordsScreen() {
             if (phase === "playing") {
                 return;
             }
-            getAllWords().then((words: WordWithBook[]) => {
-                setWordPool(words);
-                setPoolLoading(false);
-            });
+            getAllWords()
+                .then((words: WordWithBook[]) => {
+                    setWordPool(words);
+                    setLoadFailed(false);
+                })
+                .catch(() => setLoadFailed(true))
+                .finally(() => setPoolLoading(false));
         }, [phase]),
     );
 
@@ -290,6 +295,10 @@ export default function MemoryWordsScreen() {
                 <ActivityIndicator className="mt-12" color={ACCENT} />
             </View>
         );
+    }
+
+    if (loadFailed) {
+        return <LoadError />;
     }
 
     return (
