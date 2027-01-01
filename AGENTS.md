@@ -126,8 +126,8 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 | Module | Keys | Exports |
 |---|---|---|
 | `helpers.ts` | — | `getJSON(key, fallback)` / `setJSON(key, value)` — shared parse/stringify helpers |
-| `read-list-storage.ts` | `read_list`, `read_list_filter` | `getReadList` (runs one-time migrations, see below), `setReadList`, `upsertReadListBook`, `removeReadListBook`, `setReadBookStatus`, `clearAllBookData`, `getReadListFilter`/`setReadListFilter` (the Read List's persisted status filter), `getAllWords` (every saved word across every book, each tagged with its source book — the shared pool used by `words-list.tsx` and `memory-words.tsx`) |
-| `words-storage.ts` | `words_<bookKey>` | `getWords`, `setWords`, `removeWords`, `getWordCounts` (batched `multiGet`) |
+| `read-list-storage.ts` | `read_list`, `read_list_filter` | `getReadList` (runs one-time migrations, see below), `setReadList`, `upsertReadListBook`, `removeReadListBook` (also deletes the book's words), `setReadBookStatus`, `clearAllBookData`, `getReadListFilter`/`setReadListFilter` (the Read List's persisted status filter), `getAllWords` (every saved word across every book, each tagged with its source book — the shared pool used by `words-list.tsx` and `memory-words.tsx`) |
+| `words-storage.ts` | `words_<bookKey>` | `getWords`, `setWords`, `removeWords`, `removeAllWords`/`hasStoredWords` (find words by key prefix, so also those of books no longer on the read list; they skip the `words_list_sort` setting), `getWordCounts` (batched `multiGet`) |
 | `language-storage.ts` | `dictionary_language`, `translation_language` | `getLanguageCode`/`setLanguageCode` (the dictionary language — see `useSavedLanguage`), `getTranslationLanguageCode`/`setTranslationLanguageCode` (the book screen's independent "Translate to" preference) |
 | `analysis-storage.ts` | `sentence_analyses` | `getAnalysisHistory`, `addAnalysis`, `removeAnalysis`, `setAnalysisHistory` (bulk overwrite — used by `export-import.ts`/`seed-test-data.ts`), `clearAnalysisHistory` — the last `MAX_ANALYSES_ENTRIES` (20) sentence analyses, newest first; the mutators return the updated list |
 | `words-list-storage.ts` | `words_list_sort` | `getSortMode`/`setSortMode` — the Words List's persisted sort choice (`SortMode`: `'az' \| 'za' \| 'book' \| 'recent'`, `SORT_MODES` lists them) |
@@ -140,7 +140,7 @@ styles/global.ts             # Colors (light/dark) for raw color-value props, AC
 
 `upsertReadListBook` takes `Omit<ReadListBook, 'addedAt'>` — `addedAt` is owned by storage (stamped on insert, preserved on update).
 
-`clearAllBookData` (used by More → "Delete all data") removes every book's `words_<key>` entry, empties `read_list`, and clears analysis history + Memory-tab practice stats — leaving settings (theme, dictionary language, notification preferences) intact.
+`clearAllBookData` (used by More → "Delete all data") removes every `words_<key>` entry (also of books no longer on the read list), empties `read_list`, and clears analysis history + Memory-tab practice stats — leaving settings (theme, dictionary language, notification preferences) intact.
 
 ### Data migrations
 

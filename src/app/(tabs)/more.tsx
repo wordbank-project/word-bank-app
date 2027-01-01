@@ -2,6 +2,7 @@ import { useColorScheme } from "@/context/theme-context";
 import { useScrollViewScroll } from "@/hooks/use-scroll-registration";
 import type { SeedSize } from "@/models/seed";
 import { clearAllBookData } from "@/storage/read-list-storage";
+import { hasStoredWords } from "@/storage/words-storage";
 import { Colors } from "@/styles/global";
 import { alertDialog } from "@/utils/alert-dialog";
 import { exportData, importData } from "@/utils/export-import-flow";
@@ -209,7 +210,7 @@ function handleImportData(): void {
  */
 async function handleDeleteAll(): Promise<void> {
     // No need to show the action sheet if there is no data to delete
-    if (!(await hasExistingData())) {
+    if (!(await hasExistingData()) && !(await hasStoredWords())) {
         alertDialog(
             "No data to delete",
             "You haven't saved any books or analyzed any sentences yet, so there's nothing to delete.",
@@ -219,7 +220,7 @@ async function handleDeleteAll(): Promise<void> {
 
     showActionSheet(
         "Delete all data?",
-        "This permanently deletes every book and all analyzed sentences. This cannot be undone!",
+        "This permanently deletes every book, all your words and all analyzed sentences. This cannot be undone!",
         [
             {
                 text: "Delete everything",

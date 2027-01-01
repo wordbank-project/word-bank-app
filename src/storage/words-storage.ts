@@ -2,8 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WordEntry } from "@/models/word-entry";
 
 import { getJSON, setJSON } from "@/storage/helpers";
+import { SORT_MODE_KEY } from "@/storage/words-list-storage";
 
 export type { WordEntry, EditDraft } from "@/models/word-entry";
+
+const WORDS_KEY_PREFIX = "words_";
 
 /**
  * Builds the storage key for a book's words.
@@ -12,7 +15,7 @@ export type { WordEntry, EditDraft } from "@/models/word-entry";
  * @returns The storage key.
  */
 function wordKey(bookKey: string): string {
-    return `words_${bookKey}`;
+    return `${WORDS_KEY_PREFIX}${bookKey}`;
 }
 
 /**
@@ -45,6 +48,37 @@ export async function removeWords(bookKeys: string[]): Promise<void> {
         return;
     }
     await AsyncStorage.multiRemove(bookKeys.map(wordKey));
+}
+
+/**
+ * Finds the storage keys of all saved words, also of books that are no longer on the read list.
+ *
+ * @returns The storage keys.
+ */
+async function getAllWordKeys(): Promise<string[]> {
+    const keys: readonly string[] = await AsyncStorage.getAllKeys();
+    return keys.filter((key) => key.startsWith(WORDS_KEY_PREFIX) && key !== SORT_MODE_KEY);
+}
+
+/**
+ * Checks whether any words are stored, also of books that are no longer on the read list.
+ *
+ * @returns `true` if there is at least one book with stored words.
+ */
+export async function hasStoredWords(): Promise<boolean> {
+    return (await getAllWordKeys()).length > 0;
+}
+
+/**
+ * Removes all words of every book. That includes words left behind by older versions, which
+ * kept them when a book was removed in the Library.
+ */
+export async function removeAllWords(): Promise<void> {
+    const keys: string[] = await getAllWordKeys();
+    if (keys.length === 0) {
+        return;
+    }
+    await AsyncStorage.multiRemove(keys);
 }
 
 /**

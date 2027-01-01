@@ -37,7 +37,7 @@ import {
     setReadBookStatus as persistReadStatus,
     upsertReadListBook,
 } from "@/storage/read-list-storage";
-import { getWords, removeWords, setWords } from "@/storage/words-storage";
+import { getWords, setWords } from "@/storage/words-storage";
 
 import { coverUri as coverImageUri } from "@/utils/cover-uri";
 import { getDeviceLanguage } from "@/utils/device-language";
@@ -466,7 +466,6 @@ export default function BookDetail() {
      */
     async function handleDeleteReadListBook(key: string): Promise<void> {
         await removeReadListBook(key);
-        await removeWords([key]); // Clear all words associated with the book
     }
 
     /**

@@ -7,7 +7,7 @@ import { WordWithBook } from "@/models/word-entry";
 import { clearAnalysisHistory } from "@/storage/analysis-storage";
 import { clearMemoryStats } from "@/storage/memory-stats-storage";
 import { getJSON, setJSON } from "@/storage/helpers";
-import { getWords, removeWords } from "@/storage/words-storage";
+import { getWords, removeAllWords, removeWords } from "@/storage/words-storage";
 
 export type { ReadListBook, ReadStatus, ReadListFilter } from "@/models/read-list-book";
 
@@ -110,7 +110,7 @@ export async function upsertReadListBook(book: Omit<ReadListBook, "addedAt">): P
 }
 
 /**
- * Removes a book from the read list. Its words are stored separately and stay, see `removeWords`.
+ * Removes a book from the read list, together with its words.
  *
  * @param bookKey - The book's key.
  * @returns The updated list.
@@ -118,7 +118,9 @@ export async function upsertReadListBook(book: Omit<ReadListBook, "addedAt">): P
 export async function removeReadListBook(bookKey: string): Promise<ReadListBook[]> {
     const books = await getReadList();
     const updated = books.filter((b) => b.key !== bookKey);
+    // The book goes first: if the second step fails, no listed book has lost its words.
     await setReadList(updated);
+    await removeWords([bookKey]);
     return updated;
 }
 
@@ -156,8 +158,7 @@ export async function setBookAnalysis(
  * Memory-tab practice stats.
  */
 export async function clearAllBookData(): Promise<void> {
-    const books = await getReadList();
-    await removeWords(books.map((b) => b.key));
+    await removeAllWords();
     await setReadList([]);
     await clearAnalysisHistory();
     await clearMemoryStats();

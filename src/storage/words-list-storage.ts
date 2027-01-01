@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SortMode, SORT_MODES } from "@/models/sort-mode";
 
-const SORT_MODE_KEY = "words_list_sort";
+export const SORT_MODE_KEY = "words_list_sort";
 
 /**
  * Reads back the saved sort mode.
