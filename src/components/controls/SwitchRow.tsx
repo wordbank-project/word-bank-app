@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Platform, Pressable, Switch, Text, View } from "react-native";
 
 import { useColorScheme } from "@/context/theme-context";
@@ -8,8 +9,13 @@ const WEB_SWITCH_PROPS = Platform.OS === "web" ? ({ activeThumbColor: "#fff" } a
 
 type SwitchRowProps = {
     label: string;
-    /** A line under the label that says what the switch does. */
-    description?: string;
+    /**
+     * A line under the label that says what the switch does.
+     * Accepts a ReactNode, so it can contain e.g. a `Link`.
+     * Stop that link's press event from propagating with `event.stopPropagation()`,
+     * or it also moves the switch on web.
+     */
+    description?: ReactNode;
     value: boolean;
     /** Called with the new value, for a press on the switch or anywhere else on the row. */
     onValueChange: (next: boolean) => void;

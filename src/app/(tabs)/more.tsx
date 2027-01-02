@@ -31,6 +31,8 @@ type BookSource = {
 // Information for developers.
 type ApiLink = { label: string; href: string };
 
+const SITE_URL = "https://wordbankapp.com";
+
 const SOURCES: BookSource[] = [
     {
         category: "Books:",
@@ -157,7 +159,20 @@ function WordSharingRow() {
     return (
         <SwitchRow
             label="Share words on the word wall"
-            description="Adds the words you save to wordbankapp.com, with their dictionary information. Never your books, sentences or notes."
+            description={
+                <>
+                    Adds the words you save to{" "}
+                    <Link
+                        href={SITE_URL}
+                        target="_blank"
+                        className="text-accent"
+                        onPress={(event) => event.stopPropagation()} // Otherwise the press also reaches the row on web, and moves the switch.
+                    >
+                        wordbankapp.com
+                    </Link>
+                    , with their dictionary information. Never your books, sentences or notes.
+                </>
+            }
             value={sharing}
             onValueChange={handleToggle}
         />
@@ -370,7 +385,7 @@ export default function MoreScreen() {
             <Section title="About">
                 <Row label="About" href="/about" chevron first />
                 <Row label="Support Word Bank" href="/support" chevron />
-                <Row label="Website" href="https://wordbankapp.com" chevron external />
+                <Row label="Website" href={SITE_URL} chevron external />
                 <Row label="Source code" href="https://github.com/wordbank-project/word-bank" chevron external />
                 <Row label="Version" value={version} />
                 <Row label="License" value={license} />
