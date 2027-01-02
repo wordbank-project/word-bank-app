@@ -153,7 +153,7 @@ export default function WordOfTheDayCard() {
     }
 
     return (
-        <View className="relative mb-2 rounded-[10px] bg-card p-3.5">
+        <View className="relative mb-2 rounded-[10px] border-dashed border border-border-input bg-card p-3.5">
             <View className="flex-row items-center justify-between">
                 <Text className="text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">Word of the day</Text>
                 <Pressable
@@ -168,7 +168,7 @@ export default function WordOfTheDayCard() {
             {glow.activeKey ? (
                 <Animated.View
                     pointerEvents="none"
-                    style={[StyleSheet.absoluteFill, HIGHLIGHT_BORDER_STYLE, glow.style]}
+                    style={[StyleSheet.absoluteFill, { margin: -1 }, HIGHLIGHT_BORDER_STYLE, glow.style]} // Moves the glow 1px outwards, onto the card's border. So the dashed border is not seen through the glow on reveal.
                 />
             ) : null}
             {revealed ? (
